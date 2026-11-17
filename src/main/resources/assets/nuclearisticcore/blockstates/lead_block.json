@@ -1,0 +1,7 @@
+{
+  "variants": {
+    "": {
+      "model": "nuclearisticcore:block/storage_blocks/lead_block"
+    }
+  }
+}

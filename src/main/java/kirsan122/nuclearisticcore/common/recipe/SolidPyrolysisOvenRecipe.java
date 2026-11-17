@@ -4,16 +4,14 @@ import com.google.gson.JsonObject;
 import kirsan122.nuclearisticcore.common.init.NCRecipes;
 import kirsan122.nuclearisticcore.common.inventory.SizedIngredient;
 import kirsan122.nuclearisticcore.common.util.RecipeUtils;
+import net.minecraft.core.NonNullList;
 import net.minecraft.core.RegistryAccess;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.GsonHelper;
 import net.minecraft.world.Container;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.crafting.Recipe;
-import net.minecraft.world.item.crafting.RecipeSerializer;
-import net.minecraft.world.item.crafting.RecipeType;
-import net.minecraft.world.item.crafting.ShapedRecipe;
+import net.minecraft.world.item.crafting.*;
 import net.minecraft.world.level.Level;
 import net.minecraftforge.fluids.FluidStack;
 import org.jetbrains.annotations.Nullable;
@@ -39,15 +37,17 @@ public record SolidPyrolysisOvenRecipe(ResourceLocation id, FluidStack inputFlui
     public RecipeSerializer<?> getSerializer() { return NCRecipes.SOLID_PYROLYSIS_OVEN_SERIALIZER.get(); }
     @Override
     public RecipeType<?> getType() {return NCRecipes.SOLID_PYROLYSIS_OVEN_TYPE.get();}
+    @Override
+    public NonNullList<Ingredient> getIngredients() {
+        return NonNullList.of(Ingredient.EMPTY, ingredient.getIngredient());
+    }
 
     public static class Serializer implements RecipeSerializer<SolidPyrolysisOvenRecipe> {
         @Override
         public SolidPyrolysisOvenRecipe fromJson(ResourceLocation id, JsonObject json) {
-            SizedIngredient ingredient = json.has("ingredient")
-                    ? SizedIngredient.fromJson(GsonHelper.getAsJsonObject(json, "ingredient"))
-                    : SizedIngredient.EMPTY;
+            SizedIngredient ingredient = RecipeUtils.getSizedIngredient(json);
 
-            ItemStack result = ShapedRecipe.itemStackFromJson(GsonHelper.getAsJsonObject(json, "result"));
+            ItemStack result = RecipeUtils.getResultType1(json);
 
             FluidStack inputFluid = json.has("inputFluid")
                     ? RecipeUtils.parseFluid(json, "inputFluid")

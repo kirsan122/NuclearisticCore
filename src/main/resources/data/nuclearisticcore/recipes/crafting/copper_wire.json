@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "tag": "forge:plates/copper"
+    },
+    {
+      "item": "nuclearisticcore:wire_cutters"
+    }
+  ],
+  "result": {
+    "item": "nuclearisticcore:copper_wire",
+    "count": 8
+  },
+  "show_notification": true
+}

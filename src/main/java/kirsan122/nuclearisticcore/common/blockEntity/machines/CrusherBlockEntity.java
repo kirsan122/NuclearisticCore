@@ -322,5 +322,7 @@ public class CrusherBlockEntity extends UniversalBlockEntity implements MenuProv
         if (tag.contains("inventory")) {
             itemHandler.deserializeNBT(tag.getCompound("inventory"));
         }
+
+        inventoryChanged = true;
     }
 }

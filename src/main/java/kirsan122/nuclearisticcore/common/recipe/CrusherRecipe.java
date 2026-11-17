@@ -2,6 +2,7 @@ package kirsan122.nuclearisticcore.common.recipe;
 
 import com.google.gson.JsonObject;
 import kirsan122.nuclearisticcore.common.init.NCRecipes;
+import kirsan122.nuclearisticcore.common.util.RecipeUtils;
 import net.minecraft.core.RegistryAccess;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.resources.ResourceLocation;
@@ -42,9 +43,9 @@ public record CrusherRecipe(ResourceLocation id, Ingredient ingredient, ItemStac
     public static class Serializer implements RecipeSerializer<CrusherRecipe> {
         @Override
         public CrusherRecipe fromJson(ResourceLocation pRecipeId, JsonObject json) {
-            Ingredient ingredient = Ingredient.fromJson(GsonHelper.getAsJsonObject(json, "ingredient"));
+            Ingredient ingredient = RecipeUtils.getIngredient(json);
 
-            ItemStack result = ShapedRecipe.itemStackFromJson(GsonHelper.getAsJsonObject(json, "result"));
+            ItemStack result = RecipeUtils.getResultType1(json);
 
             ItemStack resultSecond = ItemStack.EMPTY;
             float chance = 0.0f;

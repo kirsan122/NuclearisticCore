@@ -1,0 +1,12 @@
+{
+  "parent": "minecraft:block/cube",
+  "textures": {
+    "particle": "nuclearisticcore:block/fluid_cooler/fluid_cooler_top",
+    "up": "nuclearisticcore:block/fluid_cooler/fluid_cooler_top",
+    "down": "nuclearisticcore:block/universal_bottom",
+    "north": "nuclearisticcore:block/fluid_cooler/fluid_cooler_front",
+    "south": "nuclearisticcore:block/fluid_cooler/fluid_cooler_back",
+    "east": "nuclearisticcore:block/fluid_cooler/fluid_cooler_side",
+    "west": "nuclearisticcore:block/fluid_cooler/fluid_cooler_side"
+  }
+}

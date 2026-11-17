@@ -1,0 +1,7 @@
+{
+  "variants": {
+    "": {
+      "model": "nuclearisticcore:block/ores/tin_ore"
+    }
+  }
+}

@@ -1,0 +1,8 @@
+{
+  "variants": {
+    "axis=y": { "model": "nuclearisticcore:block/hevea/stripped_hevea_log" },
+    "axis=x": { "model": "nuclearisticcore:block/hevea/stripped_hevea_log", "x": 90, "y": 90 },
+    "axis=z": { "model": "nuclearisticcore:block/hevea/stripped_hevea_log", "x": 90 }
+
+  }
+}

@@ -1,0 +1,8 @@
+{
+  "variants": {
+    "facing=north": { "model": "nuclearisticcore:block/mechanical_sinterer" },
+    "facing=south": { "model": "nuclearisticcore:block/mechanical_sinterer", "y": 180 },
+    "facing=west":  { "model": "nuclearisticcore:block/mechanical_sinterer", "y": 270 },
+    "facing=east":  { "model": "nuclearisticcore:block/mechanical_sinterer", "y": 90 }
+  }
+}

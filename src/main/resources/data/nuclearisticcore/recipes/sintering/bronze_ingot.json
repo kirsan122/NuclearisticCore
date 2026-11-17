@@ -1,0 +1,14 @@
+{
+  "type": "nuclearisticcore:sintering",
+  "base": {
+    "tag": "forge:ingots/copper",
+    "count": 3
+  },
+  "infusor": {
+    "tag": "forge:dusts/tin"
+  },
+  "result": {
+    "item": "nuclearisticcore:bronze_ingot",
+    "count": 4
+  }
+}

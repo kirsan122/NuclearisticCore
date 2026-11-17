@@ -1,0 +1,10 @@
+{
+  "type": "nuclearisticcore:crushing",
+  "ingredient": {
+    "item": "minecraft:stone"
+  },
+  "result": {
+    "item": "minecraft:cobblestone"
+  },
+  "energyConsumption": 15
+}

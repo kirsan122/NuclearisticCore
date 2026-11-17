@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    " T ",
+    "T T",
+    " T "
+  ],
+  "key": {
+    "T": {
+      "tag": "forge:ingots/copper"
+    }
+  },
+  "result": {
+    "item": "nuclearisticcore:copper_gear"
+  },
+  "show_notification": true
+}

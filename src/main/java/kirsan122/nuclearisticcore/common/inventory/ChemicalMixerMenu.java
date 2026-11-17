@@ -3,6 +3,9 @@ package kirsan122.nuclearisticcore.common.inventory;
 import kirsan122.nuclearisticcore.common.blockEntity.machines.ChemicalMixerBlockEntity;
 import kirsan122.nuclearisticcore.common.init.NCMachineBlocks;
 import kirsan122.nuclearisticcore.common.init.NCMenus;
+import kirsan122.nuclearisticcore.common.inventory.slot.EnergySlotItemHandler;
+import kirsan122.nuclearisticcore.common.inventory.slot.FluidSlotItemHandler;
+import kirsan122.nuclearisticcore.common.inventory.slot.ResultSlotItemHandler;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
@@ -30,41 +33,12 @@ public class ChemicalMixerMenu extends UniversalMenu<ChemicalMixerBlockEntity> i
 
         IItemHandler handler = this.blockEntity.getItemHandler();
 
-        this.addSlot(new SlotItemHandler(handler, 0, 32, 54) {
-            @Override
-            public boolean mayPlace(ItemStack stack) {
-                return FluidUtil.getFluidHandler(stack).isPresent();
-            }
-        });
-
-        this.addSlot(new SlotItemHandler(handler, 1, 50, 54) {
-            @Override
-            public boolean mayPlace(ItemStack stack) {
-                return FluidUtil.getFluidHandler(stack).isPresent();
-            }
-        });
-
-        this.addSlot(new SlotItemHandler(handler, 2, 122, 54) {
-            @Override
-            public boolean mayPlace(ItemStack stack) {
-                return FluidUtil.getFluidHandler(stack).isPresent();
-            }
-        });
+        this.addSlot(new FluidSlotItemHandler(handler, 0, 32, 54));
+        this.addSlot(new FluidSlotItemHandler(handler, 1, 50, 54));
+        this.addSlot(new FluidSlotItemHandler(handler, 2, 122, 54));
         this.addSlot(new SlotItemHandler(handler, 3, 32, 72));
-
-        this.addSlot(new SlotItemHandler(handler, 4, 122, 72) {
-            @Override
-            public boolean mayPlace(ItemStack stack) {
-                return false;
-            }
-        });
-
-        this.addSlot(new SlotItemHandler(handler, 5, 156, 42) {
-            @Override
-            public boolean mayPlace(ItemStack stack) {
-                return stack.getCapability(ForgeCapabilities.ENERGY).isPresent();
-            }
-        });
+        this.addSlot(new ResultSlotItemHandler(handler, 4, 122, 72));
+        this.addSlot(new EnergySlotItemHandler(handler, 5, 156, 42));
 
         layoutPlayerInventory(inv, 14, 98, this::addSlot);
     }

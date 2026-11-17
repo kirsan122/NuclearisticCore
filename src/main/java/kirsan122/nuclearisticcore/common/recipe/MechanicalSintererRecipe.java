@@ -3,6 +3,7 @@ package kirsan122.nuclearisticcore.common.recipe;
 import com.google.gson.JsonObject;
 import kirsan122.nuclearisticcore.common.init.NCRecipes;
 import kirsan122.nuclearisticcore.common.inventory.SizedIngredient;
+import kirsan122.nuclearisticcore.common.util.RecipeUtils;
 import net.minecraft.core.NonNullList;
 import net.minecraft.core.RegistryAccess;
 import net.minecraft.network.FriendlyByteBuf;
@@ -47,9 +48,9 @@ public record MechanicalSintererRecipe(ResourceLocation id, SizedIngredient base
     public static class Serializer implements RecipeSerializer<MechanicalSintererRecipe> {
         @Override
         public MechanicalSintererRecipe fromJson(ResourceLocation recipeId, JsonObject json) {
-            SizedIngredient baseInput = SizedIngredient.fromJson(GsonHelper.getAsJsonObject(json, "base"));
-            SizedIngredient infusorInput = SizedIngredient.fromJson(GsonHelper.getAsJsonObject(json, "infusor"));
-            ItemStack output = ShapedRecipe.itemStackFromJson(GsonHelper.getAsJsonObject(json, "result"));
+            SizedIngredient baseInput = RecipeUtils.getSizedIngredient(json, "base");
+            SizedIngredient infusorInput = RecipeUtils.getSizedIngredient(json, "infusor");
+            ItemStack output = RecipeUtils.getResultType1(json);
 
             return new MechanicalSintererRecipe(recipeId, baseInput, infusorInput, output);
         }

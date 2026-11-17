@@ -1,0 +1,12 @@
+{
+  "parent": "block/cube",
+  "textures": {
+    "particle": "nuclearisticcore:block/electric_furnace/electric_furnace_top",
+    "up": "nuclearisticcore:block/electric_furnace/electric_furnace_top",
+    "down": "nuclearisticcore:block/universal_bottom",
+    "north": "nuclearisticcore:block/electric_furnace/electric_furnace_front_active",
+    "south": "nuclearisticcore:block/electric_furnace/electric_furnace_back",
+    "east": "nuclearisticcore:block/electric_furnace/electric_furnace_side",
+    "west": "nuclearisticcore:block/electric_furnace/electric_furnace_side"
+  }
+}

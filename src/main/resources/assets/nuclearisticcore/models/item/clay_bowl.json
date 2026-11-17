@@ -1,0 +1,7 @@
+{
+  "parent": "item/generated",
+  "textures": {
+    "layer0": "nuclearisticcore:item/tools/clay_bowl"
+  },
+  "super_comment": "You are great if you reed it! :)"
+}

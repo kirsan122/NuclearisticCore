@@ -1,0 +1,12 @@
+{
+  "parent": "block/cube",
+  "textures": {
+    "particle": "nuclearisticcore:block/air_collector/air_collector_top",
+    "up": "nuclearisticcore:block/air_collector/air_collector_top",
+    "down": "nuclearisticcore:block/universal_bottom",
+    "north": "nuclearisticcore:block/air_collector/air_collector_front",
+    "south": "nuclearisticcore:block/air_collector/air_collector_back",
+    "east": "nuclearisticcore:block/air_collector/air_collector_side",
+    "west": "nuclearisticcore:block/air_collector/air_collector_side"
+  }
+}

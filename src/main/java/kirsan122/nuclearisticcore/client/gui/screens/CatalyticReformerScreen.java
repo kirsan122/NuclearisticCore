@@ -15,7 +15,7 @@ import org.jetbrains.annotations.NotNull;
  * Data: 24.10.2026,
  * Time: 19:40
  */
-public class CatalyticReformerScreen extends UniversalScreen<CatalyticReformerMenu> implements IProgressGetter {
+public class CatalyticReformerScreen extends UniversalScreen<CatalyticReformerMenu> {
     private static final ResourceLocation TEXTURE = new ResourceLocation(NuclearisticCore.MOD_ID, "textures/gui/catalytic_reformer_gui.png");
 
     public CatalyticReformerScreen(CatalyticReformerMenu menu, Inventory inv, Component title) {

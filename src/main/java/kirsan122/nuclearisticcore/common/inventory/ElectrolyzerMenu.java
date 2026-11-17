@@ -3,6 +3,8 @@ package kirsan122.nuclearisticcore.common.inventory;
 import kirsan122.nuclearisticcore.common.blockEntity.machines.ElectrolyzerBlockEntity;
 import kirsan122.nuclearisticcore.common.init.NCMachineBlocks;
 import kirsan122.nuclearisticcore.common.init.NCMenus;
+import kirsan122.nuclearisticcore.common.inventory.slot.EnergySlotItemHandler;
+import kirsan122.nuclearisticcore.common.inventory.slot.FluidSlotItemHandler;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
@@ -29,22 +31,10 @@ public class ElectrolyzerMenu extends UniversalMenu<ElectrolyzerBlockEntity> imp
 
         IItemHandler handler = this.blockEntity.getItemHandler();
 
-        this.addSlot(new SlotItemHandler(handler, 0, 8, 63) {
-            @Override
-            public boolean mayPlace(ItemStack stack) {return FluidUtil.getFluidHandler(stack).isPresent();}
-        });
-        this.addSlot(new SlotItemHandler(handler, 1, 80, 63) {
-            @Override
-            public boolean mayPlace(ItemStack stack) {return FluidUtil.getFluidHandler(stack).isPresent();}
-        });
-        this.addSlot(new SlotItemHandler(handler, 2, 116, 63) {
-            @Override
-            public boolean mayPlace(ItemStack stack) {return FluidUtil.getFluidHandler(stack).isPresent();}
-        });
-        this.addSlot(new SlotItemHandler(handler, 3, 152, 63) {
-            @Override
-            public boolean mayPlace(ItemStack stack) {return stack.getCapability(ForgeCapabilities.ENERGY).isPresent();}
-        });
+        this.addSlot(new FluidSlotItemHandler(handler, 0, 8, 63));
+        this.addSlot(new FluidSlotItemHandler(handler, 1, 80, 63));
+        this.addSlot(new FluidSlotItemHandler(handler, 2, 116, 63));
+        this.addSlot(new EnergySlotItemHandler(handler, 3, 152, 63));
 
         layoutPlayerInventory(inv, 8, 84, this::addSlot);
     }

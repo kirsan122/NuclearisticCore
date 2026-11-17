@@ -1,0 +1,12 @@
+{
+  "parent": "block/cube",
+  "textures": {
+    "particle": "nuclearisticcore:block/generator/generator_top",
+    "up": "nuclearisticcore:block/generator/generator_top",
+    "down": "nuclearisticcore:block/generator/generator_bottom",
+    "north": "nuclearisticcore:block/generator/generator_front_active",
+    "south": "nuclearisticcore:block/generator/generator_back",
+    "east": "nuclearisticcore:block/generator/generator_side",
+    "west": "nuclearisticcore:block/generator/generator_side"
+  }
+}

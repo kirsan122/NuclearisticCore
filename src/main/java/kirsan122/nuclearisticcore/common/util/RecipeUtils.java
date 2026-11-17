@@ -2,22 +2,15 @@ package kirsan122.nuclearisticcore.common.util;
 
 import com.google.gson.JsonObject;
 import com.google.gson.JsonSyntaxException;
-import kirsan122.nuclearisticcore.common.item.upgrades.EnergyUpgradeItem;
-import net.minecraft.ChatFormatting;
-import net.minecraft.client.gui.screens.Screen;
-import net.minecraft.nbt.CompoundTag;
-import net.minecraft.nbt.ListTag;
-import net.minecraft.nbt.Tag;
+import kirsan122.nuclearisticcore.common.inventory.SizedIngredient;
 import net.minecraft.network.FriendlyByteBuf;
-import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.GsonHelper;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.crafting.Ingredient;
+import net.minecraft.world.item.crafting.ShapedRecipe;
 import net.minecraftforge.fluids.FluidStack;
 import net.minecraftforge.registries.ForgeRegistries;
-
-import java.util.ArrayList;
-import java.util.List;
 
 /**
  * Created by kirsan122,
@@ -132,5 +125,43 @@ public final class RecipeUtils {
             fluids[i] = buffer.readFluidStack();
         }
         return fluids;
+    }
+
+    public static SizedIngredient getSizedIngredient(JsonObject json) {
+        return json.has("ingredient")
+                ? SizedIngredient.fromJson(GsonHelper.getAsJsonObject(json, "ingredient"))
+                : SizedIngredient.EMPTY;
+    }
+
+    public static SizedIngredient getSizedIngredient(JsonObject json, String key) {
+        return json.has(key)
+                ? SizedIngredient.fromJson(GsonHelper.getAsJsonObject(json, key))
+                : SizedIngredient.EMPTY;
+    }
+
+    public static Ingredient getIngredient(JsonObject json) {
+        return json.has("ingredient")
+                ? Ingredient.fromJson(GsonHelper.getAsJsonObject(json, "ingredient"))
+                : Ingredient.EMPTY;
+    }
+
+    public static Ingredient getIngredient(JsonObject json, String key) {
+        return json.has(key)
+                ? Ingredient.fromJson(GsonHelper.getAsJsonObject(json, key))
+                : Ingredient.EMPTY;
+    }
+
+    public static ItemStack getResult(JsonObject json, String key) {
+        return json.has(key)
+                ? ShapedRecipe.itemStackFromJson(GsonHelper.getAsJsonObject(json, key))
+                : ItemStack.EMPTY;
+    }
+
+    public static ItemStack getResultType1(JsonObject json) {
+        return getResult(json, "result");
+    }
+
+    public static ItemStack getResultType2(JsonObject json) {
+        return getResult(json, "resultItem");
     }
 }

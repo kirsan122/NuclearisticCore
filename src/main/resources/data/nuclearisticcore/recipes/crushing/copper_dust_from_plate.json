@@ -1,0 +1,10 @@
+{
+  "type": "nuclearisticcore:crushing",
+  "ingredient": {
+    "tag": "forge:plates/copper"
+  },
+  "result": {
+    "item": "nuclearisticcore:copper_dust"
+  },
+  "energyConsumption": 20
+}

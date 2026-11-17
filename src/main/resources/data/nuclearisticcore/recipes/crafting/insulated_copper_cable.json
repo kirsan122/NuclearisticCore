@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "equipment",
+  "ingredients": [
+    {
+      "item": "nuclearisticcore:rubber"
+    },
+    {
+      "item": "nuclearisticcore:copper_cable"
+    }
+  ],
+  "result": {
+    "item": "nuclearisticcore:insulated_copper_cable"
+  },
+  "show_notification": true
+}

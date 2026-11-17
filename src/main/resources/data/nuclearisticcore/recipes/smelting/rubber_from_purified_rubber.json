@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:smelting",
+  "category": "misc",
+  "cookingtime": 160,
+  "experience": 0.35,
+  "ingredient": {
+    "item": "nuclearisticcore:purified_rubber"
+  },
+  "result": {
+    "item": "nuclearisticcore:rubber",
+    "count": 3
+  }
+}

@@ -1,0 +1,30 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    " B ",
+    "IMI",
+    "#F#"
+  ],
+  "key": {
+    "B": {
+      "item": "nuclearisticcore:battery"
+    },
+    "M": {
+      "item": "nuclearisticcore:machine_frame"
+    },
+    "#": {
+      "tag": "forge:plates/iron"
+    },
+    "F": {
+      "item": "minecraft:furnace"
+    },
+    "I": {
+      "item": "nuclearisticcore:copper_coil"
+    }
+  },
+  "result": {
+    "item": "nuclearisticcore:generator"
+  },
+  "show_notification": true
+}

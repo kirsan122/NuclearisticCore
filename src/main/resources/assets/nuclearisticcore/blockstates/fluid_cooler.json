@@ -1,0 +1,8 @@
+{
+  "variants": {
+    "facing=north": { "model": "nuclearisticcore:block/fluid_cooler" },
+    "facing=south": { "model": "nuclearisticcore:block/fluid_cooler", "y": 180 },
+    "facing=west":  { "model": "nuclearisticcore:block/fluid_cooler", "y": 270 },
+    "facing=east":  { "model": "nuclearisticcore:block/fluid_cooler", "y": 90 }
+  }
+}

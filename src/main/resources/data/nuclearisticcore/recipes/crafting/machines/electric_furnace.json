@@ -1,0 +1,27 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "IGI",
+    "RMR",
+    "IGI"
+  ],
+  "key": {
+    "M": {
+      "item": "nuclearisticcore:machine_frame"
+    },
+    "G": {
+      "tag": "forge:glass"
+    },
+    "I": {
+      "tag": "forge:plates/iron"
+    },
+    "R": {
+      "item": "minecraft:redstone"
+    }
+  },
+  "result": {
+    "item": "nuclearisticcore:electric_furnace"
+  },
+  "show_notification": true
+}

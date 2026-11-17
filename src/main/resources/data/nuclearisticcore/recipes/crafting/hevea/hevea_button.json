@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "building",
+  "group": "wooden_button",
+  "ingredients": [
+    {
+      "item": "nuclearisticcore:hevea_planks"
+    }
+  ],
+  "result": {
+    "item": "nuclearisticcore:hevea_button"
+  }
+}

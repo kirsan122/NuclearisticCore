@@ -1,0 +1,9 @@
+{
+  "sources": [
+    {
+      "type": "single",
+      "resource": "nuclearisticcore:entity/signs/hevea",
+      "sprite": "nuclearisticcore:entity/signs/hevea"
+    }
+  ]
+}

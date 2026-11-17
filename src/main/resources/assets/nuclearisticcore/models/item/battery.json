@@ -1,0 +1,12 @@
+{
+  "parent": "item/generated",
+  "textures": {
+    "layer0": "nuclearisticcore:item/tools/battery_0"
+  },
+  "overrides": [
+    { "predicate": { "nuclearisticcore:energy": 0.25 }, "model": "nuclearisticcore:item/battery/battery_1" },
+    { "predicate": { "nuclearisticcore:energy": 0.5 }, "model": "nuclearisticcore:item/battery/battery_2" },
+    { "predicate": { "nuclearisticcore:energy": 0.75 }, "model": "nuclearisticcore:item/battery/battery_3"},
+    { "predicate": { "nuclearisticcore:energy": 1.0 },  "model": "nuclearisticcore:item/battery/battery_4" }
+  ]
+}

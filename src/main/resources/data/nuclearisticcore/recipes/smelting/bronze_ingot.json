@@ -1,0 +1,10 @@
+{
+  "type": "minecraft:smelting",
+  "category": "misc",
+  "cookingtime": 100,
+  "experience": 0.1,
+  "ingredient": {
+    "item": "nuclearisticcore:bronze_dust"
+  },
+  "result": "nuclearisticcore:bronze_ingot"
+}

@@ -3,6 +3,8 @@ package kirsan122.nuclearisticcore.common.inventory;
 import kirsan122.nuclearisticcore.common.blockEntity.machines.MechanicalSintererBlockEntity;
 import kirsan122.nuclearisticcore.common.init.NCMachineBlocks;
 import kirsan122.nuclearisticcore.common.init.NCMenus;
+import kirsan122.nuclearisticcore.common.inventory.slot.EnergySlotItemHandler;
+import kirsan122.nuclearisticcore.common.inventory.slot.ResultSlotItemHandler;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
@@ -30,17 +32,9 @@ public class MechanicalSintererMenu extends UniversalMenu<MechanicalSintererBloc
         IItemHandler handler = this.blockEntity.getItemHandler();
 
         this.addSlot(new SlotItemHandler(handler, 0, 53, 35));
-
         this.addSlot(new SlotItemHandler(handler, 1, 32, 35));
-
-        this.addSlot(new SlotItemHandler(handler, 2, 113, 35) {
-            @Override
-            public boolean mayPlace(ItemStack stack) { return false; }
-        });
-        this.addSlot(new SlotItemHandler(handler, 3, 143, 52) {
-            @Override
-            public boolean mayPlace(ItemStack stack) { return stack.getCapability(ForgeCapabilities.ENERGY).isPresent(); }
-        });
+        this.addSlot(new ResultSlotItemHandler(handler, 2, 113, 35));
+        this.addSlot(new EnergySlotItemHandler(handler, 3, 143, 52));
 
         layoutPlayerInventory(inv, 8, 84, this::addSlot);
     }

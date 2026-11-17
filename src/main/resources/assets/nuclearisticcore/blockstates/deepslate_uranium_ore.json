@@ -1,0 +1,7 @@
+{
+  "variants": {
+    "": {
+      "model": "nuclearisticcore:block/ores/deepslate_uranium_ore"
+    }
+  }
+}

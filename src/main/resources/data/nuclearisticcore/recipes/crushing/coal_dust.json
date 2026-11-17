@@ -1,0 +1,11 @@
+{
+  "type": "nuclearisticcore:crushing",
+  "ingredient": {
+    "tag": "forge:ores/coal"
+  },
+  "result": {
+    "item": "nuclearisticcore:coal_dust",
+    "count": 2
+  },
+  "energyConsumption": 20
+}

@@ -1,0 +1,11 @@
+{
+  "type": "nuclearisticcore:crushing",
+  "ingredient": {
+    "item": "minecraft:sandstone"
+  },
+  "result": {
+    "item": "minecraft:sand",
+    "count": 2
+  },
+  "energyConsumption": 12
+}

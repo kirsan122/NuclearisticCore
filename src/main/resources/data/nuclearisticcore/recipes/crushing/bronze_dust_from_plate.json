@@ -1,0 +1,10 @@
+{
+  "type": "nuclearisticcore:crushing",
+  "ingredient": {
+    "tag": "forge:plates/bronze"
+  },
+  "result": {
+    "item": "nuclearisticcore:bronze_dust"
+  },
+  "energyConsumption": 20
+}

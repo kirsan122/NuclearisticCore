@@ -1,0 +1,30 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "I": {
+      "item": "nuclearisticcore:plastic_sheet"
+    },
+    "F": {
+      "item": "nuclearisticcore:machine_frame"
+    },
+    "#": {
+      "tag": "forge:wires/copper"
+    },
+    "T": {
+      "item": "nuclearisticcore:iron_shell"
+    },
+    "C": {
+      "tag": "forge:circuits/advanced"
+    }
+  },
+  "pattern": [
+    "#T#",
+    "TFT",
+    "ICI"
+  ],
+  "result": {
+    "item": "nuclearisticcore:electrolyzer"
+  },
+  "show_notification": true
+}

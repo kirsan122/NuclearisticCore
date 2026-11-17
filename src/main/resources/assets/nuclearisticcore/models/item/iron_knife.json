@@ -1,0 +1,7 @@
+{
+  "parent": "item/handheld",
+  "textures": {
+    "layer0": "nuclearisticcore:item/tools/knife_lever",
+    "layer1": "nuclearisticcore:item/tools/knife_iron"
+  }
+}

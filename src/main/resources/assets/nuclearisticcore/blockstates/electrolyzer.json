@@ -1,0 +1,8 @@
+{
+  "variants": {
+    "facing=north": { "model": "nuclearisticcore:block/electrolyzer" },
+    "facing=south": { "model": "nuclearisticcore:block/electrolyzer", "y": 180 },
+    "facing=west":  { "model": "nuclearisticcore:block/electrolyzer", "y": 270 },
+    "facing=east":  { "model": "nuclearisticcore:block/electrolyzer", "y": 90 }
+  }
+}

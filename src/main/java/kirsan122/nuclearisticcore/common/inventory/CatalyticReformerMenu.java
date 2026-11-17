@@ -3,6 +3,8 @@ package kirsan122.nuclearisticcore.common.inventory;
 import kirsan122.nuclearisticcore.common.blockEntity.machines.CatalyticReformerBlockEntity;
 import kirsan122.nuclearisticcore.common.init.NCMachineBlocks;
 import kirsan122.nuclearisticcore.common.init.NCMenus;
+import kirsan122.nuclearisticcore.common.inventory.slot.EnergySlotItemHandler;
+import kirsan122.nuclearisticcore.common.inventory.slot.FluidSlotItemHandler;
 import kirsan122.nuclearisticcore.common.util.NCTags;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.world.entity.player.Inventory;
@@ -41,30 +43,10 @@ public class CatalyticReformerMenu extends UniversalMenu<CatalyticReformerBlockE
                 return stack.is(NCTags.Items.CATALYTIC_REFORMER_CATALYSTS);
             }
         });
-        this.addSlot(new SlotItemHandler(handler, 1, 36, 72) {
-            @Override
-            public boolean mayPlace(ItemStack stack) {
-                return FluidUtil.getFluidHandler(stack).isPresent();
-            }
-        });
-        this.addSlot(new SlotItemHandler(handler, 2, 98, 72) {
-            @Override
-            public boolean mayPlace(ItemStack stack) {
-                return FluidUtil.getFluidHandler(stack).isPresent();
-            }
-        });
-        this.addSlot(new SlotItemHandler(handler, 3, 125, 72) {
-            @Override
-            public boolean mayPlace(ItemStack stack) {
-                return FluidUtil.getFluidHandler(stack).isPresent();
-            }
-        });
-        this.addSlot(new SlotItemHandler(handler, 4, 152, 72) {
-            @Override
-            public boolean mayPlace(ItemStack stack) {
-                return stack.getCapability(ForgeCapabilities.ENERGY).isPresent();
-            }
-        });
+        this.addSlot(new FluidSlotItemHandler(handler, 1, 36, 72));
+        this.addSlot(new FluidSlotItemHandler(handler, 2, 98, 72));
+        this.addSlot(new FluidSlotItemHandler(handler, 3, 125, 72));
+        this.addSlot(new EnergySlotItemHandler(handler, 4, 152, 72));
 
         layoutPlayerInventory(inv, 8, 92, this::addSlot);
     }

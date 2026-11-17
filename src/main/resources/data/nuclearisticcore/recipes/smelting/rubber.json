@@ -1,0 +1,10 @@
+{
+  "type": "minecraft:smelting",
+  "category": "misc",
+  "cookingtime": 160,
+  "experience": 0.35,
+  "ingredient": {
+    "item": "nuclearisticcore:latex_disc"
+  },
+  "result": "nuclearisticcore:rubber"
+}

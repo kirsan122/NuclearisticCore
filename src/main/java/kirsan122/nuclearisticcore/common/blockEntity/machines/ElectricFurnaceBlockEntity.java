@@ -254,6 +254,8 @@ public class ElectricFurnaceBlockEntity extends UniversalBlockEntity implements 
         if (tag.contains("inventory")) {
             itemHandler.deserializeNBT(tag.getCompound("inventory"));
         }
+
+        inventoryChanged = true;
     }
 
     public IItemHandler getItemHandler() {

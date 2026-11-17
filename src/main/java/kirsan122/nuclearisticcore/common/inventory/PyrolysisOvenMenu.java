@@ -3,7 +3,8 @@ package kirsan122.nuclearisticcore.common.inventory;
 import kirsan122.nuclearisticcore.common.blockEntity.machines.PyrolysisOvenBlockEntity;
 import kirsan122.nuclearisticcore.common.init.NCMachineBlocks;
 import kirsan122.nuclearisticcore.common.init.NCMenus;
-import kirsan122.nuclearisticcore.common.inventory.slot.ConditionalModeSlot;
+import kirsan122.nuclearisticcore.common.inventory.slot.ConditionalSlotItemHandler;
+import kirsan122.nuclearisticcore.common.inventory.slot.EnergySlotItemHandler;
 import kirsan122.nuclearisticcore.common.util.NCTags;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.world.entity.player.Inventory;
@@ -43,34 +44,31 @@ public class PyrolysisOvenMenu extends UniversalMenu<PyrolysisOvenBlockEntity> {
 
         IItemHandler itemHandler = this.blockEntity.getItemHandler();
 
-        this.addSlot(new ConditionalModeSlot(itemHandler, 0, 53, 63, isFluidMode) {
+        this.addSlot(new ConditionalSlotItemHandler(itemHandler, 0, 53, 63, isFluidMode) {
             @Override
             public boolean mayPlace(@NotNull ItemStack stack) {
                 return FluidUtil.getFluidHandler(stack).isPresent() && super.mayPlace(stack);
             }
         });
-        this.addSlot(new ConditionalModeSlot(itemHandler, 1, 107, 63, isFluidMode) {
+        this.addSlot(new ConditionalSlotItemHandler(itemHandler, 1, 107, 63, isFluidMode) {
             @Override
             public boolean mayPlace(@NotNull ItemStack stack) {
                 return FluidUtil.getFluidHandler(stack).isPresent() && super.mayPlace(stack);            }
         });
-        this.addSlot(new ConditionalModeSlot(itemHandler, 2, 39, 21, isSolidMode) {
+        this.addSlot(new ConditionalSlotItemHandler(itemHandler, 2, 39, 21, isSolidMode) {
             @Override
             public boolean mayPlace(@NotNull ItemStack stack) {
                 return FluidUtil.getFluidHandler(stack).isPresent() && super.mayPlace(stack);            }
         });
-        this.addSlot(new ConditionalModeSlot(itemHandler, 3, 39, 49, isSolidMode) {
+        this.addSlot(new ConditionalSlotItemHandler(itemHandler, 3, 39, 49, isSolidMode) {
             @Override
             public boolean mayPlace(@NotNull ItemStack stack) {
                 return FluidUtil.getFluidHandler(stack).isPresent() && super.mayPlace(stack);            }
         });
-        this.addSlot(new ConditionalModeSlot(itemHandler, 4, 80, 35, isSolidMode));
-        this.addSlot(new ConditionalModeSlot(itemHandler, 5, 118, 35, isSolidMode));
-        this.addSlot(new SlotItemHandler(itemHandler, 6, 142, 35) {
-            @Override
-            public boolean mayPlace(@NotNull ItemStack stack) {
-                return stack.getCapability(ForgeCapabilities.ENERGY).isPresent() && super.mayPlace(stack);            }
-        });
+        this.addSlot(new ConditionalSlotItemHandler(itemHandler, 4, 80, 35, isSolidMode));
+        this.addSlot(new ConditionalSlotItemHandler(itemHandler, 5, 118, 35, isSolidMode));
+        this.addSlot(new EnergySlotItemHandler(itemHandler, 6, 142, 35));
+
         layoutPlayerInventory(playerInv, 8, 84, this::addSlot);
     }
 

@@ -1,0 +1,7 @@
+{
+  "variants": {
+    "type=bottom": { "model": "nuclearisticcore:block/hevea/hevea_slab" },
+    "type=top": { "model": "nuclearisticcore:block/hevea/hevea_slab_top" },
+    "type=double": { "model": "nuclearisticcore:block/hevea/hevea_planks" }
+  }
+}

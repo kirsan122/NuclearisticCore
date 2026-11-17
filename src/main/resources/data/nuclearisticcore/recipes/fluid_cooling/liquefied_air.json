@@ -1,0 +1,11 @@
+{
+  "type": "nuclearisticcore:fluid_cooling",
+  "input": {
+    "fluid": "nuclearisticcore:air",
+    "amount": 700
+  },
+  "output": {
+    "fluid": "nuclearisticcore:liquefied_air",
+    "amount": 1
+  }
+}
