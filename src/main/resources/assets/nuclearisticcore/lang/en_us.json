@@ -38,6 +38,8 @@
   "tooltip.nuclearisticcore.battery_info.maxExtract": "Max output: %s FE/t",
   "tooltip.screen.nuclearisticcore.distillation_column": "Distillation Column",
   "tooltip.nuclearisticcore.bakelite": "Definitely real",
+  "tooltip.nuclearisticcore.radioactivity": "Radioactivity",
+  "tooltip.nuclearisticcore.nce_per_second": "NCE/s",
   "jei.nuclearisticcore.chance": "Chance: %s%",
   "jei.nuclearisticcore.generator_fuel": "Generator Fuel",
   "jei.nuclearisticcore.crushing": "Crushing",
@@ -50,6 +52,7 @@
   "jei.nuclearisticcore.chemical_mixing": "Chemical Mixing",
   "jei.nuclearisticcore.pyrolysis": "Pyrolysis",
   "jei.nuclearisticcore.fluid_cooling": "Fluid Cooling",
+  "jei.nuclearisticcore.centrifugation": "Centrifugation",
 
   "tooltip.nuclearisticcore.machines.generator": "A great starting power source! Generates energy from anything that burns, such as coal.",
   "tooltip.nuclearisticcore.machines.crusher": "Crushes ore into its dust equivalents and performs many other functions.",
@@ -64,6 +67,9 @@
   "tooltip.nuclearisticcore.machines.info.energy": "§6Stored energy: §a%s§r/§a5000 FE",
   "tooltip.nuclearisticcore.machines.info.inv": "§bInventory: §7",
   "tooltip.nuclearisticcore.machines.inv.empty": "none",
+  "tooltip.nuclearisticcore.machines.centrifuge": "A machine used for separating resources by weight. Its primary function is the enrichment of uranyl nitrate, as well as the tripling of ores.",
+  "tooltip.nuclearisticcore.machines.oxidation_chamber": "A device that mixes liquids and items. Its primary purpose is to produce uranium oxide.",
+
 
   "fluid.nuclearisticcore.latex": "Latex",
   "fluid.nuclearisticcore.oil": "Oil",
@@ -131,6 +137,13 @@
   "block.nuclearisticcore.chemical_mixer": "Chemical Mixer",
   "block.nuclearisticcore.pyrolysis_oven": "Pyrolysis Oven",
   "block.nuclearisticcore.advanced_machine_frame": "Advanced Machine Frame",
+  "block.nuclearisticcore.centrifuge": "Centrifuge",
+  "block.nuclearisticcore.silver_ore": "Silver Ore",
+  "block.nuclearisticcore.deepslate_thorium_ore": "Deepslate Thorium Ore",
+  "block.nuclearisticcore.deepslate_silver_ore": "Deepslate Silver Ore",
+  "block.nuclearisticcore.metal_rolling_machine": "Metal Rolling Machine",
+  "block.nuclearisticcore.oxidation_chamber": "Oxidation Chamber",
+
 
   "item.nuclearisticcore.raw_tin": "Raw Tin",
   "item.nuclearisticcore.tin_ingot": "Tin Ingot",
@@ -199,5 +212,28 @@
   "item.nuclearisticcore.hevea_boat": "Hevea Boat",
   "item.nuclearisticcore.hevea_chest_boat": "Hevea Boat with Chest",
   "item.nuclearisticcore.copper_coil": "Copper Coil",
-  "item.nuclearisticcore.plastic_sheet": "Plastic Sheet"
+  "item.nuclearisticcore.plastic_sheet": "Plastic Sheet",
+  "item.nuclearisticcore.technetium_99_nugget": "Technetium-99 Nugget",
+  "item.nuclearisticcore.rhodium_nugget": "Rhodium Nugget",
+  "item.nuclearisticcore.plutonium_239_ingot": "Plutonium-239 Ingot",
+  "item.nuclearisticcore.plutonium_239_nugget": "Plutonium-239 Nugget",
+  "item.nuclearisticcore.plutonium_240_ingot": "Plutonium-240 Ingot",
+  "item.nuclearisticcore.plutonium_240_nugget": "Plutonium-240 Nugget",
+  "item.nuclearisticcore.uranium_235_ingot": "Uranium-235 Ingot",
+  "item.nuclearisticcore.uranium_235_nugget": "Uranium-235 Nugget",
+  "item.nuclearisticcore.uranium_238_ingot": "Uranium-238 Ingot",
+  "item.nuclearisticcore.uranium_238_nugget": "Uranium-238 Nugget",
+  "item.nuclearisticcore.uranium_233_ingot": "Uranium-233 Ingot",
+  "item.nuclearisticcore.uranium_233_nugget": "Uranium-233 Nugget",
+  "item.nuclearisticcore.thorium_232_nugget": "Thorium-232 Nugget",
+  "item.nuclearisticcore.thorium_232_ingot": "Thorium-232 Ingot",
+  "item.nuclearisticcore.silver_ingot": "Silver Ingot",
+  "item.nuclearisticcore.silver_nugget": "Silver Nugget",
+  "item.nuclearisticcore.raw_thorium": "Raw Thorium",
+  "item.nuclearisticcore.uranium_oxide": "Uranium Oxide",
+  "item.nuclearisticcore.coal_coke": "Coal Coke",
+  "item.nuclearisticcore.petroleum_coke": "Petroleum Coke",
+  "item.nuclearisticcore.molybdenum_nugget": "Molybdenum Nugget",
+  "item.nuclearisticcore.molybdenum_ingot": "Molybdenum Ingot"
+
 }

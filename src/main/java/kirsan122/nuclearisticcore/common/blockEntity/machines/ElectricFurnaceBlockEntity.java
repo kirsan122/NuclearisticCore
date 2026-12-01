@@ -4,7 +4,6 @@ import kirsan122.nuclearisticcore.api.upgrades.IEnergyUpgrade;
 import kirsan122.nuclearisticcore.api.upgrades.ISpeedUpgrade;
 import kirsan122.nuclearisticcore.client.gui.GuiData;
 import kirsan122.nuclearisticcore.common.block.machines.ElectricFurnaceBlock;
-import kirsan122.nuclearisticcore.common.energy.DynamicEnergyStorage;
 import kirsan122.nuclearisticcore.common.init.NCBlockEntities;
 import kirsan122.nuclearisticcore.common.init.NCMachineBlocks;
 import kirsan122.nuclearisticcore.common.inventory.ElectricFurnaceMenu;
@@ -28,63 +27,38 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraftforge.common.capabilities.ForgeCapabilities;
 import net.minecraftforge.common.util.LazyOptional;
-import net.minecraftforge.energy.IEnergyStorage;
 import net.minecraftforge.items.IItemHandler;
 import net.minecraftforge.items.ItemStackHandler;
 import net.minecraftforge.items.wrapper.RangedWrapper;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
+import java.util.List;
 import java.util.Optional;
 
-public class ElectricFurnaceBlockEntity extends UniversalBlockEntity implements MenuProvider, ISpeedUpgrade, IEnergyUpgrade {
-    private final int maxEnergyStorage = 8500;
+public class ElectricFurnaceBlockEntity extends CachedRecipeBlockEntity implements MenuProvider, ISpeedUpgrade, IEnergyUpgrade {
     protected final ContainerData data;
     private int progress = 0;
     private int maxProgress = 200;
     private final SimpleContainer inventoryWrapper = new SimpleContainer(3);
-    private SmeltingRecipe cachedRecipe = null;
-    public boolean inventoryChanged = true;
 
-    private final ItemStackHandler itemHandler = new ItemStackHandler(3) {
-        @Override
-        protected void onContentsChanged(int slot) {
-            setChanged();
-            if (slot != 1) {
-                inventoryChanged = true;
-            }
-        }
+    private final ItemStackHandler itemHandler = createTrackedInventory(3, java.util.Set.of(0), (slot, stack) -> {
+        if (slot == 1) return stack.getCapability(ForgeCapabilities.ENERGY).isPresent();
+        return true;
+    });
 
-        @Override
-        public boolean isItemValid(int slot, @NotNull ItemStack stack) {
-            return slot != 2;
-        }
-    };
-
-    private final DynamicEnergyStorage energyStorage = new DynamicEnergyStorage(maxEnergyStorage, 1000, 0) {
-        @Override
-        public int receiveEnergy(int maxReceive, boolean simulate) {
-
-            int received = super.receiveEnergy(maxReceive, simulate);
-            if (received > 0 && !simulate) {
-                setChanged();
-            }
-            return received;
-        }
-    };
     private LazyOptional<IItemHandler> lazyItemHandler = LazyOptional.of(() -> itemHandler);
-    private LazyOptional<IEnergyStorage> energyStorageLazyOptional = LazyOptional.of(() -> createEnergyStorageWrapper(this.energyStorage));
 
     public ElectricFurnaceBlockEntity(BlockPos pos, BlockState state) {
-        super(NCBlockEntities.ELECTRIC_FURNACE_BE.get(), pos, state, true, true, true);
+        super(NCBlockEntities.ELECTRIC_FURNACE_BE.get(), pos, state, true, true, true, 8500);
         this.data = new ContainerData() {
             @Override
             public int get(int index) {
                 return switch (index) {
-                    case 0 -> ElectricFurnaceBlockEntity.this.progress;
-                    case 1 -> ElectricFurnaceBlockEntity.this.maxProgress;
-                    case 2 -> ElectricFurnaceBlockEntity.this.energyStorage.getEnergyStored();
-                    case 3 -> ElectricFurnaceBlockEntity.this.energyStorage.getMaxEnergyStored();
+                    case 0 -> progress;
+                    case 1 -> SpeedUpgradeItem.getCookTime(ElectricFurnaceBlockEntity.this);
+                    case 2 -> energyStorage.getEnergyStored();
+                    case 3 -> energyStorage.getMaxEnergyStored();
                     default -> 0;
                 };
             }
@@ -102,7 +76,7 @@ public class ElectricFurnaceBlockEntity extends UniversalBlockEntity implements 
 
     @Override
     public int getMaxEnergy() {
-        return maxEnergyStorage;
+        return energyStorage.getMaxEnergyStored();
     }
 
     @Override
@@ -113,7 +87,6 @@ public class ElectricFurnaceBlockEntity extends UniversalBlockEntity implements 
     @Nullable
     @Override
     public AbstractContainerMenu createMenu(int id, Inventory inventory, Player player) {
-
         return new ElectricFurnaceMenu(id, inventory, this, this.data);
     }
 
@@ -135,9 +108,8 @@ public class ElectricFurnaceBlockEntity extends UniversalBlockEntity implements 
         if (canWork) {
 
             Optional<SmeltingRecipe> recipe = entity.getCurrentRecipe();
-            boolean canCraft = recipe.isPresent() && entity.canInsertIntoOutputSlot(recipe.get());
 
-            if (canCraft) {
+            if (recipe.isPresent() && entity.canInsertIntoOutputSlot(recipe.get())) {
                 SmeltingRecipe currentRecipe = recipe.get();
 
                 int currentMaxProgress = SpeedUpgradeItem.getCookTime(entity);
@@ -175,26 +147,17 @@ public class ElectricFurnaceBlockEntity extends UniversalBlockEntity implements 
     }
 
     private Optional<SmeltingRecipe> getCurrentRecipe() {
-        assert this.level != null;
-
-
-        if (!this.inventoryChanged && this.cachedRecipe != null) {
-            return Optional.of(this.cachedRecipe);
-        }
-
-
-        for (int i = 0; i < this.itemHandler.getSlots(); i++) {
-            this.inventoryWrapper.setItem(i, this.itemHandler.getStackInSlot(i));
-        }
-
-
-        Optional<SmeltingRecipe> recipeMatch = this.level.getRecipeManager().getRecipeFor(RecipeType.SMELTING, this.inventoryWrapper, this.level);
-
-
-        this.cachedRecipe = recipeMatch.orElse(null);
-        this.inventoryChanged = false;
-
-        return recipeMatch;
+        SmeltingRecipe recipe = getCachedRecipe(
+                SmeltingRecipe.class,
+                List.of(this.itemHandler.getStackInSlot(0)),
+                () -> {
+                    this.inventoryWrapper.setItem(0, this.itemHandler.getStackInSlot(0));
+                    return this.level.getRecipeManager()
+                            .getRecipeFor(RecipeType.SMELTING, this.inventoryWrapper, this.level)
+                            .orElse(null);
+                }
+        );
+        return Optional.ofNullable(recipe);
     }
 
     private boolean canInsertIntoOutputSlot(SmeltingRecipe recipe) {
@@ -227,35 +190,25 @@ public class ElectricFurnaceBlockEntity extends UniversalBlockEntity implements 
             currentOutput.grow(resultItem.getCount());
             this.itemHandler.setStackInSlot(2, currentOutput);
         }
-
-
-        this.inventoryChanged = true;
     }
 
 
     @Override
     public void saveAdditional(CompoundTag tag) {
         tag.put("inventory", itemHandler.serializeNBT());
-        tag.put("energy", energyStorage.serializeNBT());
         tag.putInt("progress", progress);
         super.saveAdditional(tag);
     }
 
     @Override
     public void load(CompoundTag tag) {
+        energyStorage.setCapacity(EnergyUpgradeItem.getMaxEnergy(this));
         super.load(tag);
         progress = tag.getInt("progress");
 
-        energyStorage.setCapacity(EnergyUpgradeItem.getMaxEnergy(this));
-
-        if (tag.contains("energy")) {
-            energyStorage.deserializeNBT(tag.get("energy"));
-        }
         if (tag.contains("inventory")) {
             itemHandler.deserializeNBT(tag.getCompound("inventory"));
         }
-
-        inventoryChanged = true;
     }
 
     public IItemHandler getItemHandler() {
@@ -266,7 +219,6 @@ public class ElectricFurnaceBlockEntity extends UniversalBlockEntity implements 
     public void invalidateCaps() {
         super.invalidateCaps();
         lazyItemHandler.invalidate();
-        energyStorageLazyOptional.invalidate();
     }
 
     public ItemStackHandler getInventory() {
@@ -323,11 +275,9 @@ public class ElectricFurnaceBlockEntity extends UniversalBlockEntity implements 
 
     @Override
     public void refreshCaps() {
+        super.refreshCaps();
         this.lazyItemHandler.invalidate();
-        this.energyStorageLazyOptional.invalidate();
 
         this.lazyItemHandler = LazyOptional.of(() -> itemHandler);
-        this.energyStorageLazyOptional = LazyOptional.of(() -> createEnergyStorageWrapper(this.energyStorage));
     }
-
 }

@@ -13,7 +13,7 @@ import net.minecraft.world.item.crafting.*;
 import net.minecraft.world.level.Level;
 import org.jetbrains.annotations.Nullable;
 
-public record CrusherRecipe(ResourceLocation id, Ingredient ingredient, ItemStack result, ItemStack resultSecond, float secondChance, int energyConsumption) implements Recipe<Container> {
+public record CrusherRecipe(ResourceLocation id, Ingredient ingredient, ItemStack result, ItemStack resultSecond, float secondChance) implements Recipe<Container> {
     @Override
     public boolean matches(Container pContainer, Level pLevel) {
         if (this.ingredient.isEmpty()) {
@@ -54,9 +54,7 @@ public record CrusherRecipe(ResourceLocation id, Ingredient ingredient, ItemStac
                 resultSecond = ShapedRecipe.itemStackFromJson(secondObj);
                 chance = GsonHelper.getAsFloat(secondObj, "chance", 1.0f);
             }
-
-            int energyConsumption = GsonHelper.getAsInt(json, "energyConsumption");
-            return new CrusherRecipe(pRecipeId, ingredient, result, resultSecond, chance, energyConsumption);
+            return new CrusherRecipe(pRecipeId, ingredient, result, resultSecond, chance);
         }
 
         @Override
@@ -65,8 +63,7 @@ public record CrusherRecipe(ResourceLocation id, Ingredient ingredient, ItemStac
             ItemStack result = pBuffer.readItem();
             ItemStack resultSecond = pBuffer.readItem();
             float chance = pBuffer.readFloat();
-            int energyConsumption = pBuffer.readInt();
-            return new CrusherRecipe(pRecipeId, ingredient, result, resultSecond, chance, energyConsumption);
+            return new CrusherRecipe(pRecipeId, ingredient, result, resultSecond, chance);
         }
 
         @Override
@@ -75,7 +72,6 @@ public record CrusherRecipe(ResourceLocation id, Ingredient ingredient, ItemStac
             pBuffer.writeItem(pRecipe.result);
             pBuffer.writeItem(pRecipe.resultSecond);
             pBuffer.writeFloat(pRecipe.secondChance);
-            pBuffer.writeInt(pRecipe.energyConsumption);
         }
     }
 }

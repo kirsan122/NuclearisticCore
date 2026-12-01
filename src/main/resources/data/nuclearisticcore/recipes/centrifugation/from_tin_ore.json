@@ -1,0 +1,19 @@
+{
+  "type": "nuclearisticcore:centrifugation",
+  "ingredient": {
+    "tag": "forge:ores/tin"
+  },
+  "results": [
+    {
+      "item": "nuclearisticcore:tin_dust",
+      "count": 45
+    },
+    {
+      "item": "nuclearisticcore:tin_dust"
+    },
+
+    {
+      "item": "nuclearisticcore:iron_dust"
+    }
+  ]
+}

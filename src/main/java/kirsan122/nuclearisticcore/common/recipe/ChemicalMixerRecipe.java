@@ -57,7 +57,7 @@ public record ChemicalMixerRecipe(ResourceLocation id, FluidStack[] inputFluids,
 
     @Override
     public NonNullList<Ingredient> getIngredients() {
-        return NonNullList.of(Ingredient.EMPTY, ingredient.getIngredient());
+        return NonNullList.of(Ingredient.EMPTY, ingredient.ingredient());
     }
 
     public static class Serializer implements RecipeSerializer<ChemicalMixerRecipe> {
@@ -97,5 +97,4 @@ public record ChemicalMixerRecipe(ResourceLocation id, FluidStack[] inputFluids,
             return new ChemicalMixerRecipe(id, inputFluids, ingredient, outputFluid, result);
         }
     }
-
 }

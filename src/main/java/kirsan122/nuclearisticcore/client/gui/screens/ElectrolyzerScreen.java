@@ -24,13 +24,13 @@ public class ElectrolyzerScreen extends UniversalScreen<ElectrolyzerMenu> {
         int x = leftPos;
         int y = topPos;
 
-        graphics.blit(TEXTURE, x, y, 0, 0, imageWidth, imageHeight);
+        bg(graphics, TEXTURE, this);
 
         RenderUtils.drawEnergyLine(graphics, this, screen -> menu.getScaledEnergy(), 158, 10);
 
-        RenderUtils.drawFluid(graphics, this, screen -> menu.getBlockEntity().getTankCapability(0), 0, x + 8, y + 13, 16, 45);
-        RenderUtils.drawFluid(graphics, this, screen -> menu.getBlockEntity().getTankCapability(1), 1, x + 80, y + 13, 16, 45);
-        RenderUtils.drawFluid(graphics, this, screen -> menu.getBlockEntity().getTankCapability(2), 2, x + 116, y + 13, 16, 45);
+        RenderUtils.drawFluid(graphics, this, s -> menu.getBlockEntity().getTankCapability(0), x + 8, y + 13, 16, 45);
+        RenderUtils.drawFluid(graphics, this, s -> menu.getBlockEntity().getTankCapability(1), x + 80, y + 13, 16, 45);
+        RenderUtils.drawFluid(graphics, this, s -> menu.getBlockEntity().getTankCapability(2), x + 116, y + 13, 16, 45);
 
         RenderUtils.drawTankDivisions(graphics, x + 8, y + 13);
         RenderUtils.drawTankDivisions(graphics, x + 80, y + 13);
@@ -44,9 +44,9 @@ public class ElectrolyzerScreen extends UniversalScreen<ElectrolyzerMenu> {
         int x = leftPos;
         int y = topPos;
 
-        RenderUtils.drawFluidTooltip(graphics, font, this, screen -> menu.getBlockEntity().getTankCapability(0), mouseX, mouseY, new GuiData.TankParameters(7, 12, 24, 58));
-        RenderUtils.drawFluidTooltip(graphics, font, this, screen -> menu.getBlockEntity().getTankCapability(1), mouseX, mouseY, new GuiData.TankParameters(79, 12, 96, 58));
-        RenderUtils.drawFluidTooltip(graphics, font, this, screen -> menu.getBlockEntity().getTankCapability(2), mouseX, mouseY, new GuiData.TankParameters(115, 12, 132, 58));
+        RenderUtils.drawFluidTooltip(graphics, font, this, s -> menu.getBlockEntity().getTankCapability(0), mouseX, mouseY, new GuiData.TankParameters(7, 12, 24, 58));
+        RenderUtils.drawFluidTooltip(graphics, font, this, s -> menu.getBlockEntity().getTankCapability(1), mouseX, mouseY, new GuiData.TankParameters(79, 12, 96, 58));
+        RenderUtils.drawFluidTooltip(graphics, font, this, s -> menu.getBlockEntity().getTankCapability(2), mouseX, mouseY, new GuiData.TankParameters(115, 12, 132, 58));
 
         RenderUtils.drawEnergyTooltip(graphics, 157, 163, 9, 60, font, menu, x, y, mouseX, mouseY);
     }

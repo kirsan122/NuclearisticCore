@@ -3,9 +3,9 @@ package kirsan122.nuclearisticcore.common.item;
 import net.minecraft.world.item.ArmorItem;
 import net.minecraft.world.item.ArmorMaterial;
 
-public class RadiationShieldArmor extends ArmorItem {
+public class RadiationShieldArmorItem extends ArmorItem {
 
-    public RadiationShieldArmor(ArmorMaterial material, Type type, Properties properties) {
+    public RadiationShieldArmorItem(ArmorMaterial material, Type type, Properties properties) {
         super(material, type, properties);
     }
 

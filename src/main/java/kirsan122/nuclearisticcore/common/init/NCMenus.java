@@ -50,6 +50,9 @@ public class NCMenus {
     public static final RegistryObject<MenuType<PyrolysisOvenMenu>> PYROLYSIS_OVEN_MENU = MENUS.register("pyrolysis_oven_menu",
             () -> IForgeMenuType.create(PyrolysisOvenMenu::new));
 
+    public static final RegistryObject<MenuType<CentrifugeMenu>> CENTRIFUGE_MENU = MENUS.register("centrifuge_menu_menu",
+            () -> IForgeMenuType.create(CentrifugeMenu::new));
+
     public static void register(IEventBus eventBus) {
         MENUS.register(eventBus);
     }

@@ -123,7 +123,7 @@ public record GeneratorRecipe(ResourceLocation id, List<FuelEntry> fuelEntries) 
         }
     }
 
-    private record FuelEntry(Ingredient ingredient, int energy) {
+    public record FuelEntry(Ingredient ingredient, int energy) {
 
         public boolean isItemValid(ItemStack stack) {
             return this.ingredient != null && this.ingredient.test(stack);

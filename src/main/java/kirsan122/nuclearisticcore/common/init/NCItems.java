@@ -34,7 +34,7 @@ public class NCItems {
     public static final RegistryObject<Item> IRON_KNIFE = register("iron_knife", () -> new KnifeItem(Tiers.IRON, new Item.Properties()));
     public static final RegistryObject<Item> DIAMOND_KNIFE = register("diamond_knife", () -> new KnifeItem(Tiers.DIAMOND, new Item.Properties()));
     public static final RegistryObject<Item> NETHERITE_KNIFE = register("netherite_knife", () -> new KnifeItem(Tiers.NETHERITE, new Item.Properties().fireResistant()));
-    public static final RegistryObject<Item> ANTI_RADIATION_HELMET = register("anti_radiation_helmet", () -> new RadiationShieldArmor(NCArmorMaterials.ANTI_RADIATION, ArmorItem.Type.HELMET, new Item.Properties().stacksTo(1)) {
+    public static final RegistryObject<Item> ANTI_RADIATION_HELMET = register("anti_radiation_helmet", () -> new RadiationShieldArmorItem(NCArmorMaterials.ANTI_RADIATION, ArmorItem.Type.HELMET, new Item.Properties().stacksTo(1)) {
         @Override
         public void initializeClient(java.util.function.Consumer<net.minecraftforge.client.extensions.common.IClientItemExtensions> consumer) {
             consumer.accept(new net.minecraftforge.client.extensions.common.IClientItemExtensions() {
@@ -55,9 +55,9 @@ public class NCItems {
             });
         }
     });
-    public static final RegistryObject<Item> ANTI_RADIATION_CHESTPLATE = register("anti_radiation_chestplate", () -> new RadiationShieldArmor(NCArmorMaterials.ANTI_RADIATION, ArmorItem.Type.CHESTPLATE, new Item.Properties().stacksTo(1)));
-    public static final RegistryObject<Item> ANTI_RADIATION_LEGGINGS = register("anti_radiation_leggings", () -> new RadiationShieldArmor(NCArmorMaterials.ANTI_RADIATION, ArmorItem.Type.LEGGINGS, new Item.Properties().stacksTo(1)));
-    public static final RegistryObject<Item> ANTI_RADIATION_BOOTS = register("anti_radiation_boots", () -> new RadiationShieldArmor(NCArmorMaterials.ANTI_RADIATION, ArmorItem.Type.BOOTS, new Item.Properties().stacksTo(1)));
+    public static final RegistryObject<Item> ANTI_RADIATION_CHESTPLATE = register("anti_radiation_chestplate", () -> new RadiationShieldArmorItem(NCArmorMaterials.ANTI_RADIATION, ArmorItem.Type.CHESTPLATE, new Item.Properties().stacksTo(1)));
+    public static final RegistryObject<Item> ANTI_RADIATION_LEGGINGS = register("anti_radiation_leggings", () -> new RadiationShieldArmorItem(NCArmorMaterials.ANTI_RADIATION, ArmorItem.Type.LEGGINGS, new Item.Properties().stacksTo(1)));
+    public static final RegistryObject<Item> ANTI_RADIATION_BOOTS = register("anti_radiation_boots", () -> new RadiationShieldArmorItem(NCArmorMaterials.ANTI_RADIATION, ArmorItem.Type.BOOTS, new Item.Properties().stacksTo(1)));
     public static final RegistryObject<Item> UPGRADE_SPEED = register("upgrade_speed", () -> new SpeedUpgradeItem(new Item.Properties().stacksTo(8)));
     public static final RegistryObject<Item> UPGRADE_ENERGY = register("upgrade_energy", () -> new EnergyUpgradeItem(5000, new Item.Properties().stacksTo(8)));
     public static final RegistryObject<Item> HEVEA_BOAT = ITEMS.register("hevea_boat", () -> new HeveaBoatItem(false, NCEntities.HEVEA_BOAT::get, new Item.Properties().stacksTo(1)));
@@ -87,12 +87,12 @@ public class NCItems {
     public static final RegistryObject<Item> BRONZE_DUST = register("bronze_dust");
     public static final RegistryObject<Item> ADVANCED_CIRCUIT = register("advanced_circuit");
     public static final RegistryObject<Item> GOLD_DUST = register("gold_dust");
-    public static final RegistryObject<Item> URANIUM_DUST = register("uranium_dust", () -> new RadioactiveItem(10, new Item.Properties().rarity(Rarity.UNCOMMON)));
-    public static final RegistryObject<Item> URANIUM_INGOT = register("uranium_ingot", () -> new RadioactiveItem(1, new Item.Properties().rarity(Rarity.UNCOMMON)));
-    public static final RegistryObject<Item> URANYL_NITRATE = register("uranyl_nitrate", () -> new RadioactiveItem(5, new Item.Properties().rarity(Rarity.UNCOMMON)));
-    public static final RegistryObject<Item> ENRICHED_URANYL_NITRATE = register("enriched_uranyl_nitrate", () -> new RadioactiveItem(40, new Item.Properties().rarity(Rarity.UNCOMMON)));
-    public static final RegistryObject<Item> DEPLETED_URANYL_NITRATE = register("depleted_uranyl_nitrate", () -> new RadioactiveItem(2, new Item.Properties().rarity(Rarity.UNCOMMON)));
-    public static final RegistryObject<Item> RAW_URANIUM = register("raw_uranium", () -> new RadioactiveItem(1, new Item.Properties().rarity(Rarity.UNCOMMON)));
+    public static final RegistryObject<Item> URANIUM_DUST = register("uranium_dust", () -> new RadioactiveItem(0.2f, new Item.Properties()));
+    public static final RegistryObject<Item> URANIUM_INGOT = register("uranium_ingot", () -> new RadioactiveItem(0.2f, new Item.Properties()));
+    public static final RegistryObject<Item> URANYL_NITRATE = register("uranyl_nitrate", () -> new RadioactiveItem(0.18f, new Item.Properties()));
+    public static final RegistryObject<Item> ENRICHED_URANYL_NITRATE = register("enriched_uranyl_nitrate", () -> new RadioactiveItem(3.0f, new Item.Properties()));
+    public static final RegistryObject<Item> DEPLETED_URANYL_NITRATE = register("depleted_uranyl_nitrate", () -> new RadioactiveItem(0.07f, new Item.Properties()));
+    public static final RegistryObject<Item> RAW_URANIUM = register("raw_uranium", () -> new RadioactiveItem(0.2f, new Item.Properties()));
     public static final RegistryObject<Item> WIRE_CUTTERS = register("wire_cutters", () -> new WireCuttersItem(new Item.Properties()));
     public static final RegistryObject<Item> COPPER_WIRE = register("copper_wire");
     public static final RegistryObject<Item> FAN = register("fan");
@@ -109,10 +109,33 @@ public class NCItems {
     public static final RegistryObject<Item> TIN_SHELL = register("tin_shell");
     public static final RegistryObject<Item> COPPER_COIL = register("copper_coil");
     public static final RegistryObject<Item> PLASTIC_SHEET = register("plastic_sheet");
+    public static final RegistryObject<Item> TECHNETIUM_99_NUGGET = register("technetium_99_nugget", () -> new RadioactiveItem(3.0f, new Item.Properties()));
+    public static final RegistryObject<Item> RHODIUM_NUGGET = register("rhodium_nugget");
+    public static final RegistryObject<Item> PLUTONIUM_239_INGOT = register("plutonium_239_ingot", () -> new RadioactiveItem(10.0f, new Item.Properties()));
+    public static final RegistryObject<Item> PLUTONIUM_239_NUGGET = register("plutonium_239_nugget", () -> new RadioactiveItem(1.1f, new Item.Properties()));
+    public static final RegistryObject<Item> PLUTONIUM_240_INGOT = register("plutonium_240_ingot", () -> new RadioactiveItem(25.f, new Item.Properties()));
+    public static final RegistryObject<Item> PLUTONIUM_240_NUGGET = register("plutonium_240_nugget", () -> new RadioactiveItem(2.75f, new Item.Properties()));
+    public static final RegistryObject<Item> URANIUM_235_INGOT = register("uranium_235_ingot", () -> new RadioactiveItem(3.25f, new Item.Properties()));
+    public static final RegistryObject<Item> URANIUM_235_NUGGET = register("uranium_235_nugget", () -> new RadioactiveItem(0.35f, new Item.Properties()));
+    public static final RegistryObject<Item> URANIUM_238_INGOT = register("uranium_238_ingot", () -> new RadioactiveItem(0.1f, new Item.Properties()));
+    public static final RegistryObject<Item> URANIUM_238_NUGGET = register("uranium_238_nugget", () -> new RadioactiveItem(0.01f, new Item.Properties()));
+    public static final RegistryObject<Item> URANIUM_233_INGOT = register("uranium_233_ingot", () -> new RadioactiveItem(11.0f, new Item.Properties()));
+    public static final RegistryObject<Item> URANIUM_233_NUGGET = register("uranium_233_nugget", () -> new RadioactiveItem(1.25f, new Item.Properties()));
+    public static final RegistryObject<Item> THORIUM_232_NUGGET = register("thorium_232_nugget", () -> new RadioactiveItem(0.02f, new Item.Properties()));
+    public static final RegistryObject<Item> THORIUM_232_INGOT = register("thorium_232_ingot", () -> new RadioactiveItem(0.15f, new Item.Properties()));
+    public static final RegistryObject<Item> SILVER_INGOT = register("silver_ingot");
+    public static final RegistryObject<Item> SILVER_NUGGET = register("silver_nugget");
+    public static final RegistryObject<Item> RAW_THORIUM = register("raw_thorium", () -> new RadioactiveItem(0.15f, new Item.Properties()));
+    public static final RegistryObject<Item> URANIUM_OXIDE = register("uranium_oxide", () -> new RadioactiveItem(0.12f, new Item.Properties()));
+    public static final RegistryObject<Item> COAL_COKE = register("coal_coke");
+    public static final RegistryObject<Item> PETROLEUM_COKE = register("petroleum_coke");
+    public static final RegistryObject<Item> MOLYBDENUM_NUGGET = register("molybdenum_nugget");
+    public static final RegistryObject<Item> MOLYBDENUM_INGOT = register("molybdenum_ingot");
 
     private static RegistryObject<Item> register(String id, Supplier<Item> itemSupplier) {return ITEMS.register(id, itemSupplier);}
     private static RegistryObject<Item> register(String id) {return ITEMS.register(id, () -> new Item(new Item.Properties()));}
     public static void register(IEventBus eventBus) {
         ITEMS.register(eventBus);
+        NCBlockItems.r();
     }
 }

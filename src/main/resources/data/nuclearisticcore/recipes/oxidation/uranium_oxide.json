@@ -1,0 +1,13 @@
+{
+  "type": "nuclearisticcore:oxidation",
+  "inputFluid": {
+    "fluid": "nuclearisticcore:oxygen",
+    "amount": 250
+  },
+  "ingredient": {
+    "item": "nuclearisticcore:uranium_dust"
+  },
+  "result": {
+    "item": "nuclearisticcore:uranium_oxide"
+  }
+}

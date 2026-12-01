@@ -14,7 +14,7 @@ public class CatalystItem extends Item {
         super(properties);
 
         if (tier == 0) {
-            throw new IllegalArgumentException("Catalytic tier cannot be '0'.");
+            throw new IllegalArgumentException("Catalytic tier cannot be '0'");
         }
         this.tier = tier;
     }

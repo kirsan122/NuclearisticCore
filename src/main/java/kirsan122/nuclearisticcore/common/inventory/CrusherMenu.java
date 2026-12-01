@@ -34,7 +34,7 @@ public class CrusherMenu extends UniversalMenu<CrusherBlockEntity> {
         this.addSlot(new ResultSlotItemHandler(handler, 2, 116, 35));
         this.addSlot(new ResultSlotItemHandler(handler, 3, 116, 59));
 
-        layoutPlayerInventory(inv, 8, 84, this::addSlot);
+        layoutPlayerInventory(inv, this::addSlot);
     }
 
     @Override

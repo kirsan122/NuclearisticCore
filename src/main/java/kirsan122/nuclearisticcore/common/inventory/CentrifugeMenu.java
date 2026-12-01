@@ -31,7 +31,7 @@ public class CentrifugeMenu extends UniversalMenu<CentrifugeBlockEntity> {
     }
 
     public CentrifugeMenu(int containerId, Inventory inv, CentrifugeBlockEntity entity, ContainerData data) {
-        super(NCMenus.CRUSHER_MENU.get(), containerId, entity, data);
+        super(NCMenus.CENTRIFUGE_MENU.get(), containerId, entity, data);
 
         IItemHandler handler = blockEntity.getItemHandler();
 
@@ -42,7 +42,7 @@ public class CentrifugeMenu extends UniversalMenu<CentrifugeBlockEntity> {
         this.addSlot(new ResultSlotItemHandler(handler, 4, 115, 44));
         this.addSlot(new EnergySlotItemHandler(handler, 5, 145, 33));
 
-        layoutPlayerInventory(inv, 8, 84, this::addSlot);
+        layoutPlayerInventory(inv, 91, this::addSlot);
     }
 
     @Override

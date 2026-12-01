@@ -1,6 +1,7 @@
 package kirsan122.nuclearisticcore.common.blockEntity.machines;
 
 import kirsan122.nuclearisticcore.client.gui.GuiData;
+import kirsan122.nuclearisticcore.common.energy.DynamicEnergyStorage;
 import kirsan122.nuclearisticcore.common.init.NCBlockEntities;
 import kirsan122.nuclearisticcore.common.init.NCRecipes;
 import kirsan122.nuclearisticcore.common.inventory.GeneratorMenu;
@@ -33,31 +34,22 @@ import org.jetbrains.annotations.Nullable;
 import java.util.List;
 
 public class GeneratorBlockEntity extends UniversalBlockEntity implements MenuProvider {
-    private final int maxExtract = 20;
     private final ItemStackHandler itemHandler = new ItemStackHandler(2);
 
     protected final ContainerData data;
     private int litTime;
     private int maxLitTime;
 
-    private final EnergyStorage energyStorage = new EnergyStorage(5000, 20, maxExtract) {
-        @Override
-        public int receiveEnergy(int maxReceive, boolean simulate) {
-            setChanged();
-            return super.receiveEnergy(maxReceive, simulate);
-        }
-    };
-
     public GeneratorBlockEntity(BlockPos pos, BlockState state) {
-        super(NCBlockEntities.GENERATOR_BE.get(), pos, state, false, false, true);
+        super(NCBlockEntities.GENERATOR_BE.get(), pos, state, false, false, true, 5000);
         this.data = new ContainerData() {
             @Override
             public int get(int index) {
                 return switch (index) {
-                    case 0 -> GeneratorBlockEntity.this.litTime;
-                    case 1 -> GeneratorBlockEntity.this.maxLitTime;
-                    case 2 -> GeneratorBlockEntity.this.energyStorage.getEnergyStored();
-                    case 3 -> GeneratorBlockEntity.this.energyStorage.getMaxEnergyStored();
+                    case 0 -> litTime;
+                    case 1 -> maxLitTime;
+                    case 2 -> energyStorage.getEnergyStored();
+                    case 3 -> energyStorage.getMaxEnergyStored();
                     default -> 0;
                 };
             }
@@ -72,6 +64,19 @@ public class GeneratorBlockEntity extends UniversalBlockEntity implements MenuPr
             }
         };
     }
+
+    @Override
+    protected DynamicEnergyStorage createEnergyStorage(int energyCapacity) {
+        return new DynamicEnergyStorage(energyCapacity, 20, 20) {
+            @Override
+            public int receiveEnergy(int maxReceive, boolean simulate) {
+                setChanged();
+                return super.receiveEnergy(maxReceive, simulate);
+            }
+        };
+    }
+
+    private LazyOptional<IItemHandler> itemHandlerLazyOptional = LazyOptional.of(() -> itemHandler);
 
     public static void tick(Level level, BlockPos pos, BlockState state, GeneratorBlockEntity entity) {
         if (level.isClientSide) return;
@@ -107,7 +112,7 @@ public class GeneratorBlockEntity extends UniversalBlockEntity implements MenuPr
                     neighbor.getCapability(ForgeCapabilities.ENERGY, direction.getOpposite()).ifPresent(storage -> {
                         if (storage.canReceive()) {
 
-                            int toSend = entity.energyStorage.extractEnergy(entity.maxExtract, true);
+                            int toSend = entity.energyStorage.extractEnergy(20, true);
 
                             if (toSend > 0) {
 
@@ -133,7 +138,7 @@ public class GeneratorBlockEntity extends UniversalBlockEntity implements MenuPr
         if (!batteryStack.isEmpty() && entity.energyStorage.getEnergyStored() > 0) {
             batteryStack.getCapability(ForgeCapabilities.ENERGY).ifPresent(batteryStorage -> {
                 if (batteryStorage.canReceive()) {
-                    int energyAvailable = entity.energyStorage.extractEnergy(entity.maxExtract, true);
+                    int energyAvailable = entity.energyStorage.extractEnergy(20, true);
                     if (energyAvailable > 0) {
                         int acceptedSimulate = batteryStorage.receiveEnergy(energyAvailable, true);
                         if (acceptedSimulate > 0) {
@@ -176,12 +181,7 @@ public class GeneratorBlockEntity extends UniversalBlockEntity implements MenuPr
     public void invalidateCaps() {
         super.invalidateCaps();
         itemHandlerLazyOptional.invalidate();
-        energyStorageLazyOptional.invalidate();
     }
-
-
-    private LazyOptional<IItemHandler> itemHandlerLazyOptional = LazyOptional.of(() -> itemHandler);
-    private LazyOptional<IEnergyStorage> energyStorageLazyOptional = LazyOptional.of(() -> energyStorage);
 
     @Override
     public @NotNull <T> LazyOptional<T> getCapability(@NotNull Capability<T> cap, @Nullable Direction side) {
@@ -221,7 +221,6 @@ public class GeneratorBlockEntity extends UniversalBlockEntity implements MenuPr
     @Override
     public void saveAdditional(CompoundTag tag) {
         tag.put("inventory", itemHandler.serializeNBT());
-        tag.put("energy", energyStorage.serializeNBT());
         tag.putInt("litTime", litTime);
         tag.putInt("maxLitTime", maxLitTime);
         super.saveAdditional(tag);
@@ -233,9 +232,6 @@ public class GeneratorBlockEntity extends UniversalBlockEntity implements MenuPr
         litTime = tag.getInt("litTime");
         maxLitTime = tag.getInt("maxLitTime");
 
-        if (tag.contains("energy")) {
-            energyStorage.deserializeNBT(tag.get("energy"));
-        }
         if (tag.contains("inventory")) {
             itemHandler.deserializeNBT(tag.getCompound("inventory"));
         }
@@ -258,11 +254,10 @@ public class GeneratorBlockEntity extends UniversalBlockEntity implements MenuPr
 
     @Override
     public void refreshCaps() {
-        this.itemHandlerLazyOptional.invalidate();
-        this.energyStorageLazyOptional.invalidate();
+        super.refreshCaps();
+        itemHandlerLazyOptional.invalidate();
 
-        this.itemHandlerLazyOptional = LazyOptional.of(() -> itemHandler);
-        this.energyStorageLazyOptional = LazyOptional.of(() -> energyStorage);
+        itemHandlerLazyOptional = LazyOptional.of(() -> itemHandler);
     }
 
 }

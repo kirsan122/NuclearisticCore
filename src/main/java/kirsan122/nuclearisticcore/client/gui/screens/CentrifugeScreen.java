@@ -20,6 +20,7 @@ public class CentrifugeScreen extends UniversalScreen<CentrifugeMenu> {
 
     public CentrifugeScreen(CentrifugeMenu menu, Inventory inv, Component title) {
         super(menu, inv, title);
+        this.imageHeight = 173;
     }
 
     @Override
@@ -28,24 +29,25 @@ public class CentrifugeScreen extends UniversalScreen<CentrifugeMenu> {
         int x = leftPos;
         int y = topPos;
 
-        graphics.blit(TEXTURE, x, y, 0, 0, imageWidth, imageHeight);
+        bg(graphics, TEXTURE, this);
 
         if (menu.isCrafting()) {
-            graphics.blit(TEXTURE, x + 79, y + 35, 176, 14, menu.getScaledProgress(), 16);
+            int progress = menu.getScaledProgress(26);
+            graphics.blit(TEXTURE, x + 71, y + 29 + (26 - progress), 176, (26 - progress), 14, progress);
         }
 
-        RenderUtils.drawEnergyLine(graphics, this, screen -> menu.getScaledEnergy());
+        RenderUtils.drawEnergyLine(graphics, this, screen -> menu.getScaledEnergy(), 165, 16);
     }
 
     @Override
     public void render(@NotNull GuiGraphics graphics, int mouseX, int mouseY, float delta) {
         super.render(graphics, mouseX, mouseY, delta);
 
-        RenderUtils.drawEnergyTooltip(graphics, font, menu, leftPos, topPos, mouseX, mouseY);
+        RenderUtils.drawEnergyTooltip(graphics, 164, 170, 15, 66, font, menu, leftPos, topPos, mouseX, mouseY);
     }
 
     @Override
     protected void renderLabels(GuiGraphics graphics, int mouseX, int mouseY) {
-        graphics.drawString(font, title, (imageWidth / 2) - (font.width(title) / 2), titleLabelY, 4210752, false);
+        label(graphics, this);
     }
 }

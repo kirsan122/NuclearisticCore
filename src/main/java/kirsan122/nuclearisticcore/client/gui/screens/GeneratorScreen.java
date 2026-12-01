@@ -23,7 +23,7 @@ public class GeneratorScreen extends UniversalScreen<GeneratorMenu> {
         int x = leftPos;
         int y = topPos;
 
-        graphics.blit(TEXTURE, x, y, 0, 0, 176, 166);
+        bg(graphics, TEXTURE, this);
 
         RenderUtils.drawEnergyLine(graphics, this, screen -> menu.getEnergyScaled(), 147, 18);
 
@@ -41,12 +41,6 @@ public class GeneratorScreen extends UniversalScreen<GeneratorMenu> {
         super.render(graphics, mouseX, mouseY, delta);
 
         RenderUtils.drawEnergyTooltip(graphics, 146, 152, 17, 68, font, menu, leftPos, topPos, mouseX, mouseY);
-    }
-
-    @Override
-    protected void renderLabels(GuiGraphics graphics, int mouseX, int mouseY) {
-        graphics.drawString(font, title, (imageWidth / 2) - (font.width(title) / 2), titleLabelY, 4210752, false);
-        graphics.drawString(font, playerInventoryTitle, inventoryLabelX, inventoryLabelY, 4210752, false);
     }
 }
 

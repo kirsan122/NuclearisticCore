@@ -7,7 +7,6 @@ import kirsan122.nuclearisticcore.common.blockEntity.machines.ChemicalMixerBlock
 import kirsan122.nuclearisticcore.common.inventory.SizedIngredient;
 import kirsan122.nuclearisticcore.common.recipe.ChemicalMixerRecipe;
 import kirsan122.nuclearisticcore.common.util.JeiUtils;
-import kirsan122.nuclearisticcore.common.util.RenderUtils;
 import mezz.jei.api.constants.VanillaTypes;
 import mezz.jei.api.forge.ForgeTypes;
 import mezz.jei.api.gui.builder.IRecipeLayoutBuilder;
@@ -15,15 +14,12 @@ import mezz.jei.api.gui.drawable.IDrawable;
 import mezz.jei.api.gui.handlers.IGuiContainerHandler;
 import mezz.jei.api.gui.ingredient.IRecipeSlotsView;
 import mezz.jei.api.helpers.IGuiHelper;
-import mezz.jei.api.ingredients.IIngredientType;
-import mezz.jei.api.ingredients.ITypedIngredient;
 import mezz.jei.api.recipe.IFocusGroup;
 import mezz.jei.api.recipe.RecipeIngredientRole;
 import mezz.jei.api.recipe.RecipeType;
 import mezz.jei.api.recipe.category.IRecipeCategory;
 import mezz.jei.api.runtime.IClickableIngredient;
 import net.minecraft.client.gui.GuiGraphics;
-import net.minecraft.client.renderer.Rect2i;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.ItemStack;
@@ -31,7 +27,6 @@ import net.minecraftforge.fluids.FluidStack;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
-import java.util.List;
 import java.util.Optional;
 
 /**
@@ -86,7 +81,7 @@ public class ChemicalMixerRecipeCategory implements IRecipeCategory<ChemicalMixe
         if (inputIng != null && inputIng != SizedIngredient.EMPTY && inputIng.getSizedStacks().length > 0) {
             var inputSlot = builder.addSlot(RecipeIngredientRole.INPUT, 42, 13)
                     .addItemStacks(java.util.List.of(inputIng.getSizedStacks()));
-            JeiUtils.applyCountRendererIfNeeded(inputSlot, inputIng.getCount());
+            JeiUtils.applyCountRendererIfNeeded(inputSlot, inputIng.count());
         }
 
         ItemStack outputItem = recipe.resultItem();

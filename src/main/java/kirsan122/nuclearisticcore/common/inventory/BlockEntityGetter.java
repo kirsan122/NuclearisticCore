@@ -8,6 +8,6 @@ import net.minecraft.world.level.block.entity.BlockEntity;
  * from class `kirsan122.assemblyexpansion.client.gui.GuiData` for the rendering.
  */
 
-public interface IFluidScreenRender<T extends BlockEntity> {
+public interface BlockEntityGetter<T extends BlockEntity> {
     T getBlockEntity();
 }

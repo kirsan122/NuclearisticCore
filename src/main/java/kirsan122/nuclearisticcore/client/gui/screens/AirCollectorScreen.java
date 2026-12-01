@@ -24,13 +24,13 @@ public class AirCollectorScreen extends UniversalScreen<AirCollectorMenu> {
         int x = leftPos;
         int y = topPos;
 
-        graphics.blit(TEXTURE, x, y, 0, 0, imageWidth, imageHeight);
+        bg(graphics, TEXTURE, this);
 
-        RenderUtils.drawFluid(graphics, this, screen -> menu.getBlockEntity().getTankCapability(), 0, x + 80, y + 17, 16, 52);
+        RenderUtils.drawFluid(graphics, this, s -> menu.getBlockEntity().getTankCapability(), x + 80, y + 17, 16, 52);
 
         RenderUtils.drawTankDivisions(graphics, x + 80, y + 21);
 
-        RenderUtils.drawEnergyLine(graphics, this, screen -> menu.getScaledEnergy());
+        RenderUtils.drawEnergyLine(graphics, this, s -> menu.getScaledEnergy());
     }
 
     @Override
@@ -38,12 +38,7 @@ public class AirCollectorScreen extends UniversalScreen<AirCollectorMenu> {
         super.render(graphics, mouseX, mouseY, delta);
 
         RenderUtils.drawEnergyTooltip(graphics, font, menu, leftPos, topPos, mouseX, mouseY);
-        RenderUtils.drawFluidTooltip(graphics, font, this, screen -> menu.getBlockEntity().getTankCapability(), mouseX, mouseY, new GuiData.TankParameters(79, 16, 96, 69));
+        RenderUtils.drawFluidTooltip(graphics, font, this, s -> menu.getBlockEntity().getTankCapability(), mouseX, mouseY, new GuiData.TankParameters(79, 16, 96, 69));
     }
 
-    @Override
-    protected void renderLabels(GuiGraphics graphics, int mouseX, int mouseY) {
-        graphics.drawString(font, title, (imageWidth / 2) - (font.width(title) / 2), titleLabelY, 4210752, false);
-        graphics.drawString(font, playerInventoryTitle, inventoryLabelX, inventoryLabelY, 4210752, false);
-    }
 }

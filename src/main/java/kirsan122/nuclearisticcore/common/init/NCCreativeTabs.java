@@ -18,12 +18,13 @@ public class NCCreativeTabs {
             () -> CreativeModeTab.builder()
                     .icon(() -> new ItemStack(NCMachineBlocks.CRUSHER.get()))
                     .title(Component.translatable("creative_tab.nuclearisticcore.blocks"))
-                    .displayItems((parameters, output) -> {
+                    .displayItems((p, output) -> {
                         output.accept(NCBlockItems.GENERATOR_ITEM.get());
                         output.accept(NCBlockItems.CRUSHER_ITEM.get());
                         output.accept(NCBlockItems.ELECTRIC_FURNACE_ITEM.get());
                         output.accept(NCBlockItems.MECHANICAL_SINTERER_ITEM.get());
                         output.accept(NCBlockItems.CHEMICAL_MIXER_ITEM.get());
+                        output.accept(NCBlockItems.CENTRIFUGE_ITEM.get());
                         output.accept(NCBlockItems.DISTILLATION_COLUMN_BASE_ITEM.get());
                         output.accept(NCBlockItems.DISTILLATION_COLUMN_SECTION_ITEM.get());
                         output.accept(NCBlockItems.DISTILLATION_COLUMN_TOP_ITEM.get());
@@ -31,6 +32,7 @@ public class NCCreativeTabs {
                         output.accept(NCBlockItems.AIR_COLLECTOR_ITEM.get());
                         output.accept(NCBlockItems.FLUID_COOLER_ITEM.get());
                         output.accept(NCBlockItems.CATALYTIC_REFORMER_ITEM.get());
+                        output.accept(NCBlockItems.OXIDATION_CHAMBER_ITEM.get());
                         output.accept(NCBlockItems.PYROLYSIS_OVEN_ITEM.get());
                         output.accept(NCBlockItems.FLUID_TANK_ITEM.get());
                         output.accept(NCBlockItems.MACHINE_FRAME_ITEM.get());
@@ -70,17 +72,20 @@ public class NCCreativeTabs {
             () -> CreativeModeTab.builder()
                     .icon(() -> new ItemStack(NCItems.TIN_INGOT.get()))
                     .title(Component.translatable("creative_tab.nuclearisticcore.items"))
-                    .displayItems((parameters, output) -> {
+                    .displayItems((p, output) -> {
                         output.accept(NCItems.RAW_TIN.get());
                         output.accept(NCItems.RAW_LEAD.get());
                         output.accept(NCItems.RAW_URANIUM.get());
-
+                        output.accept(NCItems.RAW_THORIUM.get());
                         output.accept(NCItems.TIN_INGOT.get());
                         output.accept(NCItems.LEAD_INGOT.get());
+                        output.accept(NCItems.SILVER_INGOT.get());
+                        output.accept(NCItems.MOLYBDENUM_INGOT.get());
                         output.accept(NCItems.URANIUM_INGOT.get());
+                        output.accept(NCItems.THORIUM_232_INGOT.get());
+
                         output.accept(NCItems.BRONZE_INGOT.get());
                         output.accept(NCItems.STEEL_INGOT.get());
-
                         output.accept(NCItems.COAL_DUST.get());
                         output.accept(NCItems.TIN_DUST.get());
                         output.accept(NCItems.COPPER_DUST.get());
@@ -88,17 +93,21 @@ public class NCCreativeTabs {
                         output.accept(NCItems.GOLD_DUST.get());
                         output.accept(NCItems.LEAD_DUST.get());
                         output.accept(NCItems.URANIUM_DUST.get());
+
+                        output.accept(NCItems.SILVER_NUGGET.get());
+                        output.accept(NCItems.MOLYBDENUM_NUGGET.get());
+                        output.accept(NCItems.RHODIUM_NUGGET.get());
+
                         output.accept(NCItems.BRONZE_DUST.get());
                         output.accept(NCItems.STEEL_DUST.get());
-
                         output.accept(NCItems.TIN_PLATE.get());
                         output.accept(NCItems.COPPER_PLATE.get());
                         output.accept(NCItems.IRON_PLATE.get());
                         output.accept(NCItems.LEAD_PLATE.get());
                         output.accept(NCItems.BRONZE_PLATE.get());
                         output.accept(NCItems.STEEL_PLATE.get());
-
                         output.accept(NCItems.TIN_SHELL.get());
+
                         output.accept(NCItems.IRON_SHELL.get());
                         output.accept(NCItems.STEEL_SHELL.get());
                         output.accept(NCItems.COPPER_WIRE.get());
@@ -115,15 +124,33 @@ public class NCCreativeTabs {
                         output.accept(NCItems.RUBBER.get());
                         output.accept(NCItems.BAKELITE.get());
                         output.accept(NCItems.PLASTIC_SHEET.get());
+                        output.accept(NCItems.COAL_COKE.get());
+                        output.accept(NCItems.PETROLEUM_COKE.get());
+                        output.accept(NCItems.URANIUM_OXIDE.get());
+                        output.accept(NCItems.DEPLETED_URANYL_NITRATE.get());
                         output.accept(NCItems.URANYL_NITRATE.get());
                         output.accept(NCItems.ENRICHED_URANYL_NITRATE.get());
-                        output.accept(NCItems.DEPLETED_URANYL_NITRATE.get());
+
+                        output.accept(NCItems.URANIUM_238_INGOT.get());
+                        output.accept(NCItems.URANIUM_235_INGOT.get());
+                        output.accept(NCItems.URANIUM_233_INGOT.get());
+                        output.accept(NCItems.PLUTONIUM_239_INGOT.get());
+                        output.accept(NCItems.PLUTONIUM_240_INGOT.get());
+                        output.accept(NCItems.THORIUM_232_NUGGET.get());
+                        output.accept(NCItems.TECHNETIUM_99_NUGGET.get());
+
+                        output.accept(NCItems.URANIUM_238_NUGGET.get());
+                        output.accept(NCItems.URANIUM_235_NUGGET.get());
+                        output.accept(NCItems.URANIUM_233_NUGGET.get());
+                        output.accept(NCItems.PLUTONIUM_239_NUGGET.get());
+                        output.accept(NCItems.PLUTONIUM_240_NUGGET.get());
+
                     }).build());
     public static final RegistryObject<CreativeModeTab> TAB_TOOLS = CREATIVE_MODE_TABS.register("tab_tools",
             () -> CreativeModeTab.builder()
                     .icon(() -> new ItemStack(NCItems.ENGINEERING_HAMMER.get()))
                     .title(Component.translatable("creative_tab.nuclearisticcore.tools"))
-                    .displayItems((parameters, output) -> {
+                    .displayItems((p, output) -> {
                         output.accept(NCItems.ENGINEERING_HAMMER.get());
                         output.accept(NCItems.WIRE_CUTTERS.get());
                         output.accept(NCItems.IRON_KNIFE.get());

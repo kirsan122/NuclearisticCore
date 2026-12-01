@@ -39,37 +39,9 @@ import java.util.Optional;
  * Time: 11:31
  */
 @SuppressWarnings("removal")
-public class CatalyticReformerRecipeCategory implements IRecipeCategory<CatalyticReformerRecipe> {
-    public static final ResourceLocation UID = new ResourceLocation(NuclearisticCore.MOD_ID, "catalytic_reformer");
-    public static final RecipeType<CatalyticReformerRecipe> TYPE = new RecipeType<>(UID, CatalyticReformerRecipe.class);
-    private static final ResourceLocation TEXTURE = new ResourceLocation(NuclearisticCore.MOD_ID, "textures/gui/catalytic_reformer_gui.png");
-
-    private final IDrawable background;
-    private final IDrawable icon;
-
+public class CatalyticReformerRecipeCategory extends UniversalRecipeCategory<CatalyticReformerRecipe> {
     public CatalyticReformerRecipeCategory(IGuiHelper helper, ItemStack icon) {
-        this.background = helper.createDrawable(TEXTURE, 32, 15, 113, 56);
-        this.icon = helper.createDrawableIngredient(VanillaTypes.ITEM_STACK, icon);
-    }
-
-    @Override
-    public @NotNull RecipeType<CatalyticReformerRecipe> getRecipeType() {
-        return TYPE;
-    }
-
-    @Override
-    public @Nullable IDrawable getBackground() {
-        return background;
-    }
-
-    @Override
-    public @NotNull Component getTitle() {
-        return Component.translatable("jei.nuclearisticcore.catalytic_reforming");
-    }
-
-    @Override
-    public @NotNull IDrawable getIcon() {
-        return this.icon;
+        super(helper, icon, CatalyticReformerRecipe.class, "catalytic_reforming", "textures/gui/catalytic_reformer_gui.png", 32, 15, 113, 56);
     }
 
     @Override

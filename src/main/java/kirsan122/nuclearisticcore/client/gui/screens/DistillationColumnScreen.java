@@ -33,11 +33,11 @@ public class DistillationColumnScreen extends AbstractContainerScreen<Distillati
 
         RenderUtils.drawEnergyLine(graphics, this, screen -> menu.getScaledEnergy(), 164, 18);
 
-        RenderUtils.drawFluid(graphics, this, screen -> menu.getBlockEntity().getTankCapability(0), 0, x + 26, y + 25, 16, 37);
-        RenderUtils.drawFluid(graphics, this, screen -> menu.getBlockEntity().getTankCapability(1), 1, x + 76, y + 25, 16, 37);
-        RenderUtils.drawFluid(graphics, this, screen -> menu.getBlockEntity().getTankCapability(2), 2, x + 98, y + 25, 16, 37);
-        RenderUtils.drawFluid(graphics, this, screen -> menu.getBlockEntity().getTankCapability(3), 3, x + 120, y + 25, 16, 37);
-        RenderUtils.drawFluid(graphics, this, screen -> menu.getBlockEntity().getTankCapability(4), 4, x + 142, y + 25, 16, 37);
+        RenderUtils.drawFluid(graphics, this, s -> menu.getBlockEntity().getTankCapability(0), x + 26, y + 25, 16, 37);
+        RenderUtils.drawFluid(graphics, this, s -> menu.getBlockEntity().getTankCapability(1), x + 76, y + 25, 16, 37);
+        RenderUtils.drawFluid(graphics, this, s -> menu.getBlockEntity().getTankCapability(2), x + 98, y + 25, 16, 37);
+        RenderUtils.drawFluid(graphics, this, s -> menu.getBlockEntity().getTankCapability(3), x + 120, y + 25, 16, 37);
+        RenderUtils.drawFluid(graphics, this, s -> menu.getBlockEntity().getTankCapability(4), x + 142, y + 25, 16, 37);
 
         graphics.blit(GuiData.DISTILLATION_DIVISIONS, x + 26, y + 25, 0, 0, 16, 37, 16, 37);
         graphics.blit(GuiData.DISTILLATION_DIVISIONS, x + 76, y + 25, 0, 0, 16, 37, 16, 37);
@@ -55,22 +55,15 @@ public class DistillationColumnScreen extends AbstractContainerScreen<Distillati
         int x = leftPos;
         int y = topPos;
 
-        RenderUtils.drawFluidTooltip(graphics, font, this, screen -> menu.getBlockEntity().getTankCapability(0), mouseX, mouseY, new GuiData.TankParameters(25, 24, 42, 62));
-        RenderUtils.drawFluidTooltip(graphics, font, this, screen -> menu.getBlockEntity().getTankCapability(1), mouseX, mouseY, new GuiData.TankParameters(75, 24, 92, 62));
-        RenderUtils.drawFluidTooltip(graphics, font, this, screen -> menu.getBlockEntity().getTankCapability(2), mouseX, mouseY, new GuiData.TankParameters(97, 24, 114, 62));
-        RenderUtils.drawFluidTooltip(graphics, font, this, screen -> menu.getBlockEntity().getTankCapability(3), mouseX, mouseY, new GuiData.TankParameters(119, 24, 136, 62));
-        RenderUtils.drawFluidTooltip(graphics, font, this, screen -> menu.getBlockEntity().getTankCapability(4), mouseX, mouseY, new GuiData.TankParameters(141, 24, 158, 62));
+        RenderUtils.drawFluidTooltip(graphics, font, this, s -> menu.getBlockEntity().getTankCapability(0), mouseX, mouseY, new GuiData.TankParameters(25, 24, 42, 62));
+        RenderUtils.drawFluidTooltip(graphics, font, this, s -> menu.getBlockEntity().getTankCapability(1), mouseX, mouseY, new GuiData.TankParameters(75, 24, 92, 62));
+        RenderUtils.drawFluidTooltip(graphics, font, this, s -> menu.getBlockEntity().getTankCapability(2), mouseX, mouseY, new GuiData.TankParameters(97, 24, 114, 62));
+        RenderUtils.drawFluidTooltip(graphics, font, this, s -> menu.getBlockEntity().getTankCapability(3), mouseX, mouseY, new GuiData.TankParameters(119, 24, 136, 62));
+        RenderUtils.drawFluidTooltip(graphics, font, this, s -> menu.getBlockEntity().getTankCapability(4), mouseX, mouseY, new GuiData.TankParameters(141, 24, 158, 62));
 
         if (mouseX >= x + 163 && mouseX <= x + 169 && mouseY >= y + 17 && mouseY <= y + 68) {
             String energyText = menu.getEnergy() + " / " + menu.getMaxEnergy() + " FE";
             graphics.renderComponentTooltip(font, java.util.List.of(Component.literal(energyText)), mouseX, mouseY);
         }
-    }
-
-
-    @Override
-    protected void renderLabels(GuiGraphics graphics, int mouseX, int mouseY) {
-        graphics.drawString(font, title, (imageWidth / 2) - (font.width(title) / 2), titleLabelY, 4210752, false);
-        graphics.drawString(font, playerInventoryTitle, inventoryLabelX, inventoryLabelY, 4210752, false);
     }
 }

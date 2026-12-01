@@ -14,6 +14,7 @@ import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.core.Direction;
 import net.minecraft.network.chat.Component;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.player.Inventory;
 import org.jetbrains.annotations.NotNull;
 
@@ -38,7 +39,19 @@ public abstract class UniversalScreen<T extends UniversalMenu<?>> extends Abstra
         super(menu, inv, title);
     }
 
-    @Override
+    static <S extends UniversalScreen<?>> void bg(GuiGraphics graphics, ResourceLocation texture, S screen) {
+        graphics.blit(texture, screen.leftPos, screen.topPos, 0, 0, screen.imageWidth, screen.imageHeight);
+    }
+
+    static <S extends UniversalScreen<?>> void label(GuiGraphics graphics, S screen) {
+        graphics.drawString(screen.font, screen.title, (screen.imageWidth / 2) - (screen.font.width(screen.title) / 2), screen.titleLabelY, 4210752, false);
+    }
+
+    static <S extends UniversalScreen<?>> void labelI(GuiGraphics graphics, S screen) {
+        graphics.drawString(screen.font, screen.playerInventoryTitle, screen.inventoryLabelX, screen.inventoryLabelY, 4210752, false);
+    }
+
+        @Override
     protected void init() {
         super.init();
         sideButtons.clear();
@@ -195,6 +208,12 @@ public abstract class UniversalScreen<T extends UniversalMenu<?>> extends Abstra
             }
         }
         super.slotClicked(slot, slotId, mouseButton, clickType);
+    }
+
+    @Override
+    protected void renderLabels(GuiGraphics graphics, int mouseX, int mouseY) {
+        label(graphics, this);
+        labelI(graphics, this);
     }
 
     private static void drawSideModesTooltips(GuiGraphics graphics, AbstractContainerScreen<?> screen, int mouseX, int mouseY, float animationProgress) {

@@ -1,34 +1,23 @@
 package kirsan122.nuclearisticcore.common.init;
 
-import kirsan122.nuclearisticcore.common.blockEntity.machines.UniversalBlockEntity;
 import kirsan122.nuclearisticcore.common.item.FluidTankBlockItem;
 import kirsan122.nuclearisticcore.common.item.MachineBlockItem;
-import kirsan122.nuclearisticcore.common.item.upgrades.EnergyUpgradeItem;
 import net.minecraft.ChatFormatting;
-import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.nbt.CompoundTag;
-import net.minecraft.nbt.ListTag;
-import net.minecraft.nbt.Tag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.*;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraftforge.eventbus.api.IEventBus;
-import net.minecraftforge.fluids.FluidStack;
-import net.minecraftforge.registries.DeferredRegister;
-import net.minecraftforge.registries.ForgeRegistries;
 import net.minecraftforge.registries.RegistryObject;
 import org.jetbrains.annotations.Nullable;
 
-import java.util.ArrayList;
 import java.util.List;
 import java.util.function.Supplier;
 
-import static kirsan122.nuclearisticcore.NuclearisticCore.MOD_ID;
+import static kirsan122.nuclearisticcore.common.init.NCItems.ITEMS;
 
 public class NCBlockItems {
-    public static final DeferredRegister<Item> ITEMS = DeferredRegister.create(ForgeRegistries.ITEMS, MOD_ID);
-
     public static final RegistryObject<Item> TIN_ORE_ITEM = register(NCBlocks.TIN_ORE);
 
     public static final RegistryObject<Item> DEEPSLATE_TIN_ORE_ITEM = register(NCBlocks.DEEPSLATE_TIN_ORE);
@@ -143,9 +132,14 @@ public class NCBlockItems {
     public static final RegistryObject<Item> DEEPSLATE_URANIUM_ORE_ITEM = register("deepslate_uranium_ore", () -> new BlockItem(NCBlocks.DEEPSLATE_URANIUM_ORE.get(), new Item.Properties().rarity(Rarity.COMMON)));
     public static final RegistryObject<Item> ADVANCED_MACHINE_FRAME_ITEM = register(NCBlocks.ADVANCED_MACHINE_FRAME);
 
-    public static void register(IEventBus eventBus) {
-        ITEMS.register(eventBus);
-    }
+    public static final RegistryObject<Item> CENTRIFUGE_ITEM = register("centrifuge",
+            () -> new MachineBlockItem(NCMachineBlocks.CENTRIFUGE.get(),
+                    "tooltip.nuclearisticcore.machines.centrifuge", 16000, new Item.Properties()));
+
+    public static final RegistryObject<Item> OXIDATION_CHAMBER_ITEM = register("oxidation_chamber",
+            () -> new MachineBlockItem(NCMachineBlocks.OXIDATION_CHAMBER.get(),
+                    "tooltip.nuclearisticcore.machines.oxidation_chamber", 16000, new Item.Properties()));
     private static RegistryObject<Item> register(String id, Supplier<Item> itemSupplier) {return ITEMS.register(id, itemSupplier);}
     private static RegistryObject<Item> register(RegistryObject<Block> block) {return ITEMS.register(block.getId().getPath(), () -> new BlockItem(block.get(), new Item.Properties()));}
+    static void r() {}
 }

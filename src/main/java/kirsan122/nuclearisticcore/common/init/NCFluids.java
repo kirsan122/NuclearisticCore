@@ -165,6 +165,11 @@ public class NCFluids {
             .viscosity(31)
             .setColor("0xEAF0FFF0"));
 
+    public static final FluidObject NITRIC_ACID = register("nitric_acid", new FluidProperties()
+            .density(1530)
+            .viscosity(1620)
+            .setColor("0xFFB96a1f"));
+
     public static void register(IEventBus eventBus) {
         FLUID_TYPES.register(eventBus);
         FLUIDS.register(eventBus);

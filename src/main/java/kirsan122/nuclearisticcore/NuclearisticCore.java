@@ -1,5 +1,7 @@
 package kirsan122.nuclearisticcore;
 
+import kirsan122.nuclearisticcore.api.liquid.FluidObject;
+import kirsan122.nuclearisticcore.api.liquid.FluidProperties;
 import kirsan122.nuclearisticcore.client.gui.screens.*;
 import kirsan122.nuclearisticcore.client.model.AntiRadiationHelmetModel;
 import kirsan122.nuclearisticcore.client.render.block.ClayBowlRenderer;
@@ -7,9 +9,8 @@ import kirsan122.nuclearisticcore.client.render.block.FluidTankRenderer;
 import kirsan122.nuclearisticcore.client.render.entity.HeveaBoatRenderer;
 import kirsan122.nuclearisticcore.common.entity.hevea.behavior.HeveaBoatDispenseBehavior;
 import kirsan122.nuclearisticcore.common.init.*;
-import kirsan122.nuclearisticcore.api.liquid.FluidObject;
-import kirsan122.nuclearisticcore.api.liquid.FluidProperties;
 import kirsan122.nuclearisticcore.common.particle.LatexParticle;
+import kirsan122.nuclearisticcore.datagen.NCItemModelGenerator;
 import kirsan122.nuclearisticcore.network.NCPacketHandler;
 import net.minecraft.client.gui.screens.MenuScreens;
 import net.minecraft.client.renderer.BiomeColors;
@@ -22,6 +23,8 @@ import net.minecraft.client.renderer.item.ItemProperties;
 import net.minecraft.client.resources.model.BakedModel;
 import net.minecraft.client.resources.model.Material;
 import net.minecraft.client.resources.model.ModelResourceLocation;
+import net.minecraft.data.DataGenerator;
+import net.minecraft.data.PackOutput;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.level.FoliageColor;
 import net.minecraft.world.level.block.DispenserBlock;
@@ -33,6 +36,8 @@ import net.minecraftforge.client.event.RegisterColorHandlersEvent;
 import net.minecraftforge.client.event.RegisterParticleProvidersEvent;
 import net.minecraftforge.client.extensions.common.IClientFluidTypeExtensions;
 import net.minecraftforge.common.MinecraftForge;
+import net.minecraftforge.common.data.ExistingFileHelper;
+import net.minecraftforge.data.event.GatherDataEvent;
 import net.minecraftforge.eventbus.api.IEventBus;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
@@ -50,12 +55,11 @@ public class NuclearisticCore {
     public NuclearisticCore() {
         IEventBus modEventBus = FMLJavaModLoadingContext.get().getModEventBus();
         modEventBus.addListener(this::registerMenusScreens);
+        modEventBus.addListener(this::gatherData);
 
         NCItems.register(modEventBus);
         NCBlocks.register(modEventBus);
         NCFluids.register(modEventBus);
-        NCBlockItems.register(modEventBus);
-        NCMachineBlocks.register(modEventBus);
         NCBlockEntities.BLOCK_ENTITIES.register(modEventBus);
         NCMenus.register(modEventBus);
         NCRecipes.RECIPE_TYPES.register(modEventBus);
@@ -83,7 +87,16 @@ public class NuclearisticCore {
             MenuScreens.register(NCMenus.CATALYTIC_REFORMER_MENU.get(), CatalyticReformerScreen::new);
             MenuScreens.register(NCMenus.CHEMICAL_MIXER_MENU.get(), ChemicalMixerScreen::new);
             MenuScreens.register(NCMenus.PYROLYSIS_OVEN_MENU.get(), PyrolysisOvenScreen::new);
+            MenuScreens.register(NCMenus.CENTRIFUGE_MENU.get(), CentrifugeScreen::new);
         });
+    }
+
+    private void gatherData(GatherDataEvent event) {
+        DataGenerator generator = event.getGenerator();
+        PackOutput packOutput = generator.getPackOutput();
+        ExistingFileHelper existingFileHelper = event.getExistingFileHelper();
+
+        generator.addProvider(event.includeClient(), new NCItemModelGenerator(packOutput, existingFileHelper));
     }
 
     @Mod.EventBusSubscriber(modid = MOD_ID, bus = Mod.EventBusSubscriber.Bus.MOD, value = Dist.CLIENT)
@@ -149,8 +162,6 @@ public class NuclearisticCore {
                 ItemProperties.register(NCItems.BATTERY.get(), new ResourceLocation(MOD_ID, "energy"),
                         (stack, level, entity, seed) -> {
                             int currentEnergy = stack.getOrCreateTag().getInt("energy");
-
-
                             return (float) currentEnergy / 2000.0f;
                         });
                 for (FluidObject fluidObject : NCFluids.ALL_NC_FLUIDS) {
@@ -168,7 +179,6 @@ public class NuclearisticCore {
                             } else {
                                 finalRenderType = RenderType.translucent();
                             }
-
 
                             ItemBlockRenderTypes.setRenderLayer(fluidObject.getSource(), finalRenderType);
                             ItemBlockRenderTypes.setRenderLayer(fluidObject.getFlowing(), finalRenderType);
@@ -194,9 +204,7 @@ public class NuclearisticCore {
         @SubscribeEvent
         public static void registerItemColors(RegisterColorHandlersEvent.Item event) {
 
-            event.register((stack, tintIndex) -> {
-                return FoliageColor.getDefaultColor();
-            }, NCBlocks.HEVEA_LEAVES.get());
+            event.register((stack, tintIndex) -> FoliageColor.getDefaultColor(), NCBlocks.HEVEA_LEAVES.get());
 
             for (FluidObject fluidObject : NCFluids.ALL_NC_FLUIDS) {
                 if (fluidObject.getBucket() != null) {
@@ -234,14 +242,11 @@ public class NuclearisticCore {
         }
     }
     @Mod.EventBusSubscriber(bus = Mod.EventBusSubscriber.Bus.FORGE)
-    public class RegistryFixer {
+    public static class RegistryFixer {
 
         @SubscribeEvent
         public static void onMissingMappings(MissingMappingsEvent event) {
-
-
             var mazutFluid = NCFluids.MAZUT;
-
 
             if (mazutFluid.getBlock() != null) {
                 event.getMappings(ForgeRegistries.Keys.BLOCKS, MOD_ID).forEach(mapping -> {
@@ -251,7 +256,6 @@ public class NuclearisticCore {
                 });
             }
 
-
             if (mazutFluid.getBucket() != null) {
                 event.getMappings(ForgeRegistries.Keys.ITEMS, MOD_ID).forEach(mapping -> {
                     if (mapping.getKey().getPath().equals("heavy_oil_bucket")) {
@@ -260,10 +264,8 @@ public class NuclearisticCore {
                 });
             }
 
-
             event.getMappings(ForgeRegistries.Keys.FLUIDS, MOD_ID).forEach(mapping -> {
                 String path = mapping.getKey().getPath();
-
 
                 if (path.equals("heavy_oil")) {
                     mapping.remap(mazutFluid.getSource());
@@ -282,82 +284,4 @@ public class NuclearisticCore {
             });
         }
     }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 }

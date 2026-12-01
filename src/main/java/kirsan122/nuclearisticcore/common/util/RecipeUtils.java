@@ -140,9 +140,7 @@ public final class RecipeUtils {
     }
 
     public static Ingredient getIngredient(JsonObject json) {
-        return json.has("ingredient")
-                ? Ingredient.fromJson(GsonHelper.getAsJsonObject(json, "ingredient"))
-                : Ingredient.EMPTY;
+        return getIngredient(json, "ingredient");
     }
 
     public static Ingredient getIngredient(JsonObject json, String key) {

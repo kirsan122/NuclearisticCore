@@ -26,20 +26,21 @@ public final class RenderUtils {
      * This excellent method renders the slide-out upgrades panel, avoiding code duplication.
      */
     public static void drawUpgradePanel(@NotNull GuiGraphics graphics, Font font, AbstractContainerMenu menu, int x, int y, float tabAnimationProgress, int upgradeSlotStart) {
-        int currentOffsetX = (int) (GuiData.UPGRADE_AND_CONFIG_PANELS_WH * tabAnimationProgress);
+        if (tabAnimationProgress <= 0.0f) return;
 
-        if (tabAnimationProgress > 0.0f) {
-            int panelX = x - currentOffsetX;
-            graphics.blit(GuiData.UPGRADE_PANEL_TEXTURE,
-                    panelX, y + GuiData.PANELS_OFFSET, 0, 0, GuiData.UPGRADE_AND_CONFIG_PANELS_WH, GuiData.UPGRADE_AND_CONFIG_PANELS_WH, GuiData.UPGRADE_AND_CONFIG_PANELS_WH, GuiData.UPGRADE_AND_CONFIG_PANELS_WH);
-        }
+        int panelWH = GuiData.UPGRADE_AND_CONFIG_PANELS_WH;
+        int currentOffsetX = (int) (panelWH * tabAnimationProgress);
+        int panelX = x - currentOffsetX;
+        int panelY = y + GuiData.PANELS_OFFSET;
 
-        if (tabAnimationProgress > 0.0f && tabAnimationProgress < 1.0f) {
-            int itemRenderOffset = GuiData.UPGRADE_AND_CONFIG_PANELS_WH - currentOffsetX;
-            int scissorX = x - currentOffsetX;
-            int scissorY = y + GuiData.PANELS_OFFSET;
+        graphics.enableScissor(panelX, panelY, x, panelY + panelWH);
 
-            graphics.enableScissor(scissorX, scissorY, scissorX + currentOffsetX, scissorY + GuiData.UPGRADE_AND_CONFIG_PANELS_WH);
+        graphics.blit(GuiData.UPGRADE_PANEL_TEXTURE,
+                panelX, panelY, 0, 0, panelWH, panelWH, panelWH, panelWH);
+
+        if (tabAnimationProgress < 1.0f) {
+            int itemRenderOffset = panelWH - currentOffsetX;
+
             graphics.pose().pushPose();
             graphics.pose().translate(itemRenderOffset, 0, 0);
 
@@ -52,9 +53,11 @@ public final class RenderUtils {
             }
 
             graphics.pose().popPose();
-            graphics.disableScissor();
         }
+
+        graphics.disableScissor();
     }
+
 
     /**
      * And this excellent method renders the slide-out config panel, avoiding code duplication.
@@ -179,18 +182,16 @@ public final class RenderUtils {
         }
     }
 
-    public static void drawFluid(GuiGraphics graphics, AbstractContainerScreen<?> screen, Function<AbstractContainerScreen<?>, LazyOptional<IFluidHandler>> getter, int tankIndex, int tankX, int tankY, int tankWidth, int tankMaxHeight) {
+    public static void drawFluid(GuiGraphics graphics, AbstractContainerScreen<?> screen, Function<AbstractContainerScreen<?>, LazyOptional<IFluidHandler>> getter, int tankX, int tankY, int tankWidth, int tankMaxHeight) {
 
         LazyOptional<IFluidHandler> cap = getter.apply(screen);
         if (cap == null) return;
 
         cap.ifPresent(handler -> {
-            int internalIndex = handler.getTanks() == 1 ? 0 : tankIndex;
-            if (internalIndex >= handler.getTanks()) return;
 
-            net.minecraftforge.fluids.FluidStack fluidStack = handler.getFluidInTank(internalIndex);
+            net.minecraftforge.fluids.FluidStack fluidStack = handler.getFluidInTank(0);
             int amount = fluidStack.getAmount();
-            int capacity = handler.getTankCapacity(internalIndex);
+            int capacity = handler.getTankCapacity(0);
 
             if (!fluidStack.isEmpty() && amount > 0) {
                 int fluidHeight = (int) ((float) amount / capacity * tankMaxHeight);

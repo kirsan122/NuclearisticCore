@@ -34,9 +34,9 @@ public class SpeedUpgradeItem extends Item {
         return count;
     }
 
-    public static <T extends IUpgradableBE & ISpeedUpgrade> int getCookTime(T tile) {
-        int count = getUpgradeCount(tile.getUpgradeSlots());
-        double time = tile.getBaseProcessTime();
+    public static <T extends IUpgradableBE & ISpeedUpgrade> int getCookTime(T blockEntity) {
+        int count = getUpgradeCount(blockEntity.getUpgradeSlots());
+        double time = blockEntity.getBaseProcessTime();
         for (int i = 0; i < count; i++) {
             time *= SPEED_MULTIPLIER;
         }

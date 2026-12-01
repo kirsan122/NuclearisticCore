@@ -96,4 +96,13 @@ public class NCRecipes {
     public static final RegistryObject<RecipeSerializer<CentrifugeRecipe>> CENTRIFUGE_SERIALIZER =
             SERIALIZERS.register("centrifugation", CentrifugeRecipe.Serializer::new);
 
+    public static final RegistryObject<RecipeType<OxidationChamberRecipe>> OXIDATION_CHAMBER_TYPE =
+            RECIPE_TYPES.register("oxidation", () -> new RecipeType<>() {
+                @Override
+                public String toString() {
+                    return "oxidation";}
+            });
+    public static final RegistryObject<RecipeSerializer<OxidationChamberRecipe>> OXIDATION_CHAMBER_SERIALIZER =
+            SERIALIZERS.register("oxidation", OxidationChamberRecipe.Serializer::new);
+
 }

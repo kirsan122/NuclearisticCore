@@ -33,7 +33,7 @@ public class ElectricFurnaceMenu extends UniversalMenu<ElectricFurnaceBlockEntit
         this.addSlot(new EnergySlotItemHandler(handler, 1, 56, 53));
         this.addSlot(new ResultSlotItemHandler(handler, 2, 116, 35));
 
-        layoutPlayerInventory(inv, 8, 84, this::addSlot);
+        layoutPlayerInventory(inv, this::addSlot);
     }
 
     @Override

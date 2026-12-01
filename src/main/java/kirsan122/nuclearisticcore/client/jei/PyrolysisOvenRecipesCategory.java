@@ -1,7 +1,6 @@
 package kirsan122.nuclearisticcore.client.jei;
 
 import kirsan122.nuclearisticcore.NuclearisticCore;
-import kirsan122.nuclearisticcore.client.gui.GuiData;
 import kirsan122.nuclearisticcore.client.gui.screens.PyrolysisOvenScreen;
 import kirsan122.nuclearisticcore.common.blockEntity.machines.PyrolysisOvenBlockEntity;
 import kirsan122.nuclearisticcore.common.recipe.FluidPyrolysisOvenRecipe;
@@ -106,7 +105,7 @@ public class PyrolysisOvenRecipesCategory implements IRecipeCategory<PyrolysisRe
             }
 
             builder.addSlot(RecipeIngredientRole.INPUT, 24, 17)
-                    .addIngredients(solidRecipe.ingredient().getIngredient());
+                    .addIngredients(solidRecipe.ingredient().ingredient());
 
             builder.addSlot(RecipeIngredientRole.OUTPUT, 62, 17)
                     .addItemStack(solidRecipe.result());

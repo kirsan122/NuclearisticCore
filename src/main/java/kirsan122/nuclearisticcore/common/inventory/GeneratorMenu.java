@@ -32,7 +32,7 @@ public class GeneratorMenu extends UniversalMenu<GeneratorBlockEntity> {
         this.addSlot(new SlotItemHandler(handler, 0, 37, 35));
         this.addSlot(new EnergySlotItemHandler(handler, 1, 112, 35));
 
-        UniversalMenu.layoutPlayerInventory(inv, 8, 84, this::addSlot);
+        layoutPlayerInventory(inv, this::addSlot);
     }
 
     public boolean isBurning() { return this.data.get(2) > 0; }

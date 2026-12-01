@@ -16,10 +16,6 @@ public class DynamicEnergyStorage extends net.minecraftforge.energy.EnergyStorag
         }
     }
 
-    public void setEnergyDirect(int amount) {
-        this.energy = Math.max(0, Math.min(amount, this.capacity));
-    }
-
     public void consumeEnergyDirect(int amount) {
         this.energy = Math.max(0, this.energy - amount);
     }

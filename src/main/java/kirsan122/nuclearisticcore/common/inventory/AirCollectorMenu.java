@@ -11,12 +11,9 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.ContainerData;
 import net.minecraft.world.inventory.ContainerLevelAccess;
 import net.minecraft.world.inventory.SimpleContainerData;
-import net.minecraft.world.item.ItemStack;
-import net.minecraftforge.common.capabilities.ForgeCapabilities;
 import net.minecraftforge.items.IItemHandler;
-import net.minecraftforge.items.SlotItemHandler;
 
-public class AirCollectorMenu extends UniversalMenu<AirCollectorBlockEntity> implements IFluidScreenRender<AirCollectorBlockEntity> {
+public class AirCollectorMenu extends UniversalMenu<AirCollectorBlockEntity> implements BlockEntityGetter<AirCollectorBlockEntity> {
     public AirCollectorMenu(int containerId, Inventory inv, FriendlyByteBuf extraData) {
         this(containerId, inv,
                 inv.player.level().getBlockEntity(extraData.readBlockPos()) instanceof AirCollectorBlockEntity tile
@@ -35,7 +32,7 @@ public class AirCollectorMenu extends UniversalMenu<AirCollectorBlockEntity> imp
         this.addSlot(new FluidSlotItemHandler(handler, 1, 56, 53));
         this.addSlot(new EnergySlotItemHandler(handler, 2, 142, 35));
 
-        layoutPlayerInventory(inv, 8, 84, this::addSlot);
+        layoutPlayerInventory(inv, this::addSlot);
     }
 
     @Override

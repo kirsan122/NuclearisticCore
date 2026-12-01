@@ -7,14 +7,18 @@ import kirsan122.nuclearisticcore.api.RedstoneModes;
 import kirsan122.nuclearisticcore.common.blockEntity.components.RedstoneComponent;
 import kirsan122.nuclearisticcore.common.blockEntity.components.SideConfigComponent;
 import kirsan122.nuclearisticcore.common.blockEntity.components.UpgradeComponent;
+import kirsan122.nuclearisticcore.common.energy.DynamicEnergyStorage;
 import kirsan122.nuclearisticcore.common.util.NCTags;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraftforge.common.capabilities.Capability;
 import net.minecraftforge.common.capabilities.ForgeCapabilities;
+import net.minecraftforge.common.util.LazyOptional;
 import net.minecraftforge.energy.EnergyStorage;
 import net.minecraftforge.energy.IEnergyStorage;
 import net.minecraftforge.fluids.FluidUtil;
@@ -23,6 +27,7 @@ import net.minecraftforge.items.ItemStackHandler;
 import org.jetbrains.annotations.NotNull;
 
 import javax.annotation.Nullable;
+import java.util.Objects;
 
 /**
  * Created by kirsan122,
@@ -36,12 +41,42 @@ public abstract class UniversalBlockEntity extends BlockEntity implements IRedst
     protected final UpgradeComponent upgradeComp;
     @Nullable
     protected final SideConfigComponent sideConfigComp;
+    protected final DynamicEnergyStorage energyStorage;
+    protected LazyOptional<IEnergyStorage> energyStorageLazyOptional;
 
-    public UniversalBlockEntity(BlockEntityType<?> type, BlockPos pos, BlockState state, boolean useRedstone, boolean useUpgrades, boolean useSides) {
+    public UniversalBlockEntity(BlockEntityType<?> type, BlockPos pos, BlockState state, boolean useRedstone, boolean useUpgrades, boolean useSides, int energyCapacity) {
         super(type, pos, state);
         this.redstoneComp = useRedstone ? new RedstoneComponent(this) : null;
         this.upgradeComp = useUpgrades ? new UpgradeComponent(this) : null;
         this.sideConfigComp = useSides ? new SideConfigComponent(this) : null;
+        this.energyStorage = createEnergyStorage(energyCapacity);
+        this.energyStorageLazyOptional = LazyOptional.of(() -> createEnergyStorageWrapper(energyStorage));
+    }
+
+    protected DynamicEnergyStorage createEnergyStorage(int energyCapacity) {
+        return new DynamicEnergyStorage(energyCapacity, 1000, 0) {
+            @Override
+            public int receiveEnergy(int maxReceive, boolean simulate) {
+                int received = super.receiveEnergy(maxReceive, simulate);
+                if (received > 0 && !simulate) {
+                    setChanged();
+                }
+                return received;
+            }
+        };
+    }
+
+    protected  <T> LazyOptional<T> func_1911(Capability<T> cap, Direction side, Direction relativeSide) {
+        if (cap == ForgeCapabilities.ENERGY) {
+            if (side == null) {
+                return energyStorageLazyOptional.cast();
+            }
+            int sideMode = getDeviceSideMode(relativeSide.get3DDataValue());
+
+            if (sideMode == 1) return energyStorageLazyOptional.cast();
+
+        }
+        return LazyOptional.empty();
     }
 
     @Override
@@ -119,6 +154,7 @@ public abstract class UniversalBlockEntity extends BlockEntity implements IRedst
             assert sideConfigComp != null;
             sideConfigComp.save(tag);
         }
+        tag.put("energy", energyStorage.serializeNBT());
         super.saveAdditional(tag);
     }
 
@@ -137,10 +173,17 @@ public abstract class UniversalBlockEntity extends BlockEntity implements IRedst
             assert sideConfigComp != null;
             sideConfigComp.load(tag);
         }
+        if (tag.contains("energy")) {
+            energyStorage.deserializeNBT(tag.get("energy"));
+        }
     }
 
     public boolean isItemInUpgradeHandlerValid(ItemStack stack) {
         return stack.is(NCTags.Items.ALL_UPGRADES);
+    }
+
+    public int getMaxEnergy() {
+        return energyStorage.getMaxEnergyStored();
     }
 
     protected IEnergyStorage createEnergyStorageWrapper(EnergyStorage energyStorage) {
@@ -283,5 +326,18 @@ public abstract class UniversalBlockEntity extends BlockEntity implements IRedst
         if (tag != null) {
             load(tag);
         }
+    }
+
+    @Override
+    public void invalidateCaps() {
+        super.invalidateCaps();
+        energyStorageLazyOptional.invalidate();
+    }
+
+    @Override
+    public void refreshCaps() {
+        energyStorageLazyOptional.invalidate();
+
+        energyStorageLazyOptional = LazyOptional.of(() -> createEnergyStorageWrapper(this.energyStorage));
     }
 }

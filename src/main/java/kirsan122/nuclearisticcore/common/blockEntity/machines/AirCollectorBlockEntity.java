@@ -36,7 +36,6 @@ import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
 public class AirCollectorBlockEntity extends UniversalBlockEntity implements MenuProvider, ISpeedUpgrade, IEnergyUpgrade {
-    private final int maxEnergyStorage = 16000;
     protected final ContainerData data;
 
     private final FluidTank tank = new FluidTank(8000) {
@@ -64,7 +63,7 @@ public class AirCollectorBlockEntity extends UniversalBlockEntity implements Men
     };
 
     public AirCollectorBlockEntity(BlockPos pos, BlockState state) {
-        super(NCBlockEntities.AIR_COLLECTOR_BE.get(), pos, state, true, true, true);
+        super(NCBlockEntities.AIR_COLLECTOR_BE.get(), pos, state, true, true, true, 16000);
         this.data = new ContainerData() {
             @Override
             public int get(int index) {
@@ -92,34 +91,15 @@ public class AirCollectorBlockEntity extends UniversalBlockEntity implements Men
         return 1;
     }
 
-    private final DynamicEnergyStorage energyStorage = new DynamicEnergyStorage(maxEnergyStorage, 1000, 1000) {
-        @Override
-        public int receiveEnergy(int maxReceive, boolean simulate) {
-
-            int received = super.receiveEnergy(maxReceive, simulate);
-            if (received > 0 && !simulate) {
-                setChanged();
-            }
-            return received;
-        }
-    };
-
-
     private LazyOptional<IItemHandler> itemHandlerLazyOptional = LazyOptional.of(() -> itemHandler);
-    private LazyOptional<IEnergyStorage> energyStorageLazyOptional = LazyOptional.of(() -> createEnergyStorageWrapper(this.energyStorage));
-
 
     public LazyOptional<IFluidHandler> getTankCapability() {
         return handler;
     }
 
-    public LazyOptional<IFluidHandler> getTankCapability(int tankIndex) {
-        return handler;
-    }
-
     @Override
     public int getMaxEnergy() {
-        return maxEnergyStorage;
+        return energyStorage.getMaxEnergyStored();
     }
 
     @Override
@@ -129,13 +109,12 @@ public class AirCollectorBlockEntity extends UniversalBlockEntity implements Men
 
     @Override
     public void refreshCaps() {
-        this.itemHandlerLazyOptional.invalidate();
-        this.energyStorageLazyOptional.invalidate();
-        this.handler.invalidate();
+        super.refreshCaps();
+        itemHandlerLazyOptional.invalidate();
+        handler.invalidate();
 
-        this.itemHandlerLazyOptional = LazyOptional.of(() -> itemHandler);
-        this.energyStorageLazyOptional = LazyOptional.of(() -> createEnergyStorageWrapper(this.energyStorage));
-        this.handler = LazyOptional.of(() -> tank);
+        itemHandlerLazyOptional = LazyOptional.of(() -> itemHandler);
+        handler = LazyOptional.of(() -> tank);
     }
 
     public IItemHandler getItemHandler() {
@@ -205,26 +184,21 @@ public class AirCollectorBlockEntity extends UniversalBlockEntity implements Men
         super.invalidateCaps();
         handler.invalidate();
         itemHandlerLazyOptional.invalidate();
-        energyStorageLazyOptional.invalidate();
     }
 
     @Override
     public void saveAdditional(CompoundTag tag) {
         tag.put("Tank", tank.writeToNBT(new CompoundTag()));
-        tag.put("energy", energyStorage.serializeNBT());
         tag.put("inventory", itemHandler.serializeNBT());
         super.saveAdditional(tag);
     }
 
     @Override
     public void load(CompoundTag tag) {
+        energyStorage.setCapacity(EnergyUpgradeItem.getMaxEnergy(this));
         super.load(tag);
         tank.readFromNBT(tag.getCompound("Tank"));
 
-        energyStorage.setCapacity(EnergyUpgradeItem.getMaxEnergy(this));
-        if (tag.contains("energy")) {
-            energyStorage.deserializeNBT(tag.get("energy"));
-        }
         if (tag.contains("inventory")) {
             itemHandler.deserializeNBT(tag.getCompound("inventory"));
         }
@@ -236,15 +210,7 @@ public class AirCollectorBlockEntity extends UniversalBlockEntity implements Men
         Direction relativeSide = GuiData.getRelativeSide(blockFacing, side);
 
         if (cap == ForgeCapabilities.ENERGY) {
-            if (side == null) {
-                return energyStorageLazyOptional.cast();
-            }
-            int sideId = relativeSide.get3DDataValue();
-            int sideMode = getDeviceSideMode(sideId);
-
-            if (sideMode != 1) return LazyOptional.empty();
-
-            return energyStorageLazyOptional.cast();
+            return func_1911(cap, side, relativeSide);
         }
 
         if (cap == ForgeCapabilities.FLUID_HANDLER) {

@@ -1,10 +1,13 @@
 package kirsan122.nuclearisticcore.api.radiation;
 
 import kirsan122.nuclearisticcore.NuclearisticCore;
+import kirsan122.nuclearisticcore.network.packet.SyncRadiationPacket;
+import kirsan122.nuclearisticcore.network.NCPacketHandler;
 import net.minecraft.core.Direction;
-import net.minecraft.nbt.IntTag;
+import net.minecraft.nbt.FloatTag;
 import net.minecraft.nbt.Tag;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraftforge.common.capabilities.Capability;
@@ -14,6 +17,7 @@ import net.minecraftforge.common.capabilities.ICapabilityProvider;
 import net.minecraftforge.common.util.INBTSerializable;
 import net.minecraftforge.common.util.LazyOptional;
 import net.minecraftforge.event.AttachCapabilitiesEvent;
+import net.minecraftforge.event.entity.player.PlayerEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
 import org.jetbrains.annotations.NotNull;
@@ -32,23 +36,67 @@ public class RadiationProvider implements ICapabilityProvider, INBTSerializable<
         return RADIATION_CAP.orEmpty(cap, optional);
     }
 
+    public void invalidate() {
+        optional.invalidate();
+    }
+
     @Override
     public Tag serializeNBT() {
-        return IntTag.valueOf(backend.getRadiation());
+        return FloatTag.valueOf(backend.getRadiation());
     }
 
     @Override
     public void deserializeNBT(Tag nbt) {
-        if (nbt instanceof IntTag intTag) {
-            backend.setRadiation(intTag.getAsInt());
+        if (nbt instanceof FloatTag floatTag) {
+            backend.setRadiation(floatTag.getAsFloat());
         }
     }
+
 
     @SubscribeEvent
     public static void attachCapability(AttachCapabilitiesEvent<Entity> event) {
         if (event.getObject() instanceof Player) {
-            event.addCapability(IDENTIFIER, new RadiationProvider());
+            RadiationProvider provider = new RadiationProvider();
+            event.addCapability(IDENTIFIER, provider);
+            event.addListener(provider::invalidate);
+        }
+    }
+
+    @SubscribeEvent
+    public static void onPlayerClone(PlayerEvent.Clone event) {
+        if (event.isWasDeath()) {
+            event.getEntity().getCapability(RADIATION_CAP).ifPresent(newRad -> newRad.setRadiation(0.0f));
+        } else {
+            event.getOriginal().reviveCaps();
+            event.getOriginal().getCapability(RADIATION_CAP).ifPresent(oldRad ->
+                    event.getEntity().getCapability(RADIATION_CAP).ifPresent(newRad ->
+                            newRad.setRadiation(oldRad.getRadiation())
+                    )
+            );
+            event.getOriginal().invalidateCaps();
+        }
+    }
+
+    @SubscribeEvent
+    public static void onPlayerLoggedIn(PlayerEvent.PlayerLoggedInEvent event) {
+        syncToClient(event.getEntity());
+    }
+
+    @SubscribeEvent
+    public static void onPlayerRespawn(PlayerEvent.PlayerRespawnEvent event) {
+        syncToClient(event.getEntity());
+    }
+
+    @SubscribeEvent
+    public static void onPlayerChangedDimension(PlayerEvent.PlayerChangedDimensionEvent event) {
+        syncToClient(event.getEntity());
+    }
+
+    private static void syncToClient(Player player) {
+        if (player instanceof ServerPlayer serverPlayer) {
+            serverPlayer.getCapability(RADIATION_CAP).ifPresent(rad ->
+                    NCPacketHandler.sendToPlayer(new SyncRadiationPacket(rad.getRadiation()), serverPlayer)
+            );
         }
     }
 }
-

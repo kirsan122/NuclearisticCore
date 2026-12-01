@@ -23,7 +23,7 @@ public class MechanicalSintererScreen extends UniversalScreen<MechanicalSinterer
         int x = this.leftPos;
         int y = this.topPos;
 
-        graphics.blit(TEXTURE, x, y, 0, 0, imageWidth, imageHeight);
+        bg(graphics, TEXTURE, this);
 
         if (menu.isCrafting()) {
             graphics.blit(TEXTURE, x + 74, y + 37, 176, 0, menu.getScaledProgress(34), 16);
@@ -36,11 +36,5 @@ public class MechanicalSintererScreen extends UniversalScreen<MechanicalSinterer
     public void render(@NotNull GuiGraphics graphics, int mouseX, int mouseY, float delta) {
         super.render(graphics, mouseX, mouseY, delta);
         RenderUtils.drawEnergyTooltip(graphics, this.font, this.menu, this.leftPos, this.topPos, mouseX, mouseY);
-    }
-
-    @Override
-    protected void renderLabels(GuiGraphics graphics, int mouseX, int mouseY) {
-        graphics.drawString(this.font, this.title, (this.imageWidth / 2) - (this.font.width(this.title) / 2), this.titleLabelY, 4210752, false);
-        graphics.drawString(this.font, this.playerInventoryTitle, this.inventoryLabelX, this.inventoryLabelY, 4210752, false);
     }
 }

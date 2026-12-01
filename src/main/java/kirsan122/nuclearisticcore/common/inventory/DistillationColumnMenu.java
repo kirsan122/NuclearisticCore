@@ -15,7 +15,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import org.jetbrains.annotations.NotNull;
 
-public class DistillationColumnMenu extends AbstractContainerMenu implements IFluidScreenRender<DistillationColumnBlockEntity> {
+public class DistillationColumnMenu extends AbstractContainerMenu implements BlockEntityGetter<DistillationColumnBlockEntity> {
     private final DistillationColumnBlockEntity blockEntity;
     private final BlockPos blockPos;
     private final ContainerData data;

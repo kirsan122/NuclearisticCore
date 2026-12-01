@@ -13,8 +13,6 @@ import net.minecraft.world.inventory.ContainerData;
 import net.minecraft.world.inventory.ContainerLevelAccess;
 import net.minecraft.world.inventory.SimpleContainerData;
 import net.minecraft.world.item.ItemStack;
-import net.minecraftforge.common.capabilities.ForgeCapabilities;
-import net.minecraftforge.fluids.FluidUtil;
 import net.minecraftforge.items.IItemHandler;
 import net.minecraftforge.items.SlotItemHandler;
 
@@ -23,7 +21,7 @@ import net.minecraftforge.items.SlotItemHandler;
  * Data: 24.10.2026,
  * Time: 13:43
  */
-public class CatalyticReformerMenu extends UniversalMenu<CatalyticReformerBlockEntity> implements IFluidScreenRender<CatalyticReformerBlockEntity> {
+public class CatalyticReformerMenu extends UniversalMenu<CatalyticReformerBlockEntity> implements BlockEntityGetter<CatalyticReformerBlockEntity> {
     public CatalyticReformerMenu(int containerId, Inventory inv, FriendlyByteBuf extraData) {
         this(containerId, inv,
                 inv.player.level().getBlockEntity(extraData.readBlockPos()) instanceof CatalyticReformerBlockEntity tile
@@ -48,7 +46,7 @@ public class CatalyticReformerMenu extends UniversalMenu<CatalyticReformerBlockE
         this.addSlot(new FluidSlotItemHandler(handler, 3, 125, 72));
         this.addSlot(new EnergySlotItemHandler(handler, 4, 152, 72));
 
-        layoutPlayerInventory(inv, 8, 92, this::addSlot);
+        layoutPlayerInventory(inv, 92, this::addSlot);
     }
 
     @Override

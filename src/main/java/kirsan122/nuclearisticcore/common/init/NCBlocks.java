@@ -311,11 +311,12 @@ public class NCBlocks {
             "advanced_machine_frame", () -> new Block(BlockBehaviour.Properties.copy(MACHINE_FRAME.get()).strength(6.0F, 7.5F)));
 
 
-    private static RegistryObject<Block> register(String id, Supplier<Block> blockSupplier) {
+    static RegistryObject<Block> register(String id, Supplier<Block> blockSupplier) {
         return BLOCKS.register(id, blockSupplier);
     }
 
     public static void register(IEventBus bus) {
         BLOCKS.register(bus);
+        NCMachineBlocks.r();
     }
 }

@@ -37,45 +37,33 @@ import net.minecraftforge.items.ItemStackHandler;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
-public class FluidCoolerBlockEntity extends UniversalBlockEntity implements MenuProvider, ISpeedUpgrade, IEnergyUpgrade {
-    private final int maxEnergyStorage = 16000;
+import java.util.List;
+import java.util.Optional;
+import java.util.Set;
+
+public class FluidCoolerBlockEntity extends CachedRecipeBlockEntity implements MenuProvider, ISpeedUpgrade, IEnergyUpgrade {
     protected final ContainerData data;
     private int progress = 0;
     private final int maxProgress = 100;
-    public boolean inventoryChanged = true;
-    private FluidCoolerRecipe cachedRecipe = null;
-    private Fluid lastCheckedFluid = Fluids.EMPTY;
-    private int lastCheckedAmount = 0;
-
 
     private final FluidTank[] tanks = new FluidTank[2];
     private final LazyOptional<IFluidHandler>[] handlers = new LazyOptional[2];
 
-    private final ItemStackHandler itemHandler = new ItemStackHandler(5) {
-        @Override
-        protected void onContentsChanged(int slot) {
-            setChanged();
-        }
-
-        @Override
-        public boolean isItemValid(int slot, @NotNull ItemStack stack) {
-
-            if (slot == 4) return stack.getCapability(ForgeCapabilities.ENERGY).isPresent();
-
-            return stack.getCapability(ForgeCapabilities.FLUID_HANDLER_ITEM).isPresent();
-        }
-    };
+    private final ItemStackHandler itemHandler = createTrackedInventory(5, Set.of(), (slot, stack) -> {
+        if (slot == 4) return stack.getCapability(ForgeCapabilities.ENERGY).isPresent();
+        return stack.getCapability(ForgeCapabilities.FLUID_HANDLER_ITEM).isPresent();
+    });
 
     public FluidCoolerBlockEntity(BlockPos pos, BlockState state) {
-        super(NCBlockEntities.FLUID_COOLER_BE.get(), pos, state, true, true, true);
+        super(NCBlockEntities.FLUID_COOLER_BE.get(), pos, state, true, true, true, 16000);
         this.data = new ContainerData() {
             @Override
             public int get(int index) {
                 return switch (index) {
-                    case 0 -> FluidCoolerBlockEntity.this.progress;
-                    case 1 -> FluidCoolerBlockEntity.this.maxProgress;
-                    case 2 -> FluidCoolerBlockEntity.this.energyStorage.getEnergyStored();
-                    case 3 -> FluidCoolerBlockEntity.this.energyStorage.getMaxEnergyStored();
+                    case 0 -> progress;
+                    case 1 -> SpeedUpgradeItem.getCookTime(FluidCoolerBlockEntity.this);
+                    case 2 -> energyStorage.getEnergyStored();
+                    case 3 -> energyStorage.getMaxEnergyStored();
                     default -> 0;
                 };
             }
@@ -90,17 +78,8 @@ public class FluidCoolerBlockEntity extends UniversalBlockEntity implements Menu
             }
 
         };
-        for (int i = 0; i < 2; i++) {
-            this.tanks[i] = new FluidTank(12000) {
-                @Override
-                protected void onContentsChanged() {
-                    setChanged();
-                    if (level != null && !level.isClientSide) {
-                        level.sendBlockUpdated(worldPosition, getBlockState(), getBlockState(), 3);
-                    }
-                }
-            };
-        }
+        this.tanks[0] = createTrackedTank(12000, true);
+        this.tanks[1] = createTrackedOutputTank(12000);
         this.handlers[0] = LazyOptional.of(() -> this.tanks[0]);
         this.handlers[1] = LazyOptional.of(() -> this.tanks[1]);
     }
@@ -110,21 +89,7 @@ public class FluidCoolerBlockEntity extends UniversalBlockEntity implements Menu
         return this.maxProgress;
     }
 
-    private final DynamicEnergyStorage energyStorage = new DynamicEnergyStorage(maxEnergyStorage, 1000, 1000) {
-        @Override
-        public int receiveEnergy(int maxReceive, boolean simulate) {
-            int received = super.receiveEnergy(maxReceive, simulate);
-            if (received > 0 && !simulate) {
-                setChanged();
-            }
-            return received;
-        }
-    };
-
-
     private LazyOptional<IItemHandler> itemHandlerLazyOptional = LazyOptional.of(() -> itemHandler);
-    private LazyOptional<IEnergyStorage> energyStorageLazyOptional = LazyOptional.of(() -> createEnergyStorageWrapper(this.energyStorage));
-
 
     public LazyOptional<IFluidHandler> getTankCapability(int tankIndex) {
         return handlers[tankIndex];
@@ -145,7 +110,6 @@ public class FluidCoolerBlockEntity extends UniversalBlockEntity implements Menu
         return new FluidCoolerMenu(containerId, playerInv, this, this.data);
     }
 
-
     public static void tick(Level level, BlockPos pos, BlockState state, FluidCoolerBlockEntity entity) {
         if (level.isClientSide) return;
 
@@ -158,7 +122,6 @@ public class FluidCoolerBlockEntity extends UniversalBlockEntity implements Menu
         if (inputTank.isEmpty()) {
             if (entity.progress > 0) {
                 entity.progress = 0;
-                entity.cachedRecipe = null;
                 setChanged(level, pos, state);
             }
             return;
@@ -172,59 +135,57 @@ public class FluidCoolerBlockEntity extends UniversalBlockEntity implements Menu
             canWork = entity.redstoneComp.getRedstoneMode().canWork(level.hasNeighborSignal(pos));
         }
         if (canWork) {
-            FluidStack currentFluid = inputTank.getFluid();
+            Optional<FluidCoolerRecipe> recipeOpt = entity.getCurrentRecipe();
 
-            if (entity.inventoryChanged
-                    || currentFluid.getFluid() != entity.lastCheckedFluid
-                    || currentFluid.getAmount() < entity.lastCheckedAmount) {
-                entity.lastCheckedFluid = currentFluid.getFluid();
-                entity.lastCheckedAmount = currentFluid.getAmount();
-                entity.inventoryChanged = false;
+            if (recipeOpt.isPresent()) {
+                FluidCoolerRecipe recipe = recipeOpt.get();
+                int currentEnergyConsumption = SpeedUpgradeItem.getEnergyUsage(35, entity.getUpgradeSlots());
 
-                entity.cachedRecipe = level.getRecipeManager()
-                        .getAllRecipesFor(NCRecipes.FLUID_COOLER_TYPE.get())
-                        .stream()
-                        .filter(r -> r.inputFluid().isFluidEqual(currentFluid))
-                        .findFirst()
-                        .orElse(null);
-            }
+                if (entity.canOutput(recipe.outputFluid()) && entity.energyStorage.getEnergyStored() >= currentEnergyConsumption) {
+                    entity.energyStorage.extractEnergy(currentEnergyConsumption, false);
+                    entity.progress++;
 
-        } else {
-            entity.lastCheckedAmount = 0;
-        }
+                    int currentMaxProgress = SpeedUpgradeItem.getCookTime(entity);
 
 
-        FluidCoolerRecipe recipe = (entity.cachedRecipe != null
-                && inputTank.getFluidAmount() >= entity.cachedRecipe.inputFluid().getAmount())
-                ? entity.cachedRecipe : null;
-        int currentEnergyConsumption = SpeedUpgradeItem.getEnergyUsage(35, entity.getUpgradeSlots());
+                    if (entity.progress >= currentMaxProgress) {
+                        inputTank.drain(recipe.inputFluid().getAmount(), IFluidHandler.FluidAction.EXECUTE);
 
+                        if (!recipe.outputFluid().isEmpty()) {
+                            entity.tanks[1].fill(recipe.outputFluid().copy(), IFluidHandler.FluidAction.EXECUTE);
+                        }
 
-        if (recipe != null && entity.canOutput(recipe.outputFluid()) && entity.energyStorage.getEnergyStored() >= currentEnergyConsumption) {
-            entity.energyStorage.extractEnergy(currentEnergyConsumption, false);
-            entity.progress++;
+                        entity.progress = 0;
 
-            int currentMaxProgress = SpeedUpgradeItem.getCookTime(entity);
+                    }
+                    setChanged(level, pos, state);
+                } else {
 
-
-            if (entity.progress >= currentMaxProgress) {
-                inputTank.drain(recipe.inputFluid().getAmount(), IFluidHandler.FluidAction.EXECUTE);
-
-                if (!recipe.outputFluid().isEmpty()) {
-                    entity.tanks[1].fill(recipe.outputFluid().copy(), IFluidHandler.FluidAction.EXECUTE);
+                    if (entity.progress > 0) {
+                        entity.progress--;
+                        setChanged(level, pos, state);
+                    }
                 }
-
-                entity.progress = 0;
-
-            }
-            setChanged(level, pos, state);
-        } else {
-
-            if (entity.progress > 0) {
-                entity.progress--;
-                setChanged(level, pos, state);
             }
         }
+    }
+
+    private Optional<FluidCoolerRecipe> getCurrentRecipe() {
+        FluidCoolerRecipe recipe = getCachedRecipe(
+                FluidCoolerRecipe.class,
+                List.of(tanks[0].getFluid()),
+                () -> {
+                    FluidStack input = tanks[0].getFluid();
+                    if (input.isEmpty()) return null;
+                    return level.getRecipeManager()
+                            .getAllRecipesFor(NCRecipes.FLUID_COOLER_TYPE.get())
+                            .stream()
+                            .filter(r -> r.inputFluid().isFluidEqual(input))
+                            .findFirst()
+                            .orElse(null);
+                }
+        );
+        return Optional.ofNullable(recipe);
     }
 
     private boolean canOutput(FluidStack output) {
@@ -246,15 +207,9 @@ public class FluidCoolerBlockEntity extends UniversalBlockEntity implements Menu
     }
 
     @Override
-    public int getMaxEnergy() {
-        return maxEnergyStorage;
-    }
-
-    @Override
     public void saveAdditional(CompoundTag tag) {
         tag.put("inputTank", tanks[0].writeToNBT(new CompoundTag()));
         tag.put("outputTank", tanks[1].writeToNBT(new CompoundTag()));
-        tag.put("energy", energyStorage.serializeNBT());
         tag.put("inventory", itemHandler.serializeNBT());
         tag.putInt("progress", progress);
         super.saveAdditional(tag);
@@ -262,20 +217,15 @@ public class FluidCoolerBlockEntity extends UniversalBlockEntity implements Menu
 
     @Override
     public void load(CompoundTag tag) {
+        energyStorage.setCapacity(EnergyUpgradeItem.getMaxEnergy(this));
         super.load(tag);
         tanks[0].readFromNBT(tag.getCompound("inputTank"));
         tanks[1].readFromNBT(tag.getCompound("outputTank"));
         progress = tag.getInt("progress");
 
-        energyStorage.setCapacity(EnergyUpgradeItem.getMaxEnergy(this));
-
-        if (tag.contains("energy")) {
-            energyStorage.deserializeNBT(tag.get("energy"));
-        }
         if (tag.contains("inventory")) {
             itemHandler.deserializeNBT(tag.getCompound("inventory"));
         }
-        inventoryChanged = true;
     }
 
     @Override
@@ -318,14 +268,13 @@ public class FluidCoolerBlockEntity extends UniversalBlockEntity implements Menu
 
     @Override
     public void refreshCaps() {
-        this.itemHandlerLazyOptional.invalidate();
-        this.energyStorageLazyOptional.invalidate();
-        this.handlers[0].invalidate();
-        this.handlers[1].invalidate();
+        super.refreshCaps();
+        itemHandlerLazyOptional.invalidate();
+        handlers[0].invalidate();
+        handlers[1].invalidate();
 
-        this.itemHandlerLazyOptional = LazyOptional.of(() -> itemHandler);
-        this.energyStorageLazyOptional = LazyOptional.of(() -> createEnergyStorageWrapper(this.energyStorage));
-        this.handlers[0] = LazyOptional.of(() -> tanks[0]);
-        this.handlers[1] = LazyOptional.of(() -> tanks[1]);
+        itemHandlerLazyOptional = LazyOptional.of(() -> itemHandler);
+        handlers[0] = LazyOptional.of(() -> tanks[0]);
+        handlers[1] = LazyOptional.of(() -> tanks[1]);
     }
 }

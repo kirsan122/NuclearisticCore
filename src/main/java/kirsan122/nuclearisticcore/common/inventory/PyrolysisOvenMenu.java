@@ -69,7 +69,7 @@ public class PyrolysisOvenMenu extends UniversalMenu<PyrolysisOvenBlockEntity> {
         this.addSlot(new ConditionalSlotItemHandler(itemHandler, 5, 118, 35, isSolidMode));
         this.addSlot(new EnergySlotItemHandler(itemHandler, 6, 142, 35));
 
-        layoutPlayerInventory(playerInv, 8, 84, this::addSlot);
+        layoutPlayerInventory(playerInv, this::addSlot);
     }
 
     public boolean isSolidModeActive() {

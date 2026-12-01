@@ -23,7 +23,7 @@ public class FluidTankScreen extends AbstractContainerScreen<FluidTankMenu> {
     @Override
     public void render(@NotNull GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
         super.render(graphics, mouseX, mouseY, partialTick);
-        RenderUtils.drawFluidTooltip(graphics, font, this, screen -> menu.getBlockEntity().getTankCapability(), mouseX, mouseY, new GuiData.TankParameters(61, 18, 114, 66));
+        RenderUtils.drawFluidTooltip(graphics, font, this, s -> menu.getBlockEntity().getTankCapability(), mouseX, mouseY, new GuiData.TankParameters(61, 18, 114, 66));
     }
 
     @Override
@@ -35,7 +35,7 @@ public class FluidTankScreen extends AbstractContainerScreen<FluidTankMenu> {
 
         graphics.blit(TEXTURE, x, y, 0, 0, imageWidth, imageHeight);
 
-        RenderUtils.drawFluid(graphics, this, screen -> menu.getBlockEntity().getTankCapability(), 0, x + 62, y + 19, 52, 47);
+        RenderUtils.drawFluid(graphics, this, s -> menu.getBlockEntity().getTankCapability(), x + 62, y + 19, 52, 47);
 
         graphics.blit(GuiData.FLUID_TANK_DIVISIONS, x + 62, y + 19, 0, 0, 52, 47, 52, 47);
     }

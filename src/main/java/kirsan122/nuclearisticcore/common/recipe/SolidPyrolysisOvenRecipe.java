@@ -8,7 +8,6 @@ import net.minecraft.core.NonNullList;
 import net.minecraft.core.RegistryAccess;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.resources.ResourceLocation;
-import net.minecraft.util.GsonHelper;
 import net.minecraft.world.Container;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.*;
@@ -39,7 +38,7 @@ public record SolidPyrolysisOvenRecipe(ResourceLocation id, FluidStack inputFlui
     public RecipeType<?> getType() {return NCRecipes.SOLID_PYROLYSIS_OVEN_TYPE.get();}
     @Override
     public NonNullList<Ingredient> getIngredients() {
-        return NonNullList.of(Ingredient.EMPTY, ingredient.getIngredient());
+        return NonNullList.of(Ingredient.EMPTY, ingredient.ingredient());
     }
 
     public static class Serializer implements RecipeSerializer<SolidPyrolysisOvenRecipe> {

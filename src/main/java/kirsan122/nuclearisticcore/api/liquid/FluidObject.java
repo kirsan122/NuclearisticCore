@@ -36,8 +36,8 @@ public class FluidObject {
     public final FluidProperties.Render renderType;
 
     public FluidObject(String prefix, FluidProperties properties) {
-        String cleanColor = properties.color.replace("0x", "").replace("#", "");
-        this.color = Integer.parseUnsignedInt(cleanColor, 16);
+        String step1 = properties.color.replace("0x", "").replace("#", "");
+        this.color = Integer.parseUnsignedInt(step1.toUpperCase(), 16);
         this.name = prefix;
         this.renderType = properties.renderType;
         this.type = FLUID_TYPES.register(prefix + "_type", () -> new FluidType(FluidType.Properties.create().descriptionId(properties.descriptionId != null ? properties.descriptionId : "fluid.nuclearisticcore." + prefix).viscosity(properties.viscosity).density(properties.density).motionScale(properties.motionScale).canPushEntity(properties.canPushEntity).canSwim(properties.canSwim).canDrown(properties.canDrown).fallDistanceModifier(properties.fallDistanceModifier).lightLevel(properties.lightLevel).temperature(properties.temperature)

@@ -8,7 +8,6 @@ import net.minecraft.core.NonNullList;
 import net.minecraft.core.RegistryAccess;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.resources.ResourceLocation;
-import net.minecraft.util.GsonHelper;
 import net.minecraft.world.Container;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.*;
@@ -40,8 +39,8 @@ public record MechanicalSintererRecipe(ResourceLocation id, SizedIngredient base
     public NonNullList<Ingredient> getIngredients() {
         NonNullList<Ingredient> vanillaList = NonNullList.create();
 
-        vanillaList.add(this.baseInput.getIngredient());
-        vanillaList.add(this.infusorInput.getIngredient());
+        vanillaList.add(this.baseInput.ingredient());
+        vanillaList.add(this.infusorInput.ingredient());
         return vanillaList;
     }
 

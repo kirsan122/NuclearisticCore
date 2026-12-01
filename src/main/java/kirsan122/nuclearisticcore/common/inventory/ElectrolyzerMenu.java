@@ -11,13 +11,9 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.ContainerData;
 import net.minecraft.world.inventory.ContainerLevelAccess;
 import net.minecraft.world.inventory.SimpleContainerData;
-import net.minecraft.world.item.ItemStack;
-import net.minecraftforge.common.capabilities.ForgeCapabilities;
-import net.minecraftforge.fluids.FluidUtil;
 import net.minecraftforge.items.IItemHandler;
-import net.minecraftforge.items.SlotItemHandler;
 
-public class ElectrolyzerMenu extends UniversalMenu<ElectrolyzerBlockEntity> implements IFluidScreenRender<ElectrolyzerBlockEntity> {
+public class ElectrolyzerMenu extends UniversalMenu<ElectrolyzerBlockEntity> implements BlockEntityGetter<ElectrolyzerBlockEntity> {
     public ElectrolyzerMenu(int containerId, Inventory inv, FriendlyByteBuf extraData) {
         this(containerId, inv,
                 inv.player.level().getBlockEntity(extraData.readBlockPos()) instanceof ElectrolyzerBlockEntity tile
@@ -36,7 +32,7 @@ public class ElectrolyzerMenu extends UniversalMenu<ElectrolyzerBlockEntity> imp
         this.addSlot(new FluidSlotItemHandler(handler, 2, 116, 63));
         this.addSlot(new EnergySlotItemHandler(handler, 3, 152, 63));
 
-        layoutPlayerInventory(inv, 8, 84, this::addSlot);
+        layoutPlayerInventory(inv, this::addSlot);
     }
 
     @Override

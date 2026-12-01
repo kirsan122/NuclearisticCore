@@ -33,49 +33,28 @@ import net.minecraftforge.items.ItemStackHandler;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
-public class ElectrolyzerBlockEntity extends UniversalBlockEntity implements MenuProvider, IEnergyUpgrade {
-    private final int maxEnergyStorage = 12000;
-    protected final ContainerData data;
-    private ElectrolyzerRecipe cachedRecipe = null;
-    private FluidStack lastCheckedFluid = FluidStack.EMPTY;
-    public boolean inventoryChanged = true;
+import java.util.List;
+import java.util.Optional;
+import java.util.Set;
 
+public class ElectrolyzerBlockEntity extends CachedRecipeBlockEntity implements MenuProvider, IEnergyUpgrade {
+    protected final ContainerData data;
     private final FluidTank[] tanks = new FluidTank[3];
     private final LazyOptional<IFluidHandler>[] handlers = new LazyOptional[3];
 
-    private final ItemStackHandler itemHandler = new ItemStackHandler(4) {
-        @Override
-        protected void onContentsChanged(int slot) {
-            setChanged();
-        }
-
-        @Override
-        public boolean isItemValid(int slot, @NotNull ItemStack stack) {
-
-            if (slot == 3) return stack.getCapability(ForgeCapabilities.ENERGY).isPresent();
-            else return stack.getCapability(ForgeCapabilities.FLUID_HANDLER_ITEM).isPresent();
-
-        }
-    };
-
-    @Override
-    public boolean isItemInUpgradeHandlerValid(ItemStack stack) {
-        return super.isItemInUpgradeHandlerValid(stack) && !stack.is(NCItems.UPGRADE_SPEED.get());
-    }
-
-    @Override
-    public int getMaxEnergy() {
-        return maxEnergyStorage;
-    }
+    private final ItemStackHandler itemHandler = createTrackedInventory(4, Set.of(), (slot, stack) -> {
+        if (slot == 3) return stack.getCapability(ForgeCapabilities.ENERGY).isPresent();
+        return stack.getCapability(ForgeCapabilities.FLUID_HANDLER_ITEM).isPresent();
+    });
 
     public ElectrolyzerBlockEntity(BlockPos pos, BlockState state) {
-        super(NCBlockEntities.ELECTROLYZER_BE.get(), pos, state, true, true, false);
+        super(NCBlockEntities.ELECTROLYZER_BE.get(), pos, state, true, true, false, 12000);
         this.data = new ContainerData() {
             @Override
             public int get(int index) {
                 return switch (index) {
-                    case 2 -> ElectrolyzerBlockEntity.this.energyStorage.getEnergyStored();
-                    case 3 -> ElectrolyzerBlockEntity.this.energyStorage.getMaxEnergyStored();
+                    case 2 -> energyStorage.getEnergyStored();
+                    case 3 -> energyStorage.getMaxEnergyStored();
                     default -> 2;
                 };
             }
@@ -90,35 +69,15 @@ public class ElectrolyzerBlockEntity extends UniversalBlockEntity implements Men
             }
 
         };
-        for (int i = 0; i < 3; i++) {
-            final int index = i;
-            tanks[i] = new FluidTank(12000) {
-                @Override
-                protected void onContentsChanged() {
-                    setChanged();
-                    if (level != null && !level.isClientSide) {
-                        level.sendBlockUpdated(worldPosition, getBlockState(), getBlockState(), 3);
-                    }
-                }
-            };
-            handlers[i] = LazyOptional.of(() -> tanks[index]);
-        }
+        this.tanks[0] = createTrackedTank(12000, true);
+        this.tanks[1] = createTrackedOutputTank(12000);
+        this.tanks[2] = createTrackedOutputTank(12000);
+        handlers[0] =LazyOptional.of(() -> tanks[0]);
+        handlers[1] =LazyOptional.of(() -> tanks[1]);
+        handlers[2] =LazyOptional.of(() -> tanks[2]);
     }
 
-    private final DynamicEnergyStorage energyStorage = new DynamicEnergyStorage(maxEnergyStorage, 1000, 1000) {
-        @Override
-        public int receiveEnergy(int maxReceive, boolean simulate) {
-            int received = super.receiveEnergy(maxReceive, simulate);
-            if (received > 0 && !simulate) {
-                setChanged();
-            }
-            return received;
-        }
-    };
-
     private LazyOptional<IItemHandler> itemHandlerLazyOptional = LazyOptional.of(() -> itemHandler);
-    private LazyOptional<IEnergyStorage> energyStorageLazyOptional = LazyOptional.of(() -> createEnergyStorageWrapper(this.energyStorage));
-
 
     public LazyOptional<IFluidHandler> getTankCapability(int tankIndex) {
         return handlers[tankIndex];
@@ -138,7 +97,6 @@ public class ElectrolyzerBlockEntity extends UniversalBlockEntity implements Men
     public AbstractContainerMenu createMenu(int containerId, Inventory playerInv, Player player) {
         return new ElectrolyzerMenu(containerId, playerInv, this, this.data);
     }
-
 
     public static void tick(Level level, BlockPos pos, BlockState state, ElectrolyzerBlockEntity entity) {
         if (level.isClientSide) return;
@@ -161,49 +119,46 @@ public class ElectrolyzerBlockEntity extends UniversalBlockEntity implements Men
         }
         if (canWork) {
 
-            ElectrolyzerRecipe recipe = entity.getValidatedRecipe(level);
+            Optional<ElectrolyzerRecipe> recipeOpt = entity.getCurrentRecipe();
 
-            if (recipe != null && entity.canOutput(recipe.outputFluids()) && entity.energyStorage.getEnergyStored() >= 25) {
-                entity.energyStorage.extractEnergy(25, false);
+            if (recipeOpt.isPresent()) {
+                ElectrolyzerRecipe recipe = recipeOpt.get();
+
+                if (entity.canOutput(recipe.outputFluids()) && entity.energyStorage.getEnergyStored() >= 25) {
+                    entity.energyStorage.extractEnergy(25, false);
 
 
-                entity.tanks[0].drain(recipe.inputFluid().getAmount(), IFluidHandler.FluidAction.EXECUTE);
-                for (int i = 0; i < 2; i++) {
-                    if (!recipe.outputFluids()[i].isEmpty()) {
-                        entity.tanks[i + 1].fill(recipe.outputFluids()[i].copy(), IFluidHandler.FluidAction.EXECUTE);
+                    entity.tanks[0].drain(recipe.inputFluid().getAmount(), IFluidHandler.FluidAction.EXECUTE);
+                    for (int i = 0; i < 2; i++) {
+                        if (!recipe.outputFluids()[i].isEmpty()) {
+                            entity.tanks[i + 1].fill(recipe.outputFluids()[i].copy(), IFluidHandler.FluidAction.EXECUTE);
+                        }
                     }
-                }
 
-                setChanged(level, pos, state);
+                    setChanged(level, pos, state);
+                }
             }
         }
 
     }
 
-    private ElectrolyzerRecipe getValidatedRecipe(Level level) {
-        FluidStack currentFluid = tanks[0].getFluid();
-
-
-        if (this.inventoryChanged || !currentFluid.isFluidEqual(this.lastCheckedFluid)) {
-            this.lastCheckedFluid = currentFluid.copy();
-            this.inventoryChanged = false;
-
-            this.cachedRecipe = level.getRecipeManager()
-                    .getAllRecipesFor(NCRecipes.ELECTROLYZER_TYPE.get())
-                    .stream()
-                    .filter(r -> r.inputFluid().isFluidEqual(currentFluid))
-                    .findFirst()
-                    .orElse(null);
-        }
-
-
-        if (this.cachedRecipe != null && currentFluid.getAmount() >= this.cachedRecipe.inputFluid().getAmount()) {
-            return this.cachedRecipe;
-        }
-
-        return null;
+    private Optional<ElectrolyzerRecipe> getCurrentRecipe() {
+        ElectrolyzerRecipe recipe = getCachedRecipe(
+                ElectrolyzerRecipe.class,
+                List.of(tanks[0].getFluid()),
+                () -> {
+                    FluidStack input = tanks[0].getFluid();
+                    if (input.isEmpty()) return null;
+                    return level.getRecipeManager()
+                            .getAllRecipesFor(NCRecipes.ELECTROLYZER_TYPE.get())
+                            .stream()
+                            .filter(r -> r.inputFluid().isFluidEqual(input))
+                            .findFirst()
+                            .orElse(null);
+                }
+        );
+        return Optional.ofNullable(recipe);
     }
-
 
     private boolean canOutput(FluidStack[] outputs) {
         for (int i = 0; i < 2; i++) {
@@ -220,7 +175,6 @@ public class ElectrolyzerBlockEntity extends UniversalBlockEntity implements Men
         super.invalidateCaps();
         for (int i = 0; i < 3; i++) handlers[i].invalidate();
         itemHandlerLazyOptional.invalidate();
-        energyStorageLazyOptional.invalidate();
     }
 
     @Override
@@ -230,6 +184,15 @@ public class ElectrolyzerBlockEntity extends UniversalBlockEntity implements Men
 
     @Override
     public void refreshCaps() {
+        super.refreshCaps();
+        for (int i = 0; i < 3; i++) handlers[i].invalidate();
+        itemHandlerLazyOptional.invalidate();
+
+        for (int i = 0; i < 3; i++) {
+            int finalI = i;
+            handlers[i] = LazyOptional.of(() -> tanks[finalI]);
+        }
+        itemHandlerLazyOptional = LazyOptional.of(() -> itemHandler);
     }
 
     @Override
@@ -237,28 +200,21 @@ public class ElectrolyzerBlockEntity extends UniversalBlockEntity implements Men
         tag.put("inputTank", tanks[0].writeToNBT(new CompoundTag()));
         tag.put("outputTank1", tanks[1].writeToNBT(new CompoundTag()));
         tag.put("outputTank2", tanks[2].writeToNBT(new CompoundTag()));
-
-        tag.put("energy", energyStorage.serializeNBT());
         tag.put("inventory", itemHandler.serializeNBT());
         super.saveAdditional(tag);
     }
 
     @Override
     public void load(CompoundTag tag) {
+        energyStorage.setCapacity(EnergyUpgradeItem.getMaxEnergy(this));
         super.load(tag);
         tanks[0].readFromNBT(tag.getCompound("inputTank"));
         tanks[1].readFromNBT(tag.getCompound("outputTank1"));
         tanks[2].readFromNBT(tag.getCompound("outputTank2"));
 
-        energyStorage.setCapacity(EnergyUpgradeItem.getMaxEnergy(this));
-
-        if (tag.contains("energy")) {
-            energyStorage.deserializeNBT(tag.get("energy"));
-        }
         if (tag.contains("inventory")) {
             itemHandler.deserializeNBT(tag.getCompound("inventory"));
         }
-        inventoryChanged = true;
     }
 
     @Override

@@ -25,9 +25,8 @@ public abstract class CachedRecipeBlockEntity extends UniversalBlockEntity {
     protected final Map<Integer, Boolean> dirtyFlags = new HashMap<>();
     protected final Map<Integer, List<Object>> lastSignatureCache = new HashMap<>();
 
-    public CachedRecipeBlockEntity(BlockEntityType<?> type, BlockPos pos, BlockState state,
-                                   boolean hasRedstone, boolean hasUpgrades, boolean hasSideConfig) {
-        super(type, pos, state, hasRedstone, hasUpgrades, hasSideConfig);
+    public CachedRecipeBlockEntity(BlockEntityType<?> type, BlockPos pos, BlockState state, boolean hasRedstone, boolean hasUpgrades, boolean hasSideConfig, int energyCapacity) {
+        super(type, pos, state, hasRedstone, hasUpgrades, hasSideConfig, energyCapacity);
     }
 
     public void markRecipeDirty() {
@@ -108,6 +107,10 @@ public abstract class CachedRecipeBlockEntity extends UniversalBlockEntity {
 
     protected void onInputSlotChanged(int slot) {
         markRecipeDirty(0);
+    }
+
+    protected FluidTank createTrackedOutputTank(int capacity) {
+        return createTrackedTank(capacity, false);
     }
 
     protected FluidTank createTrackedTank(int capacity, boolean isInputTank) {

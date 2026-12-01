@@ -75,29 +75,5 @@ public class CrusherRecipeCategory implements IRecipeCategory<CrusherRecipe> {
     @Override
     public void draw(CrusherRecipe recipe, IRecipeSlotsView recipeSlotsView, GuiGraphics graphics, double mouseX, double mouseY) {
         arrow.draw(graphics, 72, 22);
-
-        int totalEnergyNeeded = recipe.energyConsumption() * 200;
-
-        int barHeight = (int) ((long) totalEnergyNeeded * 50 / 10000);
-
-        barHeight = Math.min(barHeight, 50);
-
-        if (barHeight > 0) {
-
-            int yOffset = 50 - barHeight;
-            graphics.blit(GuiData.ENERGY_LINE, 155, 5 + yOffset, 0, yOffset, 5, barHeight, 5, 50);
-        }
     }
-
-    @Override
-    public void getTooltip(ITooltipBuilder tooltip, CrusherRecipe recipe, IRecipeSlotsView recipeSlotsView, double mouseX, double mouseY) {
-        if (mouseX >= 154 && mouseX <= 160 && mouseY >= 4 && mouseY <= 55) {
-            int energyPerTick = recipe.energyConsumption();
-            int totalEnergy = energyPerTick * 200;
-
-            tooltip.add(Component.literal(energyPerTick + " FE/t"));
-            tooltip.add(Component.literal(totalEnergy + " FE"));
-        }
-    }
-
 }

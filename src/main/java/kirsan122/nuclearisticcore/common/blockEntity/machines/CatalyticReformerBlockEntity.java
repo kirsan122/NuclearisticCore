@@ -3,7 +3,6 @@ package kirsan122.nuclearisticcore.common.blockEntity.machines;
 import kirsan122.nuclearisticcore.api.upgrades.IEnergyUpgrade;
 import kirsan122.nuclearisticcore.api.upgrades.ISpeedUpgrade;
 import kirsan122.nuclearisticcore.client.gui.GuiData;
-import kirsan122.nuclearisticcore.common.energy.DynamicEnergyStorage;
 import kirsan122.nuclearisticcore.common.init.NCBlockEntities;
 import kirsan122.nuclearisticcore.common.init.NCRecipes;
 import kirsan122.nuclearisticcore.common.inventory.CatalyticReformerMenu;
@@ -23,12 +22,9 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
-import net.minecraft.world.level.material.Fluid;
-import net.minecraft.world.level.material.Fluids;
 import net.minecraftforge.common.capabilities.Capability;
 import net.minecraftforge.common.capabilities.ForgeCapabilities;
 import net.minecraftforge.common.util.LazyOptional;
-import net.minecraftforge.energy.IEnergyStorage;
 import net.minecraftforge.fluids.FluidStack;
 import net.minecraftforge.fluids.capability.IFluidHandler;
 import net.minecraftforge.fluids.capability.templates.FluidTank;
@@ -38,50 +34,37 @@ import net.minecraftforge.items.wrapper.RangedWrapper;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
+import java.util.List;
+import java.util.Optional;
+import java.util.Set;
+
 /**
  * Created by kirsan122,
  * Data: 23.10.2026,
  * Time: 18:16
  */
-public class CatalyticReformerBlockEntity extends UniversalBlockEntity implements MenuProvider, ISpeedUpgrade, IEnergyUpgrade {
-    private final int maxEnergyStorage = 12000;
+public class CatalyticReformerBlockEntity extends CachedRecipeBlockEntity implements MenuProvider, ISpeedUpgrade, IEnergyUpgrade {
     private final int maxCapacity = 8000;
     protected final ContainerData data;
-    public boolean inventoryChanged = true;
-    private CatalyticReformerRecipe cachedRecipe = null;
-    private Fluid lastCheckedFluid = Fluids.EMPTY;
-    private int lastCheckedAmount = 0;
-    private int lastCheckedCatalystTier = 0;
 
     private final FluidTank[] tanks = new FluidTank[3];
     private final LazyOptional<IFluidHandler>[] handlers = new LazyOptional[3];
 
-    private final ItemStackHandler itemHandler = new ItemStackHandler(5) {
-        @Override
-        protected void onContentsChanged(int slot) {
-            setChanged();
-            if (slot == 0) {
-                inventoryChanged = true;
-            }
-        }
+    private final ItemStackHandler itemHandler = createTrackedInventory(5, Set.of(0), (slot, stack) -> {
+        if (slot == 4) return stack.getCapability(ForgeCapabilities.ENERGY).isPresent();
+        if (slot == 0) return stack.is(NCTags.Items.CATALYTIC_REFORMER_CATALYSTS);
+        return stack.getCapability(ForgeCapabilities.FLUID_HANDLER_ITEM).isPresent();
 
-        @Override
-        public boolean isItemValid(int slot, @NotNull ItemStack stack) {
-            if (slot == 4) return stack.getCapability(ForgeCapabilities.ENERGY).isPresent();
-            if (slot == 0) return stack.is(NCTags.Items.CATALYTIC_REFORMER_CATALYSTS);
-            return stack.getCapability(ForgeCapabilities.FLUID_HANDLER_ITEM).isPresent();
-        }
-    };
-
+    });
 
     public CatalyticReformerBlockEntity(BlockPos pos, BlockState state) {
-        super(NCBlockEntities.CATALYTIC_REFORMER_BE.get(), pos, state, true, true, true);
+        super(NCBlockEntities.CATALYTIC_REFORMER_BE.get(), pos, state, true, true, true, 12000);
         this.data = new ContainerData() {
             @Override
             public int get(int index) {
                 return switch (index) {
-                    case 2 -> CatalyticReformerBlockEntity.this.energyStorage.getEnergyStored();
-                    case 3 -> CatalyticReformerBlockEntity.this.energyStorage.getMaxEnergyStored();
+                    case 2 -> energyStorage.getEnergyStored();
+                    case 3 -> energyStorage.getMaxEnergyStored();
                     default -> 2;
                 };
             }
@@ -96,17 +79,9 @@ public class CatalyticReformerBlockEntity extends UniversalBlockEntity implement
             }
 
         };
-        for (int i = 0; i < 3; i++) {
-            this.tanks[i] = new FluidTank(maxCapacity) {
-                @Override
-                protected void onContentsChanged() {
-                    setChanged();
-                    if (level != null && !level.isClientSide) {
-                        level.sendBlockUpdated(worldPosition, getBlockState(), getBlockState(), 3);
-                    }
-                }
-            };
-        }
+        this.tanks[0] = createTrackedTank(maxCapacity, true);
+        this.tanks[1] = createTrackedOutputTank(maxCapacity);
+        this.tanks[2] = createTrackedOutputTank(maxCapacity);
         this.handlers[0] = LazyOptional.of(() -> this.tanks[0]);
         this.handlers[1] = LazyOptional.of(() -> this.tanks[1]);
         this.handlers[2] = LazyOptional.of(() -> this.tanks[2]);
@@ -117,20 +92,7 @@ public class CatalyticReformerBlockEntity extends UniversalBlockEntity implement
         return 1;
     }
 
-    private final DynamicEnergyStorage energyStorage = new DynamicEnergyStorage(maxEnergyStorage, 1000, 1000) {
-        @Override
-        public int receiveEnergy(int maxReceive, boolean simulate) {
-            int received = super.receiveEnergy(maxReceive, simulate);
-            if (received > 0 && !simulate) {
-                setChanged();
-            }
-            return received;
-        }
-    };
-
     private LazyOptional<IItemHandler> itemHandlerLazyOptional = LazyOptional.of(() -> itemHandler);
-    private LazyOptional<IEnergyStorage> energyStorageLazyOptional = LazyOptional.of(() -> createEnergyStorageWrapper(this.energyStorage));
-
 
     public LazyOptional<IFluidHandler> getTankCapability(int tankIndex) {
         return handlers[tankIndex];
@@ -161,29 +123,26 @@ public class CatalyticReformerBlockEntity extends UniversalBlockEntity implement
         return 0;
     }
 
-    private CatalyticReformerRecipe getCurrentRecipe() {
-        assert level != null;
+    private Optional<CatalyticReformerRecipe> getCurrentRecipe() {
+        CatalyticReformerRecipe recipe = getCachedRecipe(
+                CatalyticReformerRecipe.class,
+                List.of(tanks[0].getFluid(), itemHandler.getStackInSlot(0)),
+                () -> {
+                    FluidStack currentFluid = tanks[0].getFluid();
+                    if (currentFluid.isEmpty()) return null;
 
-        FluidStack currentFluid = tanks[0].getFluid();
-        int currentCatalystTier = getCatalystTierFromSlot();
+                    int currentTier = getCatalystTierFromSlot();
+                    if (currentTier <= 0) return null;
 
-        if (this.inventoryChanged || currentFluid.getFluid() != this.lastCheckedFluid || currentFluid.getAmount() < this.lastCheckedAmount || currentCatalystTier != this.lastCheckedCatalystTier) {
-
-            this.lastCheckedFluid = currentFluid.getFluid();
-            this.lastCheckedAmount = currentFluid.getAmount();
-            this.lastCheckedCatalystTier = currentCatalystTier;
-            this.inventoryChanged = false;
-
-
-            this.cachedRecipe = level.getRecipeManager()
-                    .getAllRecipesFor(NCRecipes.CATALYTIC_REFORMER_TYPE.get())
-                    .stream()
-                    .filter(r -> r.inputFluid().isFluidEqual(currentFluid) && currentCatalystTier >= r.catalystTier())
-                    .findFirst()
-                    .orElse(null);
-        }
-
-        return this.cachedRecipe;
+                    return this.level.getRecipeManager()
+                            .getAllRecipesFor(NCRecipes.CATALYTIC_REFORMER_TYPE.get())
+                            .stream()
+                            .filter(r -> r.inputFluid().isFluidEqual(currentFluid) && currentTier >= r.catalystTier())
+                            .findFirst()
+                            .orElse(null);
+                }
+        );
+        return Optional.ofNullable(recipe);
     }
 
     public static void tick(Level level, BlockPos pos, BlockState state, CatalyticReformerBlockEntity entity) {
@@ -199,9 +158,6 @@ public class CatalyticReformerBlockEntity extends UniversalBlockEntity implement
         var inputTank = entity.tanks[0];
 
         if (inputTank.isEmpty()) {
-            entity.cachedRecipe = null;
-            entity.lastCheckedFluid = Fluids.EMPTY;
-            entity.lastCheckedAmount = 0;
             return;
         }
 
@@ -211,30 +167,28 @@ public class CatalyticReformerBlockEntity extends UniversalBlockEntity implement
             canWork = entity.redstoneComp.getRedstoneMode().canWork(level.hasNeighborSignal(pos));
         }
         if (canWork) {
-            CatalyticReformerRecipe recipe = entity.getCurrentRecipe();
+            Optional<CatalyticReformerRecipe> recipeOpt = entity.getCurrentRecipe();
+            if (recipeOpt.isPresent()) {
+                CatalyticReformerRecipe recipe = recipeOpt.get();
+                if (inputTank.getFluidAmount() >= recipe.inputFluid().getAmount() && entity.canOutput(recipe.outputFluids()) && entity.energyStorage.getEnergyStored() >= 45) {
 
-            if (recipe != null
-                    && inputTank.getFluidAmount() >= recipe.inputFluid().getAmount()
-                    && entity.canOutput(recipe.outputFluids())
-                    && entity.energyStorage.getEnergyStored() >= 45) {
+                    entity.energyStorage.extractEnergy(45, false);
 
-                entity.energyStorage.extractEnergy(45, false);
+                    inputTank.drain(recipe.inputFluid().getAmount(), IFluidHandler.FluidAction.EXECUTE);
 
-                inputTank.drain(recipe.inputFluid().getAmount(), IFluidHandler.FluidAction.EXECUTE);
+                    FluidStack[] outputs = recipe.outputFluids();
+                    if (outputs.length > 0 && outputs[0] != null && !outputs[0].isEmpty()) {
+                        entity.tanks[1].fill(outputs[0].copy(), IFluidHandler.FluidAction.EXECUTE);
+                    }
+                    if (outputs.length > 1 && outputs[1] != null && !outputs[1].isEmpty()) {
+                        entity.tanks[2].fill(outputs[1].copy(), IFluidHandler.FluidAction.EXECUTE);
+                    }
 
-                FluidStack[] outputs = recipe.outputFluids();
-                if (outputs.length > 0 && outputs[0] != null && !outputs[0].isEmpty()) {
-                    entity.tanks[1].fill(outputs[0].copy(), IFluidHandler.FluidAction.EXECUTE);
+                    setChanged(level, pos, state);
                 }
-                if (outputs.length > 1 && outputs[1] != null && !outputs[1].isEmpty()) {
-                    entity.tanks[2].fill(outputs[1].copy(), IFluidHandler.FluidAction.EXECUTE);
-                }
-
-                setChanged(level, pos, state);
             }
         }
     }
-
 
     private boolean canOutput(FluidStack[] outputs) {
         if (outputs == null || outputs.length == 0) return true;
@@ -255,16 +209,10 @@ public class CatalyticReformerBlockEntity extends UniversalBlockEntity implement
     }
 
     @Override
-    public int getMaxEnergy() {
-        return maxEnergyStorage;
-    }
-
-    @Override
     public void invalidateCaps() {
         super.invalidateCaps();
-        for (int i = 0; i < 2; i++) handlers[i].invalidate();
+        for (int i = 0; i < 3; i++) handlers[i].invalidate();
         itemHandlerLazyOptional.invalidate();
-        energyStorageLazyOptional.invalidate();
     }
 
     @Override
@@ -272,27 +220,21 @@ public class CatalyticReformerBlockEntity extends UniversalBlockEntity implement
         tag.put("inputTank", tanks[0].writeToNBT(new CompoundTag()));
         tag.put("outputTank1", tanks[1].writeToNBT(new CompoundTag()));
         tag.put("outputTank2", tanks[2].writeToNBT(new CompoundTag()));
-        tag.put("energy", energyStorage.serializeNBT());
         tag.put("inventory", itemHandler.serializeNBT());
         super.saveAdditional(tag);
     }
 
     @Override
     public void load(CompoundTag tag) {
+        energyStorage.setCapacity(EnergyUpgradeItem.getMaxEnergy(this));
         super.load(tag);
         tanks[0].readFromNBT(tag.getCompound("inputTank"));
         tanks[1].readFromNBT(tag.getCompound("outputTank1"));
         tanks[2].readFromNBT(tag.getCompound("outputTank2"));
 
-        energyStorage.setCapacity(EnergyUpgradeItem.getMaxEnergy(this));
-
-        if (tag.contains("energy")) {
-            energyStorage.deserializeNBT(tag.get("energy"));
-        }
         if (tag.contains("inventory")) {
             itemHandler.deserializeNBT(tag.getCompound("inventory"));
         }
-        inventoryChanged = true;
     }
 
     @Override
@@ -301,12 +243,7 @@ public class CatalyticReformerBlockEntity extends UniversalBlockEntity implement
         Direction relativeSide = GuiData.getRelativeSide(blockFacing, side);
 
         if (cap == ForgeCapabilities.ENERGY) {
-            if (side != null) {
-                int sideId = relativeSide.get3DDataValue();
-                int sideMode = getDeviceSideMode(sideId);
-                if (sideMode != 1) return LazyOptional.empty();
-            }
-            return energyStorageLazyOptional.cast();
+            return func_1911(cap, side, relativeSide);
         }
 
         if (cap == ForgeCapabilities.FLUID_HANDLER) {
@@ -315,8 +252,8 @@ public class CatalyticReformerBlockEntity extends UniversalBlockEntity implement
                 int sideMode = getDeviceSideMode(sideId);
 
                 if (sideMode == 2) {
-                    if (side == Direction.WEST) return handlers[1].cast();
-                    if (side == Direction.EAST) return handlers[2].cast();
+                    if (relativeSide == Direction.WEST) return handlers[1].cast();
+                    if (relativeSide == Direction.EAST) return handlers[2].cast();
                 }
 
             }
@@ -354,16 +291,15 @@ public class CatalyticReformerBlockEntity extends UniversalBlockEntity implement
 
     @Override
     public void refreshCaps() {
-        this.itemHandlerLazyOptional.invalidate();
-        this.energyStorageLazyOptional.invalidate();
-        this.handlers[0].invalidate();
-        this.handlers[1].invalidate();
-        this.handlers[2].invalidate();
+        super.refreshCaps();
+        itemHandlerLazyOptional.invalidate();
+        handlers[0].invalidate();
+        handlers[1].invalidate();
+        handlers[2].invalidate();
 
-        this.itemHandlerLazyOptional = LazyOptional.of(() -> itemHandler);
-        this.energyStorageLazyOptional = LazyOptional.of(() -> createEnergyStorageWrapper(this.energyStorage));
-        this.handlers[0] = LazyOptional.of(() -> tanks[0]);
-        this.handlers[1] = LazyOptional.of(() -> tanks[1]);
-        this.handlers[2] = LazyOptional.of(() -> tanks[2]);
+        itemHandlerLazyOptional = LazyOptional.of(() -> itemHandler);
+        handlers[0] = LazyOptional.of(() -> tanks[0]);
+        handlers[1] = LazyOptional.of(() -> tanks[1]);
+        handlers[2] = LazyOptional.of(() -> tanks[2]);
     }
 }

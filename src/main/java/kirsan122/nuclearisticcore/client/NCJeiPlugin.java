@@ -13,17 +13,24 @@ import mezz.jei.api.JeiPlugin;
 import mezz.jei.api.constants.RecipeTypes;
 import mezz.jei.api.constants.VanillaTypes;
 import mezz.jei.api.gui.handlers.IGuiContainerHandler;
+import mezz.jei.api.helpers.IGuiHelper;
 import mezz.jei.api.registration.IGuiHandlerRegistration;
 import mezz.jei.api.registration.IRecipeCatalystRegistration;
 import mezz.jei.api.registration.IRecipeCategoryRegistration;
 import mezz.jei.api.registration.IRecipeRegistration;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.renderer.Rect2i;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.Container;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.crafting.Recipe;
 import net.minecraft.world.item.crafting.RecipeManager;
+import net.minecraft.world.item.crafting.RecipeType;
+import net.minecraft.world.level.ItemLike;
+import net.minecraftforge.registries.RegistryObject;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.ArrayList;
@@ -32,6 +39,10 @@ import java.util.List;
 @JeiPlugin
 public class NCJeiPlugin implements IModPlugin {
 
+    private CentrifugeRecipeCategory centrifugeRecipeCategory;
+    private CatalyticReformerRecipeCategory catalyticReformerRecipeCategory;
+    private OxidationChamberRecipeCategory oxidationChamberRecipeCategory;
+
     @Override
     public @NotNull ResourceLocation getPluginUid() {
         return new ResourceLocation(NuclearisticCore.MOD_ID, "jei_plugin");
@@ -39,6 +50,20 @@ public class NCJeiPlugin implements IModPlugin {
 
     @Override
     public void registerCategories(IRecipeCategoryRegistration registration) {
+        IGuiHelper helper = registration.getJeiHelpers().getGuiHelper();
+
+        centrifugeRecipeCategory = new CentrifugeRecipeCategory(registration.getJeiHelpers().getGuiHelper(), new ItemStack(NCBlockItems.CENTRIFUGE_ITEM.get()));
+        catalyticReformerRecipeCategory = new CatalyticReformerRecipeCategory(registration.getJeiHelpers().getGuiHelper(), new ItemStack(NCBlockItems.CATALYTIC_REFORMER_ITEM.get()));
+        oxidationChamberRecipeCategory = new OxidationChamberRecipeCategory(registration.getJeiHelpers().getGuiHelper(), new ItemStack(NCBlockItems.OXIDATION_CHAMBER_ITEM.get()));
+
+        allRecipes.clear();
+
+        allRecipes.add(new Test112<>(() -> new CentrifugeRecipeCategory(helper, new ItemStack(NCBlockItems.CENTRIFUGE_ITEM.get()))));
+
+        for (Test112<?> allRecipe : allRecipes) {
+            registration.addRecipeCategories(allRecipe.categoryClassName.get());
+        }
+
         registration.addRecipeCategories(new CrusherRecipeCategory(
                 registration.getJeiHelpers().getGuiHelper(),
                 new ItemStack(NCMachineBlocks.CRUSHER.get())
@@ -69,10 +94,7 @@ public class NCJeiPlugin implements IModPlugin {
                 new ItemStack(NCMachineBlocks.FLUID_COOLER.get())
         ));
 
-        registration.addRecipeCategories(new CatalyticReformerRecipeCategory(
-                registration.getJeiHelpers().getGuiHelper(),
-                new ItemStack(NCMachineBlocks.CATALYTIC_REFORMER.get())
-        ));
+        registration.addRecipeCategories(catalyticReformerRecipeCategory);
 
         registration.addRecipeCategories(new ChemicalMixerRecipeCategory(
                 registration.getJeiHelpers().getGuiHelper(),
@@ -83,6 +105,9 @@ public class NCJeiPlugin implements IModPlugin {
                 registration.getJeiHelpers().getGuiHelper(),
                 new ItemStack(NCMachineBlocks.PYROLYSIS_OVEN.get())
         ));
+
+        registration.addRecipeCategories(centrifugeRecipeCategory);
+        registration.addRecipeCategories(oxidationChamberRecipeCategory);
     }
 
     @Override
@@ -90,6 +115,15 @@ public class NCJeiPlugin implements IModPlugin {
         ClientLevel level = Minecraft.getInstance().level;
         if (level != null) {
             RecipeManager rm = level.getRecipeManager();
+
+            for (Test112<?> allRecipe : allRecipes) {
+                List<?> recipe = rm.getAllRecipesFor(
+
+                );
+                if (!recipe.isEmpty()) {
+                    registration.addRecipes(allRecipe.categoryClassName.get().getRecipeType(), recipe);
+                }
+            }
 
             registration.addIngredientInfo(
                     new ItemStack(NCBlockItems.AIR_COLLECTOR_ITEM.get()),
@@ -121,7 +155,7 @@ public class NCJeiPlugin implements IModPlugin {
 
             List<CatalyticReformerRecipe> catalyticReformerRecipes = rm.getAllRecipesFor(NCRecipes.CATALYTIC_REFORMER_TYPE.get());
             if (!catalyticReformerRecipes.isEmpty()) {
-                registration.addRecipes(CatalyticReformerRecipeCategory.TYPE, catalyticReformerRecipes);
+                registration.addRecipes(catalyticReformerRecipeCategory.getRecipeType(), catalyticReformerRecipes);
             }
 
             List<ChemicalMixerRecipe> chemicalMixerRecipes = rm.getAllRecipesFor(NCRecipes.CHEMICAL_MIXER_TYPE.get());
@@ -129,17 +163,20 @@ public class NCJeiPlugin implements IModPlugin {
                 registration.addRecipes(ChemicalMixerRecipeCategory.TYPE, chemicalMixerRecipes);
             }
 
-
-
-
-
-
-
+            List<CentrifugeRecipe> centrifugeRecipes = rm.getAllRecipesFor(NCRecipes.CENTRIFUGE_TYPE.get());
+            if (!centrifugeRecipes.isEmpty()) {
+                registration.addRecipes(centrifugeRecipeCategory.getRecipeType(), centrifugeRecipes);
+            }
 
             List<PyrolysisRecipe> recipes = new ArrayList<>();
             recipes.addAll(rm.getAllRecipesFor(NCRecipes.FLUID_PYROLYSIS_OVEN_TYPE.get()));
             recipes.addAll(rm.getAllRecipesFor(NCRecipes.SOLID_PYROLYSIS_OVEN_TYPE.get()));
             registration.addRecipes(PyrolysisOvenRecipesCategory.TYPE, recipes);
+
+            List<OxidationChamberRecipe> oxidationChamberRecipes = rm.getAllRecipesFor(NCRecipes.OXIDATION_CHAMBER_TYPE.get());
+            if (!oxidationChamberRecipes.isEmpty()) {
+                registration.addRecipes(oxidationChamberRecipeCategory.getRecipeType(), oxidationChamberRecipes);
+            }
 
             List<GeneratorRecipe> generatorRecipes = rm.getAllRecipesFor(NCRecipes.GENERATOR_FUEL_TYPE.get());
             if (!generatorRecipes.isEmpty()) {
@@ -232,16 +269,21 @@ public class NCJeiPlugin implements IModPlugin {
 
         registration.addRecipeCatalyst(new ItemStack(NCMachineBlocks.FLUID_COOLER.get()), FluidCoolerRecipeCategory.TYPE);
 
-        registration.addRecipeCatalyst(new ItemStack(NCMachineBlocks.CATALYTIC_REFORMER.get()), CatalyticReformerRecipeCategory.TYPE);
+        registration.addRecipeCatalyst(new ItemStack(NCMachineBlocks.CATALYTIC_REFORMER.get()), catalyticReformerRecipeCategory.getRecipeType());
 
         registration.addRecipeCatalyst(new ItemStack(NCMachineBlocks.CHEMICAL_MIXER.get()), ChemicalMixerRecipeCategory.TYPE);
 
         registration.addRecipeCatalyst(new ItemStack(NCMachineBlocks.PYROLYSIS_OVEN.get()), PyrolysisOvenRecipesCategory.TYPE);
 
+        registration.addRecipeCatalyst(new ItemStack(NCMachineBlocks.CENTRIFUGE.get()), centrifugeRecipeCategory.getRecipeType());
+
+        registration.addRecipeCatalyst(new ItemStack(NCMachineBlocks.OXIDATION_CHAMBER.get()), oxidationChamberRecipeCategory.getRecipeType());
+
     }
 
     @Override
     public void registerGuiHandlers(IGuiHandlerRegistration registration) {
+
 
         registration.addRecipeClickArea(CrusherScreen.class, 79, 35, 24, 24, CrusherRecipeCategory.TYPE);
         registration.addRecipeClickArea(GeneratorScreen.class, 56, 36, 14, 14, GeneratorRecipeCategory.TYPE);
@@ -255,6 +297,8 @@ public class NCJeiPlugin implements IModPlugin {
         registration.addRecipeClickArea(CatalyticReformerScreen.class, 53, 47, 14, 4, CatalyticReformerRecipeCategory.TYPE);
         registration.addRecipeClickArea(CatalyticReformerScreen.class, 85, 47, 12, 4, CatalyticReformerRecipeCategory.TYPE);
         registration.addRecipeClickArea(ChemicalMixerScreen.class, 68, 43, 52, 17, ChemicalMixerRecipeCategory.TYPE);
+        registration.addRecipeClickArea(CentrifugeScreen.class, 26, 13, 20, 28, centrifugeRecipeCategory.getRecipeType());
+        registration.addRecipeClickArea(OxidationChamberScreen.class, 80, 34, 22, 7, oxidationChamberRecipeCategory.getRecipeType());
 
         registration.addGuiContainerHandler(DistillationColumnScreen.class, new DistillationColumnRecipeCategory.GuiHandler());
         registration.addGuiContainerHandler(ElectrolyzerScreen.class, new ElectrolyzerRecipeCategory.GuiHandler());
@@ -262,6 +306,7 @@ public class NCJeiPlugin implements IModPlugin {
         registration.addGuiContainerHandler(CatalyticReformerScreen.class, new CatalyticReformerRecipeCategory.GuiHandler());
         registration.addGuiContainerHandler(ChemicalMixerScreen.class, new ChemicalMixerRecipeCategory.GuiHandler());
         registration.addGuiContainerHandler(PyrolysisOvenScreen.class, new PyrolysisOvenRecipesCategory.GuiHandler());
+        registration.addGuiContainerHandler(OxidationChamberScreen.class, new OxidationChamberRecipeCategory.GuiHandler());
 
 
         registration.addGuiContainerHandler(CrusherScreen.class, new IGuiContainerHandler<>() {
@@ -326,6 +371,20 @@ public class NCJeiPlugin implements IModPlugin {
         registration.addGuiContainerHandler(PyrolysisOvenScreen.class, new IGuiContainerHandler<>() {
             @Override
             public @NotNull List<Rect2i> getGuiExtraAreas(@NotNull PyrolysisOvenScreen containerScreen) {
+                return guiExtraAreas(containerScreen);
+            }
+        });
+
+        registration.addGuiContainerHandler(CentrifugeScreen.class, new IGuiContainerHandler<>() {
+            @Override
+            public @NotNull List<Rect2i> getGuiExtraAreas(@NotNull CentrifugeScreen containerScreen) {
+                return guiExtraAreas(containerScreen);
+            }
+        });
+
+        registration.addGuiContainerHandler(OxidationChamberScreen.class, new IGuiContainerHandler<>() {
+            @Override
+            public @NotNull List<Rect2i> getGuiExtraAreas(@NotNull OxidationChamberScreen containerScreen) {
                 return guiExtraAreas(containerScreen);
             }
         });

@@ -107,6 +107,18 @@ public class NCBlockEntities {
                             NCMachineBlocks.PYROLYSIS_OVEN.get()
                     ).build(null));
 
+    public static final RegistryObject<BlockEntityType<CentrifugeBlockEntity>> CENTRIFUGE_BE =
+            register("centrifuge_be", () ->
+                    BlockEntityType.Builder.of(CentrifugeBlockEntity::new,
+                            NCMachineBlocks.CENTRIFUGE.get()
+                    ).build(null));
+
+    public static final RegistryObject<BlockEntityType<OxidationChamberBlockEntity>> OXIDATION_CHAMBER_BE =
+            register("oxidation_chamber_be", () ->
+                    BlockEntityType.Builder.of(OxidationChamberBlockEntity::new,
+                            NCMachineBlocks.OXIDATION_CHAMBER.get()
+                    ).build(null));
+
     private static <T extends BlockEntityType<?>> RegistryObject<T> register(String name, Supplier<T> supplier) {
         return BLOCK_ENTITIES.register(name, supplier);
     }

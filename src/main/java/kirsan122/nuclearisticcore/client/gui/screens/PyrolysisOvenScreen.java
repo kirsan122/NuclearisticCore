@@ -48,16 +48,16 @@ public class PyrolysisOvenScreen extends UniversalScreen<PyrolysisOvenMenu> {
         int x = leftPos;
         int y = topPos;
 
-        graphics.blit(texture, x, y, 0, 0, imageWidth, imageHeight);
+        bg(graphics, texture, this);
 
         if (!menu.isSolidModeActive()) {
-            RenderUtils.drawFluid(graphics, this, s -> menu.getBlockEntity().getTankCapability(0), 0, x + 53, y + 15, 16, 44);
-            RenderUtils.drawFluid(graphics, this, s -> menu.getBlockEntity().getTankCapability(1), 1, x + 107, y + 15, 16, 44);
+            RenderUtils.drawFluid(graphics, this, s -> menu.getBlockEntity().getTankCapability(0), x + 53, y + 15, 16, 44);
+            RenderUtils.drawFluid(graphics, this, s -> menu.getBlockEntity().getTankCapability(1), x + 107, y + 15, 16, 44);
 
             RenderUtils.drawTankDivisions(graphics, x + 53, y + 15);
             RenderUtils.drawTankDivisions(graphics, x + 107, y + 15);
         } else {
-            RenderUtils.drawFluid(graphics, this, s -> menu.getBlockEntity().getTankCapability(2), 2, x + 59, y + 21, 16, 44);
+            RenderUtils.drawFluid(graphics, this, s -> menu.getBlockEntity().getTankCapability(2), x + 59, y + 21, 16, 44);
             RenderUtils.drawTankDivisions(graphics, x + 59, y + 21);
 
             if (menu.isCrafting()) {
@@ -86,6 +86,6 @@ public class PyrolysisOvenScreen extends UniversalScreen<PyrolysisOvenMenu> {
 
     @Override
     protected void renderLabels(GuiGraphics graphics, int mouseX, int mouseY) {
-        graphics.drawString(font, title, (imageWidth / 2) - (font.width(title) / 2), titleLabelY, 4210752, false);
+        label(graphics, this);
     }
 }

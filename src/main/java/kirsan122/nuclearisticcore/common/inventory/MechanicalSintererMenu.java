@@ -36,7 +36,7 @@ public class MechanicalSintererMenu extends UniversalMenu<MechanicalSintererBloc
         this.addSlot(new ResultSlotItemHandler(handler, 2, 113, 35));
         this.addSlot(new EnergySlotItemHandler(handler, 3, 143, 52));
 
-        layoutPlayerInventory(inv, 8, 84, this::addSlot);
+        layoutPlayerInventory(inv, this::addSlot);
     }
 
     @Override

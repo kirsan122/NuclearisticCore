@@ -28,7 +28,7 @@ public class ChemicalMixerScreen extends UniversalScreen<ChemicalMixerMenu> {
         int x = leftPos;
         int y = topPos;
 
-        graphics.blit(TEXTURE, x, y, 0, 0, imageWidth, imageHeight, 256, 256);
+        bg(graphics, TEXTURE, this);
 
         if (menu.isCrafting()) {
             graphics.blit(TEXTURE, x + 67, y + 42, 190, 0, menu.getScaledProgress(54), 18);
@@ -36,9 +36,9 @@ public class ChemicalMixerScreen extends UniversalScreen<ChemicalMixerMenu> {
 
         RenderUtils.drawEnergyLine(graphics, this, screen -> menu.getScaledEnergy(), 176, 24);
 
-        RenderUtils.drawFluid(graphics, this, screen -> menu.getBlockEntity().getTankCapability(0), 0, x + 32, y + 16, 16, 34);
-        RenderUtils.drawFluid(graphics, this, screen -> menu.getBlockEntity().getTankCapability(1), 1, x + 50, y + 16, 16, 34);
-        RenderUtils.drawFluid(graphics, this, screen -> menu.getBlockEntity().getTankCapability(2), 2, x + 122, y + 16, 16, 34);
+        RenderUtils.drawFluid(graphics, this, s -> menu.getBlockEntity().getTankCapability(0), x + 32, y + 16, 16, 34);
+        RenderUtils.drawFluid(graphics, this, s -> menu.getBlockEntity().getTankCapability(1), x + 50, y + 16, 16, 34);
+        RenderUtils.drawFluid(graphics, this, s -> menu.getBlockEntity().getTankCapability(2), x + 122, y + 16, 16, 34);
 
         graphics.blit(GuiData.DIVISIONS_3, x + 32, y + 16, 0, 0, 16, 34, 16, 34);
         graphics.blit(GuiData.DIVISIONS_3, x + 50, y + 16, 0, 0, 16, 34, 16, 34);
@@ -52,15 +52,15 @@ public class ChemicalMixerScreen extends UniversalScreen<ChemicalMixerMenu> {
         int x = leftPos;
         int y = topPos;
 
-        RenderUtils.drawFluidTooltip(graphics, font, this, screen -> menu.getBlockEntity().getTankCapability(0), mouseX, mouseY, new GuiData.TankParameters(31, 15, 48, 50));
-        RenderUtils.drawFluidTooltip(graphics, font, this, screen -> menu.getBlockEntity().getTankCapability(1), mouseX, mouseY, new GuiData.TankParameters(49, 15, 66, 50));
-        RenderUtils.drawFluidTooltip(graphics, font, this, screen -> menu.getBlockEntity().getTankCapability(2), mouseX, mouseY, new GuiData.TankParameters(121, 15, 138, 50));
+        RenderUtils.drawFluidTooltip(graphics, font, this, s -> menu.getBlockEntity().getTankCapability(0), mouseX, mouseY, new GuiData.TankParameters(31, 15, 48, 50));
+        RenderUtils.drawFluidTooltip(graphics, font, this, s -> menu.getBlockEntity().getTankCapability(1), mouseX, mouseY, new GuiData.TankParameters(49, 15, 66, 50));
+        RenderUtils.drawFluidTooltip(graphics, font, this, s -> menu.getBlockEntity().getTankCapability(2), mouseX, mouseY, new GuiData.TankParameters(121, 15, 138, 50));
 
         RenderUtils.drawEnergyTooltip(graphics, 175, 181, 23, 74, font, menu, x, y, mouseX, mouseY);
     }
 
     @Override
     protected void renderLabels(GuiGraphics graphics, int mouseX, int mouseY) {
-        graphics.drawString(font, title, (imageWidth / 2) - (font.width(title) / 2), titleLabelY, 4210752, false);
+        label(graphics, this);
     }
 }

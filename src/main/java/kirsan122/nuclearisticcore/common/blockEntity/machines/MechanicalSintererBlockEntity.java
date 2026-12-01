@@ -1,10 +1,8 @@
 package kirsan122.nuclearisticcore.common.blockEntity.machines;
 
-import kirsan122.nuclearisticcore.api.RedstoneModes;
 import kirsan122.nuclearisticcore.api.upgrades.IEnergyUpgrade;
 import kirsan122.nuclearisticcore.api.upgrades.ISpeedUpgrade;
 import kirsan122.nuclearisticcore.client.gui.GuiData;
-import kirsan122.nuclearisticcore.common.energy.DynamicEnergyStorage;
 import kirsan122.nuclearisticcore.common.init.NCBlockEntities;
 import kirsan122.nuclearisticcore.common.init.NCMachineBlocks;
 import kirsan122.nuclearisticcore.common.init.NCRecipes;
@@ -29,34 +27,31 @@ import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraftforge.common.capabilities.Capability;
 import net.minecraftforge.common.capabilities.ForgeCapabilities;
 import net.minecraftforge.common.util.LazyOptional;
-import net.minecraftforge.energy.IEnergyStorage;
 import net.minecraftforge.items.IItemHandler;
 import net.minecraftforge.items.ItemStackHandler;
 import net.minecraftforge.items.wrapper.RangedWrapper;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
+import java.util.List;
 import java.util.Optional;
 
-public class MechanicalSintererBlockEntity extends UniversalBlockEntity implements MenuProvider, ISpeedUpgrade, IEnergyUpgrade {
-    private final int maxEnergyStorage = 8500;
+public class MechanicalSintererBlockEntity extends CachedRecipeBlockEntity implements MenuProvider, ISpeedUpgrade, IEnergyUpgrade {
     protected final ContainerData data;
     private int progress = 0;
     private int maxProgress = 200;
     private final SimpleContainer inventoryWrapper = new SimpleContainer(4);
-    private MechanicalSintererRecipe cachedRecipe = null;
-    public boolean inventoryChanged = true;
 
     public MechanicalSintererBlockEntity(BlockPos pos, BlockState state) {
-        super(NCBlockEntities.MECHANICAL_SINTERER_BE.get(), pos, state, true, true, true);
+        super(NCBlockEntities.MECHANICAL_SINTERER_BE.get(), pos, state, true, true, true, 8500);
         this.data = new ContainerData() {
             @Override
             public int get(int index) {
                 return switch (index) {
-                    case 0 -> MechanicalSintererBlockEntity.this.progress;
+                    case 0 -> progress;
                     case 1 -> SpeedUpgradeItem.getCookTime(MechanicalSintererBlockEntity.this);
-                    case 2 -> MechanicalSintererBlockEntity.this.energyStorage.getEnergyStored();
-                    case 3 -> MechanicalSintererBlockEntity.this.energyStorage.getMaxEnergyStored();
+                    case 2 -> energyStorage.getEnergyStored();
+                    case 3 -> energyStorage.getMaxEnergyStored();
                     default -> 0;
                 };
             }
@@ -73,52 +68,24 @@ public class MechanicalSintererBlockEntity extends UniversalBlockEntity implemen
         };
     }
 
-    private final ItemStackHandler itemHandler = new ItemStackHandler(4) {
-        @Override
-        protected void onContentsChanged(int slot) {
-            setChanged();
-            if (slot != 3) {
-                inventoryChanged = true;
-            }
-        }
-
-        @Override
-        public boolean isItemValid(int slot, @NotNull ItemStack stack) {
-
-            if (slot == 3) return stack.getCapability(ForgeCapabilities.ENERGY).isPresent();
-
-            return super.isItemValid(slot, stack);
-        }
-    };
+    private final ItemStackHandler itemHandler = createTrackedInventory(4, java.util.Set.of(0, 1), (slot, stack) -> {
+        if (slot == 3) return stack.getCapability(ForgeCapabilities.ENERGY).isPresent();
+        return true;
+    });
 
     @Override
     public int getBaseProcessTime() {
         return maxProgress;
     }
 
-    private final DynamicEnergyStorage energyStorage = new DynamicEnergyStorage(maxEnergyStorage, 1000, 1000) {
-        @Override
-        public int receiveEnergy(int maxReceive, boolean simulate) {
-
-            int received = super.receiveEnergy(maxReceive, simulate);
-            if (received > 0 && !simulate) {
-                setChanged();
-            }
-            return received;
-        }
-    };
-
     private LazyOptional<IItemHandler> itemHandlerLazyOptional = LazyOptional.of(() -> itemHandler);
-    private LazyOptional<IEnergyStorage> energyStorageLazyOptional = LazyOptional.of(() -> createEnergyStorageWrapper(this.energyStorage));
 
     @Override
     public void refreshCaps() {
-        this.itemHandlerLazyOptional.invalidate();
-        this.energyStorageLazyOptional.invalidate();
+        super.refreshCaps();
+        itemHandlerLazyOptional.invalidate();
 
-
-        this.itemHandlerLazyOptional = LazyOptional.of(() -> itemHandler);
-        this.energyStorageLazyOptional = LazyOptional.of(() -> createEnergyStorageWrapper(this.energyStorage));
+        itemHandlerLazyOptional = LazyOptional.of(() -> itemHandler);
     }
 
 
@@ -129,11 +96,6 @@ public class MechanicalSintererBlockEntity extends UniversalBlockEntity implemen
     @Override
     public Component getDisplayName() {
         return Component.translatable("block.nuclearisticcore.mechanical_sinterer");
-    }
-
-    @Override
-    public int getMaxEnergy() {
-        return maxEnergyStorage;
     }
 
     @Nullable
@@ -156,12 +118,10 @@ public class MechanicalSintererBlockEntity extends UniversalBlockEntity implemen
             canWork = entity.redstoneComp.getRedstoneMode().canWork(level.hasNeighborSignal(pos));
         }
         if (canWork) {
-            Optional<MechanicalSintererRecipe> recipe = entity.getCurrentRecipe();
-            boolean canCraft = recipe.isPresent() && entity.canInsertIntoOutputSlot(recipe.get());
+            Optional<MechanicalSintererRecipe> recipeOpt = entity.getCurrentRecipe();
+            boolean canCraft = recipeOpt.isPresent() && entity.canInsertIntoOutputSlot(recipeOpt.get());
 
             if (canCraft) {
-                MechanicalSintererRecipe currentRecipe = recipe.get();
-
                 int currentMaxProgress = SpeedUpgradeItem.getCookTime(entity);
                 int currentEnergyConsumption = SpeedUpgradeItem.getEnergyUsage(20, entity.getUpgradeSlots());
 
@@ -174,7 +134,7 @@ public class MechanicalSintererBlockEntity extends UniversalBlockEntity implemen
                     setChanged(level, pos, state);
 
                     if (entity.progress >= currentMaxProgress) {
-                        entity.craftItem(currentRecipe);
+                        entity.craftItem(recipeOpt.get());
                         entity.progress = 0;
                     }
                 }
@@ -186,27 +146,18 @@ public class MechanicalSintererBlockEntity extends UniversalBlockEntity implemen
 
 
     private Optional<MechanicalSintererRecipe> getCurrentRecipe() {
-        assert this.level != null;
-
-
-        if (!this.inventoryChanged && this.cachedRecipe != null) {
-            return Optional.of(this.cachedRecipe);
-        }
-
-
-        this.inventoryWrapper.setItem(0, this.itemHandler.getStackInSlot(0));
-        this.inventoryWrapper.setItem(1, this.itemHandler.getStackInSlot(1));
-        this.inventoryWrapper.setItem(2, this.itemHandler.getStackInSlot(2));
-        this.inventoryWrapper.setItem(3, this.itemHandler.getStackInSlot(3));
-
-
-        Optional<MechanicalSintererRecipe> recipeMatch = this.level.getRecipeManager().getRecipeFor(NCRecipes.MECHANICAL_SINTERER_TYPE.get(), this.inventoryWrapper, this.level);
-
-
-        this.cachedRecipe = recipeMatch.orElse(null);
-        this.inventoryChanged = false;
-
-        return recipeMatch;
+        MechanicalSintererRecipe recipe = getCachedRecipe(
+                MechanicalSintererRecipe.class,
+                List.of(this.itemHandler.getStackInSlot(0), this.itemHandler.getStackInSlot(1)),
+                () -> {
+                    this.inventoryWrapper.setItem(0, this.itemHandler.getStackInSlot(0));
+                    this.inventoryWrapper.setItem(1, this.itemHandler.getStackInSlot(1));
+                    return this.level.getRecipeManager()
+                            .getRecipeFor(NCRecipes.MECHANICAL_SINTERER_TYPE.get(), this.inventoryWrapper, this.level)
+                            .orElse(null);
+                }
+        );
+        return Optional.ofNullable(recipe);
     }
 
     private boolean canInsertIntoOutputSlot(MechanicalSintererRecipe recipe) {
@@ -220,13 +171,10 @@ public class MechanicalSintererBlockEntity extends UniversalBlockEntity implemen
     private void craftItem(MechanicalSintererRecipe recipe) {
         assert this.level != null;
 
-        this.itemHandler.extractItem(0, recipe.baseInput().getCount(), false);
-        this.itemHandler.extractItem(1, recipe.infusorInput().getCount(), false);
+        this.itemHandler.extractItem(0, recipe.baseInput().count(), false);
+        this.itemHandler.extractItem(1, recipe.infusorInput().count(), false);
 
         this.itemHandler.insertItem(2, recipe.result().copy(), false);
-
-
-        this.inventoryChanged = true;
     }
 
 
@@ -279,31 +227,23 @@ public class MechanicalSintererBlockEntity extends UniversalBlockEntity implemen
     public void invalidateCaps() {
         super.invalidateCaps();
         itemHandlerLazyOptional.invalidate();
-        energyStorageLazyOptional.invalidate();
     }
 
     @Override
     public void saveAdditional(CompoundTag tag) {
         tag.put("inventory", itemHandler.serializeNBT());
-        tag.put("energy", energyStorage.serializeNBT());
         tag.putInt("progress", progress);
         super.saveAdditional(tag);
     }
 
     @Override
     public void load(CompoundTag tag) {
+        energyStorage.setCapacity(EnergyUpgradeItem.getMaxEnergy(this));
         super.load(tag);
         progress = tag.getInt("progress");
 
-        energyStorage.setCapacity(EnergyUpgradeItem.getMaxEnergy(this));
-
-        if (tag.contains("energy")) {
-            energyStorage.deserializeNBT(tag.get("energy"));
-        }
         if (tag.contains("inventory")) {
             itemHandler.deserializeNBT(tag.getCompound("inventory"));
         }
-
-        inventoryChanged = true;
     }
 }

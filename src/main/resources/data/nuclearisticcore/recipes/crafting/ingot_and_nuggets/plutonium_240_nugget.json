@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "nuclearisticcore:plutonium_240_ingot"
+    }
+  ],
+  "result": {
+    "item": "nuclearisticcore:plutonium_240_nugget",
+    "count": 9
+  },
+  "show_notification": true
+}

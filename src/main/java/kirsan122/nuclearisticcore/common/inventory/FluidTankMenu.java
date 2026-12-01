@@ -17,7 +17,7 @@ import net.minecraftforge.items.IItemHandler;
 import net.minecraftforge.items.SlotItemHandler;
 import org.jetbrains.annotations.NotNull;
 
-public class FluidTankMenu extends AbstractContainerMenu implements IFluidScreenRender<FluidTankBlockEntity> {
+public class FluidTankMenu extends AbstractContainerMenu implements BlockEntityGetter<FluidTankBlockEntity> {
     private final FluidTankBlockEntity blockEntity;
     private final BlockPos blockPos;
 

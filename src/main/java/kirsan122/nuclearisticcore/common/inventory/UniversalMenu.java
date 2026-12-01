@@ -62,6 +62,14 @@ public abstract class UniversalMenu<T extends UniversalBlockEntity> extends Abst
         }
     }
 
+    public static void layoutPlayerInventory(Inventory inv, Consumer<Slot> menu) {
+        layoutPlayerInventory(inv, 8, 84, menu);
+    }
+
+    public static void layoutPlayerInventory(Inventory inv, int y, Consumer<Slot> menu) {
+        layoutPlayerInventory(inv, 8, y, menu);
+    }
+
     public int getEnergy() { return this.data.get(2); }
     public int getMaxEnergy() { return this.data.get(3); }
 

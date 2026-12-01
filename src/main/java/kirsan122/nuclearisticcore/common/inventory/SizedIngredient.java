@@ -9,30 +9,15 @@ import net.minecraft.world.item.crafting.Ingredient;
 import java.util.Arrays;
 import java.util.function.Predicate;
 
-public class SizedIngredient implements Predicate<ItemStack> {
+public record SizedIngredient(Ingredient ingredient, int count) implements Predicate<ItemStack> {
     public static final SizedIngredient EMPTY = new SizedIngredient(Ingredient.EMPTY, 0);
-
-    private final Ingredient ingredient;
-    private final int count;
-
-    public SizedIngredient(Ingredient vanillaIngredient, int count) {
-        this.ingredient = vanillaIngredient;
-        this.count = count;
-    }
-
-    public Ingredient getIngredient() {
-        return this.ingredient;
-    }
-
-    public int getCount() {
-        return this.count;
-    }
 
     @Override
     public boolean test(ItemStack stack) {
         return this.ingredient.test(stack) && stack.getCount() >= this.count;
     }
 
+    public boolean isEmpty() { return this.count <= 0 || this.ingredient.isEmpty(); }
 
     public ItemStack[] getSizedStacks() {
         return Arrays.stream(this.ingredient.getItems())
@@ -43,8 +28,6 @@ public class SizedIngredient implements Predicate<ItemStack> {
                 })
                 .toArray(ItemStack[]::new);
     }
-
-
 
     public static SizedIngredient fromJson(JsonObject json) {
 
@@ -65,8 +48,6 @@ public class SizedIngredient implements Predicate<ItemStack> {
         }
         return jsonObject;
     }
-
-
 
     public void toNetwork(FriendlyByteBuf buffer) {
         this.ingredient.toNetwork(buffer);

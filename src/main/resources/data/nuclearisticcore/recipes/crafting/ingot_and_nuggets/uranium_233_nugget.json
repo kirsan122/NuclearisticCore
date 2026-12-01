@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "nuclearisticcore:uranium_233_ingot"
+    }
+  ],
+  "result": {
+    "item": "nuclearisticcore:uranium_233_nugget",
+    "count": 9
+  },
+  "show_notification": true
+}

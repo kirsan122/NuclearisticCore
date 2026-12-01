@@ -3,14 +3,12 @@ package kirsan122.nuclearisticcore.common.blockEntity.machines;
 import kirsan122.nuclearisticcore.api.upgrades.IEnergyUpgrade;
 import kirsan122.nuclearisticcore.api.upgrades.ISpeedUpgrade;
 import kirsan122.nuclearisticcore.client.gui.GuiData;
-import kirsan122.nuclearisticcore.common.block.machines.CrusherBlock;
-import kirsan122.nuclearisticcore.common.energy.DynamicEnergyStorage;
 import kirsan122.nuclearisticcore.common.init.NCBlockEntities;
 import kirsan122.nuclearisticcore.common.init.NCRecipes;
-import kirsan122.nuclearisticcore.common.inventory.CrusherMenu;
+import kirsan122.nuclearisticcore.common.inventory.CentrifugeMenu;
 import kirsan122.nuclearisticcore.common.item.upgrades.EnergyUpgradeItem;
 import kirsan122.nuclearisticcore.common.item.upgrades.SpeedUpgradeItem;
-import kirsan122.nuclearisticcore.common.recipe.CrusherRecipe;
+import kirsan122.nuclearisticcore.common.recipe.CentrifugeRecipe;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.nbt.CompoundTag;
@@ -28,7 +26,6 @@ import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraftforge.common.capabilities.Capability;
 import net.minecraftforge.common.capabilities.ForgeCapabilities;
 import net.minecraftforge.common.util.LazyOptional;
-import net.minecraftforge.energy.IEnergyStorage;
 import net.minecraftforge.items.IItemHandler;
 import net.minecraftforge.items.ItemStackHandler;
 import net.minecraftforge.items.wrapper.RangedWrapper;
@@ -42,30 +39,24 @@ import java.util.Optional;
  * Data: 17.11.2026,
  * Time: 16:27
  */
-public class CentrifugeBlockEntity extends UniversalBlockEntity implements MenuProvider, ISpeedUpgrade, IEnergyUpgrade {
-    private final int maxEnergyStorage = 16000;
+public class CentrifugeBlockEntity extends CachedRecipeBlockEntity implements MenuProvider, ISpeedUpgrade, IEnergyUpgrade {
     protected final ContainerData data;
     private int progress = 0;
     private final int maxProgress = 300;
 
     private final SimpleContainer inventoryWrapper = new SimpleContainer(4);
 
-    private CrusherRecipe cachedRecipe = null;
-
-    public boolean inventoryChanged = true;
-
-
     public CentrifugeBlockEntity(BlockPos pos, BlockState state) {
-        super(NCBlockEntities.CRUSHER_BE.get(), pos, state, true, true, true);
+        super(NCBlockEntities.CENTRIFUGE_BE.get(), pos, state, true, true, true, 16000);
 
         this.data = new ContainerData() {
             @Override
             public int get(int index) {
                 return switch (index) {
-                    case 0 -> CrusherBlockEntity.this.progress;
-                    case 1 -> SpeedUpgradeItem.getCookTime(CrusherBlockEntity.this);
-                    case 2 -> CrusherBlockEntity.this.energyStorage.getEnergyStored();
-                    case 3 -> CrusherBlockEntity.this.energyStorage.getMaxEnergyStored();
+                    case 0 -> progress;
+                    case 1 -> SpeedUpgradeItem.getCookTime(CentrifugeBlockEntity.this);
+                    case 2 -> energyStorage.getEnergyStored();
+                    case 3 -> energyStorage.getMaxEnergyStored();
                     default -> 0;
                 };
             }
@@ -82,50 +73,24 @@ public class CentrifugeBlockEntity extends UniversalBlockEntity implements MenuP
         };
     }
 
-    private final ItemStackHandler itemHandler = new ItemStackHandler(4) {
-        @Override
-        protected void onContentsChanged(int slot) {
-            setChanged();
-            if (slot != 1) {
-                inventoryChanged = true;
-            }
-        }
-        @Override
-        public boolean isItemValid(int slot, @NotNull ItemStack stack) {
-
-            if (slot == 1) return stack.getCapability(ForgeCapabilities.ENERGY).isPresent();
-
-            return super.isItemValid(slot, stack);
-        }
-    };
+    private final ItemStackHandler itemHandler = createTrackedInventory(6, java.util.Set.of(0), (slot, stack) -> {
+        if (slot == 5) return stack.getCapability(ForgeCapabilities.ENERGY).isPresent();
+        return true;
+    });
 
     @Override
     public int getBaseProcessTime() {
         return maxProgress;
     }
 
-    private final DynamicEnergyStorage energyStorage = new DynamicEnergyStorage(maxEnergyStorage, 1000, 1000) {
-        @Override
-        public int receiveEnergy(int maxReceive, boolean simulate) {
-
-            int received = super.receiveEnergy(maxReceive, simulate);
-            if (received > 0 && !simulate) {
-                setChanged();
-            }
-            return received;
-        }
-    };
-
     private LazyOptional<IItemHandler> itemHandlerLazyOptional = LazyOptional.of(() -> itemHandler);
-    private LazyOptional<IEnergyStorage> energyStorageLazyOptional = LazyOptional.of(() -> createEnergyStorageWrapper(this.energyStorage));
 
     @Override
     public void refreshCaps() {
-        this.itemHandlerLazyOptional.invalidate();
-        this.energyStorageLazyOptional.invalidate();
+        super.refreshCaps();
+        itemHandlerLazyOptional.invalidate();
 
-        this.itemHandlerLazyOptional = LazyOptional.of(() -> itemHandler);
-        this.energyStorageLazyOptional = LazyOptional.of(() -> createEnergyStorageWrapper(this.energyStorage));
+        itemHandlerLazyOptional = LazyOptional.of(() -> itemHandler);
     }
 
     public IItemHandler getItemHandler() {
@@ -134,19 +99,19 @@ public class CentrifugeBlockEntity extends UniversalBlockEntity implements MenuP
 
     @Override
     public Component getDisplayName() {
-        return Component.translatable("block.nuclearisticcore.crusher");
+        return Component.translatable("block.nuclearisticcore.centrifuge");
     }
 
     @Nullable
     @Override
     public AbstractContainerMenu createMenu(int containerId, Inventory playerInv, Player player) {
-        return new CrusherMenu(containerId, playerInv, this, this.data);
+        return new CentrifugeMenu(containerId, playerInv, this, data);
     }
 
-    public static void tick(Level level, BlockPos pos, BlockState state, CrusherBlockEntity entity) {
+    public static void tick(Level level, BlockPos pos, BlockState state, CentrifugeBlockEntity entity) {
         if (level.isClientSide()) return;
 
-        chargeFromEnergySlot(entity.energyStorage, entity.itemHandler, 1, entity);
+        chargeFromEnergySlot(entity.energyStorage, entity.itemHandler, 5, entity);
 
         entity.energyStorage.setCapacity(EnergyUpgradeItem.getMaxEnergy(entity));
 
@@ -155,22 +120,18 @@ public class CentrifugeBlockEntity extends UniversalBlockEntity implements MenuP
             assert entity.redstoneComp != null;
             canWork = entity.redstoneComp.getRedstoneMode().canWork(level.hasNeighborSignal(pos));
         }
-        boolean isCrafting = false;
 
         if (canWork) {
-            Optional<CrusherRecipe> recipe = entity.getCurrentRecipe();
+            Optional<CentrifugeRecipe> recipe = entity.getCurrentRecipe();
             boolean canCraft = recipe.isPresent() && entity.canInsertIntoOutputSlot(recipe.get());
 
             if (canCraft) {
-                CrusherRecipe currentRecipe = recipe.get();
+                CentrifugeRecipe currentRecipe = recipe.get();
 
                 int currentMaxProgress = SpeedUpgradeItem.getCookTime(entity);
-                int currentEnergyConsumption = SpeedUpgradeItem.getEnergyUsage(currentRecipe.energyConsumption(), entity.getUpgradeSlots());
+                int currentEnergyConsumption = SpeedUpgradeItem.getEnergyUsage(40, entity.getUpgradeSlots());
 
-                boolean hasEnoughEnergy = entity.energyStorage.getEnergyStored() >= currentEnergyConsumption;
-
-                if (hasEnoughEnergy) {
-                    isCrafting = true;
+                if (entity.energyStorage.getEnergyStored() >= currentEnergyConsumption) {
                     entity.energyStorage.consumeEnergyDirect(currentEnergyConsumption);
 
                     entity.progress++;
@@ -179,84 +140,52 @@ public class CentrifugeBlockEntity extends UniversalBlockEntity implements MenuP
                     if (entity.progress >= currentMaxProgress) {
                         entity.craftItem(currentRecipe);
                         entity.progress = 0;
-
-
-                        Optional<CrusherRecipe> nextRecipe = entity.getCurrentRecipe();
-                        boolean canContinue = nextRecipe.isPresent() && entity.canInsertIntoOutputSlot(nextRecipe.get());
-
-                        isCrafting = canContinue && entity.energyStorage.getEnergyStored() >= SpeedUpgradeItem.getEnergyUsage(nextRecipe.get().energyConsumption(), entity.getUpgradeSlots());
                     }
                 }
             } else {
                 entity.progress = 0;
             }
         }
+    }
 
-
-        if (state.getValue(CrusherBlock.ACTIVE) != isCrafting) {
-            level.setBlock(pos, state.setValue(CrusherBlock.ACTIVE, isCrafting), 3);
-        }
+    private Optional<CentrifugeRecipe> getCurrentRecipe() {
+        CentrifugeRecipe recipe = getCachedRecipe(
+                CentrifugeRecipe.class,
+                java.util.List.of(itemHandler.getStackInSlot(0)),
+                () -> {
+                    inventoryWrapper.setItem(0, itemHandler.getStackInSlot(0));
+                    return level.getRecipeManager()
+                            .getRecipeFor(NCRecipes.CENTRIFUGE_TYPE.get(), inventoryWrapper, level)
+                            .orElse(null);
+                }
+        );
+        return Optional.ofNullable(recipe);
     }
 
 
-    private Optional<CrusherRecipe> getCurrentRecipe() {
-        assert this.level != null;
-
-        if (!this.inventoryChanged && this.cachedRecipe != null) {
-            return Optional.of(this.cachedRecipe);
+    private boolean canInsertIntoOutputSlot(CentrifugeRecipe recipe) {
+        for (int i = 0; i < 4; i++) {
+            ItemStack out = itemHandler.getStackInSlot(i + 1);
+            boolean canMain = out.isEmpty() || (ItemStack.isSameItemSameTags(out, recipe.results()[i]) &&
+            (out.getCount() + recipe.results()[i].getCount() <= out.getMaxStackSize()));
+            if (!canMain) return false;
         }
-
-        this.inventoryWrapper.setItem(0, this.itemHandler.getStackInSlot(0));
-        this.inventoryWrapper.setItem(1, this.itemHandler.getStackInSlot(1));
-        this.inventoryWrapper.setItem(2, this.itemHandler.getStackInSlot(2));
-        this.inventoryWrapper.setItem(3, this.itemHandler.getStackInSlot(3));
-
-        Optional<CrusherRecipe> recipeMatch = this.level.getRecipeManager().getRecipeFor(NCRecipes.CRUSHER_RECIPE_TYPE.get(), this.inventoryWrapper, this.level);
-
-        this.cachedRecipe = recipeMatch.orElse(null);
-        this.inventoryChanged = false;
-
-        return recipeMatch;
+        return true;
     }
 
-    private boolean canInsertIntoOutputSlot(CrusherRecipe recipe) {
-        ItemStack mainOut = this.itemHandler.getStackInSlot(2);
-        boolean canMain = mainOut.isEmpty() || (ItemStack.isSameItemSameTags(mainOut, recipe.result()) &&
-                (mainOut.getCount() + recipe.result().getCount() <= mainOut.getMaxStackSize()));
+    private void craftItem(CentrifugeRecipe recipe) {
+        assert level != null;
 
+        itemHandler.extractItem(0, 1, false);
+        itemHandler.insertItem(1, recipe.results()[0].copy(), false);
+        itemHandler.insertItem(2, recipe.results()[1].copy(), false);
+        itemHandler.insertItem(3, recipe.results()[2].copy(), false);
+        itemHandler.insertItem(4, recipe.results()[3].copy(), false);
 
-        if (!recipe.resultSecond().isEmpty()) {
-            ItemStack secondOut = this.itemHandler.getStackInSlot(3);
-            boolean canSecond = secondOut.isEmpty() || (ItemStack.isSameItemSameTags(secondOut, recipe.resultSecond()) &&
-                    (secondOut.getCount() + recipe.resultSecond().getCount() <= secondOut.getMaxStackSize()));
-            return canMain && canSecond;
-        }
-
-        return canMain;
-    }
-
-    private void craftItem(CrusherRecipe recipe) {
-        assert this.level != null;
-
-        this.itemHandler.extractItem(0, 1, false);
-        this.itemHandler.insertItem(2, recipe.result().copy(), false);
-
-        if (!recipe.resultSecond().isEmpty()) {
-            if (this.level.random.nextFloat() <= recipe.secondChance()) {
-                this.itemHandler.insertItem(3, recipe.resultSecond().copy(), false);
-            }
-        }
-
-        this.inventoryChanged = true;
     }
 
     @Override
-    public int getMaxEnergy() {
-        return maxEnergyStorage;
-    }
-
-    @Override
-    public @NotNull <T> LazyOptional<T> getCapability(@NotNull Capability<T> cap, @Nullable net.minecraft.core.Direction side) {
+    public @NotNull <T> LazyOptional<T> getCapability(@NotNull Capability<T> cap, @Nullable Direction side) {
         Direction blockFacing = this.getBlockState().getValue(BlockStateProperties.HORIZONTAL_FACING);
         Direction relativeSide = GuiData.getRelativeSide(blockFacing, side);
 
@@ -273,7 +202,7 @@ public class CentrifugeBlockEntity extends UniversalBlockEntity implements MenuP
             }
 
             if (sideMode == 2) {
-                return LazyOptional.of(() -> new RangedWrapper(itemHandler, 2, 4) {
+                return LazyOptional.of(() -> new RangedWrapper(itemHandler, 1, 5) {
                     @Override
                     public @NotNull ItemStack insertItem(int slot, @NotNull ItemStack stack, boolean simulate) {
                         return stack;
@@ -284,46 +213,31 @@ public class CentrifugeBlockEntity extends UniversalBlockEntity implements MenuP
 
         }
         if (cap == ForgeCapabilities.ENERGY) {
-            if (side == null) {
-                return energyStorageLazyOptional.cast();
-            }
-            int sideId = relativeSide.get3DDataValue();
-            int sideMode = getDeviceSideMode(sideId);
-
-            if (sideMode != 1) return LazyOptional.empty();
-
-            return energyStorageLazyOptional.cast();
+            return func_1911(cap, side, relativeSide);
         }
 
         return super.getCapability(cap, side);
     }
 
-
     @Override
     public void invalidateCaps() {
         super.invalidateCaps();
         itemHandlerLazyOptional.invalidate();
-        energyStorageLazyOptional.invalidate();
     }
 
     @Override
     public void saveAdditional(CompoundTag tag) {
         tag.put("inventory", itemHandler.serializeNBT());
-        tag.put("energy", energyStorage.serializeNBT());
         tag.putInt("progress", progress);
         super.saveAdditional(tag);
     }
 
     @Override
     public void load(CompoundTag tag) {
+        energyStorage.setCapacity(EnergyUpgradeItem.getMaxEnergy(this));
         super.load(tag);
         progress = tag.getInt("progress");
 
-        energyStorage.setCapacity(EnergyUpgradeItem.getMaxEnergy(this));
-
-        if (tag.contains("energy")) {
-            energyStorage.deserializeNBT(tag.get("energy"));
-        }
         if (tag.contains("inventory")) {
             itemHandler.deserializeNBT(tag.getCompound("inventory"));
         }

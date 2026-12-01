@@ -10,13 +10,11 @@ import mezz.jei.api.gui.drawable.IDrawableAnimated;
 import mezz.jei.api.gui.drawable.IDrawableStatic;
 import mezz.jei.api.gui.ingredient.IRecipeSlotsView;
 import mezz.jei.api.helpers.IGuiHelper;
-import mezz.jei.api.ingredients.IIngredientRenderer;
 import mezz.jei.api.recipe.IFocusGroup;
 import mezz.jei.api.recipe.RecipeIngredientRole;
 import mezz.jei.api.recipe.RecipeType;
 import mezz.jei.api.recipe.category.IRecipeCategory;
 import net.minecraft.client.gui.GuiGraphics;
-import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.ItemStack;
@@ -54,13 +52,13 @@ public class MechanicalSintererRecipeCategory implements IRecipeCategory<Mechani
     public void setRecipe(IRecipeLayoutBuilder builder, MechanicalSintererRecipe recipe, IFocusGroup focuses) {
 
         ItemStack[] sizedInputs1 = recipe.infusorInput().getSizedStacks();
-        int count1 = recipe.infusorInput().getCount();
+        int count1 = recipe.infusorInput().count();
         var slot1 = builder.addSlot(RecipeIngredientRole.INPUT, 24, 24)
                 .addItemStacks(java.util.List.of(sizedInputs1));
         JeiUtils.applyCountRendererIfNeeded(slot1, count1);
         
         ItemStack[] sizedInputs0 = recipe.baseInput().getSizedStacks();
-        int count0 = recipe.baseInput().getCount();
+        int count0 = recipe.baseInput().count();
         var slot0 = builder.addSlot(RecipeIngredientRole.INPUT, 45, 24)
                 .addItemStacks(java.util.List.of(sizedInputs0));
         JeiUtils.applyCountRendererIfNeeded(slot0, count0);
