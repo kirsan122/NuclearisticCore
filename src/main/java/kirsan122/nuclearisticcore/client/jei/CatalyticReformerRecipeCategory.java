@@ -1,15 +1,11 @@
 package kirsan122.nuclearisticcore.client.jei;
 
-import kirsan122.nuclearisticcore.NuclearisticCore;
 import kirsan122.nuclearisticcore.client.gui.screens.CatalyticReformerScreen;
-import kirsan122.nuclearisticcore.client.gui.screens.UniversalScreen;
 import kirsan122.nuclearisticcore.common.blockEntity.machines.CatalyticReformerBlockEntity;
-import kirsan122.nuclearisticcore.common.recipe.CatalyticReformerRecipe;
+import kirsan122.nuclearisticcore.common.recipe.CatalyticReformingRecipe;
 import kirsan122.nuclearisticcore.common.util.RenderUtils;
-import mezz.jei.api.constants.VanillaTypes;
 import mezz.jei.api.forge.ForgeTypes;
 import mezz.jei.api.gui.builder.IRecipeLayoutBuilder;
-import mezz.jei.api.gui.drawable.IDrawable;
 import mezz.jei.api.gui.handlers.IGuiContainerHandler;
 import mezz.jei.api.gui.ingredient.IRecipeSlotsView;
 import mezz.jei.api.helpers.IGuiHelper;
@@ -17,18 +13,13 @@ import mezz.jei.api.ingredients.IIngredientType;
 import mezz.jei.api.ingredients.ITypedIngredient;
 import mezz.jei.api.recipe.IFocusGroup;
 import mezz.jei.api.recipe.RecipeIngredientRole;
-import mezz.jei.api.recipe.RecipeType;
-import mezz.jei.api.recipe.category.IRecipeCategory;
 import mezz.jei.api.runtime.IClickableIngredient;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.renderer.Rect2i;
-import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.ItemStack;
 import net.minecraftforge.fluids.FluidStack;
 import net.minecraftforge.registries.ForgeRegistries;
 import org.jetbrains.annotations.NotNull;
-import org.jetbrains.annotations.Nullable;
 
 import java.util.List;
 import java.util.Optional;
@@ -39,20 +30,20 @@ import java.util.Optional;
  * Time: 11:31
  */
 @SuppressWarnings("removal")
-public class CatalyticReformerRecipeCategory extends UniversalRecipeCategory<CatalyticReformerRecipe> {
+public class CatalyticReformerRecipeCategory extends UniversalRecipeCategory<CatalyticReformingRecipe> {
     public CatalyticReformerRecipeCategory(IGuiHelper helper, ItemStack icon) {
-        super(helper, icon, CatalyticReformerRecipe.class, "catalytic_reforming", "textures/gui/catalytic_reformer_gui.png", 32, 15, 113, 56);
+        super(helper, icon, CatalyticReformingRecipe.class, "catalytic_reforming", "textures/gui/catalytic_reformer_gui.png", 32, 15, 113, 56);
     }
 
     @Override
-    public void draw(@NotNull CatalyticReformerRecipe recipe, @NotNull IRecipeSlotsView recipeSlotsView, @NotNull GuiGraphics graphics, double mouseX, double mouseY) {
+    public void draw(@NotNull CatalyticReformingRecipe recipe, @NotNull IRecipeSlotsView recipeSlotsView, @NotNull GuiGraphics graphics, double mouseX, double mouseY) {
         RenderUtils.drawTankDivisions(graphics, 4, 5);
         RenderUtils.drawTankDivisions(graphics, 66, 5);
         RenderUtils.drawTankDivisions(graphics, 93, 5);
     }
 
     @Override
-    public void setRecipe(IRecipeLayoutBuilder builder, CatalyticReformerRecipe recipe, @NotNull IFocusGroup focuses) {
+    public void setRecipe(IRecipeLayoutBuilder builder, CatalyticReformingRecipe recipe, @NotNull IFocusGroup focuses) {
         builder.addSlot(RecipeIngredientRole.INPUT, 4, 2)
                 .addFluidStack(recipe.inputFluid().getFluid(), recipe.inputFluid().getAmount())
                 .setFluidRenderer(recipe.inputFluid().getAmount(), false, 16, 52);

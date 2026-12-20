@@ -1,0 +1,15 @@
+{
+  "type": "nuclearisticcore:chemical_mixing",
+  "inputFluids": {
+    "input_0": {
+      "fluid": "nuclearisticcore:nitrogen_dioxide",
+      "amount": 200
+    },
+    "input_1": {
+      "fluid": "minecraft:water"
+    }
+  },
+  "outputFluid": {
+    "fluid": "nuclearisticcore:nitric_acid"
+  }
+}

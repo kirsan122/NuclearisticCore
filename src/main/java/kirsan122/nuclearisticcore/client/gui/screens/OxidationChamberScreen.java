@@ -20,6 +20,8 @@ public class OxidationChamberScreen extends UniversalScreen<OxidationChamberMenu
 
     public OxidationChamberScreen(OxidationChamberMenu menu, Inventory inv, Component title) {
         super(menu, inv, title);
+        this.titleLabelY = 2;
+        this.titleLabelX = 5;
     }
 
     @Override
@@ -33,7 +35,7 @@ public class OxidationChamberScreen extends UniversalScreen<OxidationChamberMenu
         if (menu.isCrafting()) {
             graphics.blit(TEXTURE, x + 80, y + 33, 176, 0, menu.getScaledProgress(22), 8);
         }
-        RenderUtils.drawFluid(graphics, this, s -> menu.getBlockEntity().getTankCapability(), x + 53, y + 18, 16, 52);
+        RenderUtils.drawFluid(graphics, this, s -> menu.getBlockEntity().getTankCapability(), x + 41, y + 11, 16, 52);
         graphics.blit(TEXTURE, x + 41, y + 17, 176, 8, 7, 41);
         RenderUtils.drawEnergyLine(graphics, this, s -> menu.getScaledEnergy(), 165, 13);
     }
@@ -44,6 +46,11 @@ public class OxidationChamberScreen extends UniversalScreen<OxidationChamberMenu
 
         RenderUtils.drawFluidTooltip(graphics, font, this, s -> menu.getBlockEntity().getTankCapability(), mouseX, mouseY, new GuiData.TankParameters(40, 10, 57, 63));
         RenderUtils.drawEnergyTooltip(graphics, 164, 170, 12, 63, font, menu, leftPos, topPos, mouseX, mouseY);
+    }
+
+    @Override
+    protected void renderLabels(GuiGraphics graphics, int mouseX, int mouseY) {
+        graphics.drawString(font, title, (imageWidth / 2) - (font.width(title) / 2), titleLabelY, 2631720, false);
     }
 }
 

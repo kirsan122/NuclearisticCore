@@ -16,11 +16,11 @@ public class NCEntities {
             DeferredRegister.create(ForgeRegistries.ENTITY_TYPES, NuclearisticCore.MOD_ID);
 
     public static final RegistryObject<EntityType<HeveaBoatEntity>> HEVEA_BOAT = ENTITIES.register("hevea_boat",
-            () -> EntityType.Builder.<HeveaBoatEntity>of(HeveaBoatEntity::new, MobCategory.MISC)
+            () -> EntityType.Builder.of(HeveaBoatEntity::new, MobCategory.MISC)
                     .sized(1.375F, 0.5625F).build("hevea_boat"));
 
     public static final RegistryObject<EntityType<HeveaChestBoatEntity>> HEVEA_CHEST_BOAT = ENTITIES.register("hevea_chest_boat",
-            () -> EntityType.Builder.<HeveaChestBoatEntity>of(HeveaChestBoatEntity::new, MobCategory.MISC)
+            () -> EntityType.Builder.of(HeveaChestBoatEntity::new, MobCategory.MISC)
                     .sized(1.375F, 0.5625F).build("hevea_chest_boat"));
 
     public static void register(IEventBus eventBus) {

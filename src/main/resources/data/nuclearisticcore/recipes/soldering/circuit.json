@@ -1,0 +1,22 @@
+{
+  "type": "nuclearisticcore:soldering",
+  "ingredients": [
+    {
+      "item": "nuclearisticcore:capacitor",
+      "count": 2
+    },
+    {
+      "item": "nuclearisticcore:silicon_chip"
+    },
+    {
+      "tag": "forge:wires/copper",
+      "count": 3
+    },
+    {
+      "item": "nuclearisticcore:printed_circuit_board"
+    }
+  ],
+  "result": {
+    "item": "nuclearisticcore:circuit"
+  }
+}

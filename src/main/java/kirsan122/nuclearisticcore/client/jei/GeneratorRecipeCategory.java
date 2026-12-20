@@ -1,7 +1,7 @@
 package kirsan122.nuclearisticcore.client.jei;
 
 import kirsan122.nuclearisticcore.NuclearisticCore;
-import kirsan122.nuclearisticcore.common.recipe.GeneratorRecipe;
+import kirsan122.nuclearisticcore.common.recipe.GeneratorFuelRecipe;
 import mezz.jei.api.constants.VanillaTypes;
 import mezz.jei.api.gui.builder.IRecipeLayoutBuilder;
 import mezz.jei.api.gui.drawable.IDrawable;
@@ -20,36 +20,28 @@ import net.minecraft.world.item.ItemStack;
 import org.jetbrains.annotations.Nullable;
 
 @SuppressWarnings("removal")
-public class GeneratorRecipeCategory implements IRecipeCategory<GeneratorRecipe.FuelEntry> {
+public class GeneratorRecipeCategory implements IRecipeCategory<GeneratorFuelRecipe.FuelEntry> {
     public static final ResourceLocation UID = new ResourceLocation(NuclearisticCore.MOD_ID, "generator_fuel");
-    public static final RecipeType<GeneratorRecipe.FuelEntry> TYPE = new RecipeType<>(UID, GeneratorRecipe.FuelEntry.class);
+    public static final RecipeType<GeneratorFuelRecipe.FuelEntry> TYPE = new RecipeType<>(UID, GeneratorFuelRecipe.FuelEntry.class);
 
     private final IDrawable background;
     private final IDrawable icon;
     private final IDrawableAnimated flame;
     private final IDrawable staticFlame;
     private final IDrawable slotDrawable;
-    private final Component localizedName;
 
     public GeneratorRecipeCategory(IGuiHelper helper, ItemStack icon) {
         ResourceLocation furnaceTexture = new ResourceLocation("minecraft", "textures/gui/container/furnace.png");
 
         this.background = helper.createBlankDrawable(160, 34);
-
-
         this.slotDrawable = helper.createDrawable(furnaceTexture, 55, 52, 18, 18);
-
         this.staticFlame = helper.createDrawable(furnaceTexture, 56, 36, 14, 14);
-
         this.icon = helper.createDrawableIngredient(VanillaTypes.ITEM_STACK, icon);
-        this.localizedName = Component.translatable("jei.nuclearisticcore.generator_fuel");
-
-
         this.flame = helper.drawableBuilder(furnaceTexture, 176, 0, 14, 14).buildAnimated(200, IDrawableAnimated.StartDirection.BOTTOM, false);
     }
 
     @Override
-    public RecipeType<GeneratorRecipe.FuelEntry> getRecipeType() {
+    public RecipeType<GeneratorFuelRecipe.FuelEntry> getRecipeType() {
         return TYPE;
     }
 
@@ -60,7 +52,7 @@ public class GeneratorRecipeCategory implements IRecipeCategory<GeneratorRecipe.
 
     @Override
     public Component getTitle() {
-        return this.localizedName;
+        return Component.translatable("jei.nuclearisticcore.generator_fuel");
     }
 
     @Override
@@ -69,14 +61,14 @@ public class GeneratorRecipeCategory implements IRecipeCategory<GeneratorRecipe.
     }
 
     @Override
-    public void setRecipe(IRecipeLayoutBuilder builder, GeneratorRecipe.FuelEntry recipe, IFocusGroup focuses) {
+    public void setRecipe(IRecipeLayoutBuilder builder, GeneratorFuelRecipe.FuelEntry recipe, IFocusGroup focuses) {
 
         builder.addSlot(RecipeIngredientRole.INPUT, 1, 16)
                 .addIngredients(recipe.ingredient());
     }
 
     @Override
-    public void draw(GeneratorRecipe.FuelEntry recipe, IRecipeSlotsView recipeSlotsView, GuiGraphics graphics, double mouseX, double mouseY) {
+    public void draw(GeneratorFuelRecipe.FuelEntry recipe, IRecipeSlotsView recipeSlotsView, GuiGraphics graphics, double mouseX, double mouseY) {
         slotDrawable.draw(graphics, 0, 15);
         staticFlame.draw(graphics, 2, 0);
 

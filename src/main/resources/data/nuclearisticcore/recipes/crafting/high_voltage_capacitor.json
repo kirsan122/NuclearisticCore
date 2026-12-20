@@ -1,0 +1,27 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "N": {
+      "tag": "forge:wires/copper"
+    },
+    "D": {
+      "tag": "forge:dusts/gold"
+    },
+    "B": {
+      "item": "nuclearisticcore:bakelite"
+    },
+    "G": {
+      "tag": "forge:glass"
+    }
+  },
+  "pattern": [
+    "BDB",
+    "NGN"
+  ],
+  "result": {
+    "item": "nuclearisticcore:high_voltage_capacitor",
+    "count": 2
+  },
+  "show_notification": true
+}

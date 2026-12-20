@@ -2,8 +2,8 @@ package kirsan122.nuclearisticcore.common.init;
 
 
 import kirsan122.nuclearisticcore.NuclearisticCore;
-import kirsan122.nuclearisticcore.common.structures.HeveaFoliagePlaced;
-import kirsan122.nuclearisticcore.common.structures.HeveaTrunkPlacer;
+import kirsan122.nuclearisticcore.common.worldgen.tree.HeveaFoliagePlaced;
+import kirsan122.nuclearisticcore.common.worldgen.tree.HeveaTrunkPlacer;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.world.level.levelgen.feature.foliageplacers.FoliagePlacerType;
 import net.minecraft.world.level.levelgen.feature.trunkplacers.TrunkPlacerType;

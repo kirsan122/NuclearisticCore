@@ -6,8 +6,8 @@ import kirsan122.nuclearisticcore.common.init.NCBlockEntities;
 import kirsan122.nuclearisticcore.common.init.NCRecipes;
 import kirsan122.nuclearisticcore.common.inventory.PyrolysisOvenMenu;
 import kirsan122.nuclearisticcore.common.item.upgrades.EnergyUpgradeItem;
-import kirsan122.nuclearisticcore.common.recipe.FluidPyrolysisOvenRecipe;
-import kirsan122.nuclearisticcore.common.recipe.SolidPyrolysisOvenRecipe;
+import kirsan122.nuclearisticcore.common.recipe.FluidPyrolysisRecipe;
+import kirsan122.nuclearisticcore.common.recipe.SolidPyrolysisRecipe;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.nbt.CompoundTag;
@@ -21,8 +21,6 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
-import net.minecraft.world.level.material.Fluid;
-import net.minecraft.world.level.material.Fluids;
 import net.minecraftforge.common.capabilities.Capability;
 import net.minecraftforge.common.capabilities.ForgeCapabilities;
 import net.minecraftforge.common.util.LazyOptional;
@@ -36,6 +34,7 @@ import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.List;
+import java.util.Optional;
 import java.util.Set;
 
 /**
@@ -43,7 +42,7 @@ import java.util.Set;
  * Data: 04.11.2026,
  * Time: 10:28
  */
-public class PyrolysisOvenBlockEntity extends CachedRecipeBlockEntity implements MenuProvider, IEnergyUpgrade {
+public class PyrolysisOvenBlockEntity extends CachedRecipeBlockEntity<FluidPyrolysisRecipe> implements MenuProvider, IEnergyUpgrade {
     private int fluidProgress = 0;
     private int solidProgress = 0;
     private int maxProgress = 200;
@@ -166,7 +165,6 @@ public class PyrolysisOvenBlockEntity extends CachedRecipeBlockEntity implements
         }
     }
 
-
     private void tickFluidMode(Level level, BlockPos pos, BlockState state) {
         FluidTank inputTank = tanks[0];
         FluidTank outputTank = tanks[1];
@@ -176,15 +174,15 @@ public class PyrolysisOvenBlockEntity extends CachedRecipeBlockEntity implements
             return;
         }
 
-        FluidPyrolysisOvenRecipe recipe = getCachedRecipe(
+        FluidPyrolysisRecipe recipe = getCachedRecipe(
                 0,
-                FluidPyrolysisOvenRecipe.class,
+                FluidPyrolysisRecipe.class,
                 List.of(tanks[0].getFluid()),
                 () -> {
                     FluidStack input = this.tanks[0].getFluid();
                     if (input.isEmpty()) return null;
                     return this.level.getRecipeManager()
-                            .getAllRecipesFor(NCRecipes.FLUID_PYROLYSIS_OVEN_TYPE.get())
+                            .getAllRecipesFor(NCRecipes.FLUID_PYROLYSIS.get())
                             .stream()
                             .filter(r -> r.input().isFluidEqual(input))
                             .findFirst()
@@ -223,16 +221,16 @@ public class PyrolysisOvenBlockEntity extends CachedRecipeBlockEntity implements
             return;
         }
 
-        SolidPyrolysisOvenRecipe recipe = getCachedRecipe(
+        SolidPyrolysisRecipe recipe = getCachedRecipe(
                 1,
-                SolidPyrolysisOvenRecipe.class,
+                SolidPyrolysisRecipe.class,
                 List.of(itemHandler.getStackInSlot(4), tanks[2].getFluid()),
                 () -> {
                     ItemStack stack = itemHandler.getStackInSlot(4);
                     FluidStack fluid = tanks[2].getFluid();
                     if (stack.isEmpty() || fluid.isEmpty()) return null;
                     return this.level.getRecipeManager()
-                            .getAllRecipesFor(NCRecipes.SOLID_PYROLYSIS_OVEN_TYPE.get())
+                            .getAllRecipesFor(NCRecipes.SOLID_PYROLYSIS.get())
                             .stream()
                             .filter(r -> r.ingredient().test(stack) && r.inputFluid().isFluidEqual(fluid))
                             .findFirst()
@@ -276,8 +274,17 @@ public class PyrolysisOvenBlockEntity extends CachedRecipeBlockEntity implements
     }
 
     @Override
-    public int getMaxEnergy() {
-        return energyStorage.getMaxEnergyStored();
+    protected Optional<FluidPyrolysisRecipe> getCurrentRecipe() {
+        return Optional.empty();
+    }
+
+    @Override
+    protected boolean canOutput(FluidPyrolysisRecipe recipe) {
+        return false;
+    }
+
+    @Override
+    protected void craft(FluidPyrolysisRecipe recipe) {
     }
 
     @Override

@@ -1,0 +1,10 @@
+{
+  "type": "nuclearisticcore:solid_pyrolysis",
+  "ingredient": {
+    "item": "nuclearisticcore:ashen_clover",
+    "count": 4
+  },
+  "result": {
+    "item": "nuclearisticcore:metallic_ash"
+  }
+}

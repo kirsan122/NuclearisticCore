@@ -4,7 +4,6 @@ import kirsan122.nuclearisticcore.api.upgrades.IEnergyUpgrade;
 import kirsan122.nuclearisticcore.api.upgrades.ISpeedUpgrade;
 import kirsan122.nuclearisticcore.client.gui.GuiData;
 import kirsan122.nuclearisticcore.common.block.machines.AirCollectorBlock;
-import kirsan122.nuclearisticcore.common.energy.DynamicEnergyStorage;
 import kirsan122.nuclearisticcore.common.init.NCBlockEntities;
 import kirsan122.nuclearisticcore.common.init.NCFluids;
 import kirsan122.nuclearisticcore.common.init.NCItems;
@@ -26,7 +25,6 @@ import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraftforge.common.capabilities.Capability;
 import net.minecraftforge.common.capabilities.ForgeCapabilities;
 import net.minecraftforge.common.util.LazyOptional;
-import net.minecraftforge.energy.IEnergyStorage;
 import net.minecraftforge.fluids.FluidStack;
 import net.minecraftforge.fluids.capability.IFluidHandler;
 import net.minecraftforge.fluids.capability.templates.FluidTank;
@@ -95,11 +93,6 @@ public class AirCollectorBlockEntity extends UniversalBlockEntity implements Men
 
     public LazyOptional<IFluidHandler> getTankCapability() {
         return handler;
-    }
-
-    @Override
-    public int getMaxEnergy() {
-        return energyStorage.getMaxEnergyStored();
     }
 
     @Override

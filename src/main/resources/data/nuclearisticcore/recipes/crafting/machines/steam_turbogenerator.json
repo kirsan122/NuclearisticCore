@@ -1,0 +1,33 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "SAS",
+    "GLG",
+    "MCM"
+  ],
+  "key": {
+    "G": {
+      "tag": "forge:wires/gold"
+    },
+    "C": {
+      "item": "nuclearisticcore:steam_turbine_casing"
+    },
+    "S": {
+      "tag": "forge:plates/steel"
+    },
+    "A": {
+      "tag": "forge:circuits/advanced"
+    },
+    "M": {
+      "item": "nuclearisticcore:microprocessor"
+    },
+    "L": {
+      "item": "nuclearisticcore:copper_coil"
+    }
+  },
+  "result": {
+    "item": "nuclearisticcore:steam_turbogenerator"
+  },
+  "show_notification": true
+}

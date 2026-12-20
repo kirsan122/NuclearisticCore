@@ -3,13 +3,12 @@ package kirsan122.nuclearisticcore.common.blockEntity.machines;
 import kirsan122.nuclearisticcore.api.upgrades.IEnergyUpgrade;
 import kirsan122.nuclearisticcore.api.upgrades.ISpeedUpgrade;
 import kirsan122.nuclearisticcore.client.gui.GuiData;
-import kirsan122.nuclearisticcore.common.energy.DynamicEnergyStorage;
 import kirsan122.nuclearisticcore.common.init.NCBlockEntities;
 import kirsan122.nuclearisticcore.common.init.NCRecipes;
 import kirsan122.nuclearisticcore.common.inventory.FluidCoolerMenu;
 import kirsan122.nuclearisticcore.common.item.upgrades.EnergyUpgradeItem;
 import kirsan122.nuclearisticcore.common.item.upgrades.SpeedUpgradeItem;
-import kirsan122.nuclearisticcore.common.recipe.FluidCoolerRecipe;
+import kirsan122.nuclearisticcore.common.recipe.FluidCoolingRecipe;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.nbt.CompoundTag;
@@ -19,16 +18,12 @@ import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.inventory.ContainerData;
-import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
-import net.minecraft.world.level.material.Fluid;
-import net.minecraft.world.level.material.Fluids;
 import net.minecraftforge.common.capabilities.Capability;
 import net.minecraftforge.common.capabilities.ForgeCapabilities;
 import net.minecraftforge.common.util.LazyOptional;
-import net.minecraftforge.energy.IEnergyStorage;
 import net.minecraftforge.fluids.FluidStack;
 import net.minecraftforge.fluids.capability.IFluidHandler;
 import net.minecraftforge.fluids.capability.templates.FluidTank;
@@ -41,7 +36,7 @@ import java.util.List;
 import java.util.Optional;
 import java.util.Set;
 
-public class FluidCoolerBlockEntity extends CachedRecipeBlockEntity implements MenuProvider, ISpeedUpgrade, IEnergyUpgrade {
+public class FluidCoolerBlockEntity extends CachedRecipeBlockEntity<FluidCoolingRecipe> implements MenuProvider, ISpeedUpgrade, IEnergyUpgrade {
     protected final ContainerData data;
     private int progress = 0;
     private final int maxProgress = 100;
@@ -110,75 +105,35 @@ public class FluidCoolerBlockEntity extends CachedRecipeBlockEntity implements M
         return new FluidCoolerMenu(containerId, playerInv, this, this.data);
     }
 
-    public static void tick(Level level, BlockPos pos, BlockState state, FluidCoolerBlockEntity entity) {
-        if (level.isClientSide) return;
-
-        chargeFromEnergySlot(entity.energyStorage, entity.itemHandler, 4, entity);
-
-        drainItemToTank(entity.tanks[0], entity.itemHandler, 0, 1, entity);
-        fillItemFromTank(entity.tanks[1], entity.itemHandler, 2, 3, entity);
-
-        var inputTank = entity.tanks[0];
-        if (inputTank.isEmpty()) {
-            if (entity.progress > 0) {
-                entity.progress = 0;
-                setChanged(level, pos, state);
-            }
-            return;
-        }
-
-        entity.energyStorage.setCapacity(EnergyUpgradeItem.getMaxEnergy(entity));
-
-        boolean canWork = true;
-        if (entity.isRedstoneConfigurable()) {
-            assert entity.redstoneComp != null;
-            canWork = entity.redstoneComp.getRedstoneMode().canWork(level.hasNeighborSignal(pos));
-        }
-        if (canWork) {
-            Optional<FluidCoolerRecipe> recipeOpt = entity.getCurrentRecipe();
-
-            if (recipeOpt.isPresent()) {
-                FluidCoolerRecipe recipe = recipeOpt.get();
-                int currentEnergyConsumption = SpeedUpgradeItem.getEnergyUsage(35, entity.getUpgradeSlots());
-
-                if (entity.canOutput(recipe.outputFluid()) && entity.energyStorage.getEnergyStored() >= currentEnergyConsumption) {
-                    entity.energyStorage.extractEnergy(currentEnergyConsumption, false);
-                    entity.progress++;
-
-                    int currentMaxProgress = SpeedUpgradeItem.getCookTime(entity);
-
-
-                    if (entity.progress >= currentMaxProgress) {
-                        inputTank.drain(recipe.inputFluid().getAmount(), IFluidHandler.FluidAction.EXECUTE);
-
-                        if (!recipe.outputFluid().isEmpty()) {
-                            entity.tanks[1].fill(recipe.outputFluid().copy(), IFluidHandler.FluidAction.EXECUTE);
-                        }
-
-                        entity.progress = 0;
-
-                    }
-                    setChanged(level, pos, state);
-                } else {
-
-                    if (entity.progress > 0) {
-                        entity.progress--;
-                        setChanged(level, pos, state);
-                    }
-                }
-            }
-        }
+    @Override
+    protected @Nullable Integer progress() {
+        return progress;
     }
 
-    private Optional<FluidCoolerRecipe> getCurrentRecipe() {
-        FluidCoolerRecipe recipe = getCachedRecipe(
-                FluidCoolerRecipe.class,
+    @Override
+    protected void setProgress(int v) {
+        progress = v;
+    }
+
+    public static void tick(Level level, BlockPos pos, BlockState state, FluidCoolerBlockEntity entity) {
+        entity.tick(35, SpeedUpgradeItem.getCookTime(entity), entity.tanks[0], level, pos, state, () -> {
+            chargeFromEnergySlot(entity.energyStorage, entity.itemHandler, 4, entity);
+
+            drainItemToTank(entity.tanks[0], entity.itemHandler, 0, 1, entity);
+            fillItemFromTank(entity.tanks[1], entity.itemHandler, 2, 3, entity);
+        });
+    }
+
+    @Override
+    protected Optional<FluidCoolingRecipe> getCurrentRecipe() {
+        FluidCoolingRecipe recipe = getCachedRecipe(
+                FluidCoolingRecipe.class,
                 List.of(tanks[0].getFluid()),
                 () -> {
                     FluidStack input = tanks[0].getFluid();
                     if (input.isEmpty()) return null;
                     return level.getRecipeManager()
-                            .getAllRecipesFor(NCRecipes.FLUID_COOLER_TYPE.get())
+                            .getAllRecipesFor(NCRecipes.FLUID_COOLING.get())
                             .stream()
                             .filter(r -> r.inputFluid().isFluidEqual(input))
                             .findFirst()
@@ -188,14 +143,24 @@ public class FluidCoolerBlockEntity extends CachedRecipeBlockEntity implements M
         return Optional.ofNullable(recipe);
     }
 
-    private boolean canOutput(FluidStack output) {
-
+    @Override
+    protected boolean canOutput(FluidCoolingRecipe recipe) {
+        var output = recipe.outputFluid();
         if (output.isEmpty()) return true;
         FluidTank targetTank = tanks[1];
         if (!targetTank.getFluid().isEmpty() && !targetTank.getFluid().isFluidEqual(output)) return false;
         if (targetTank.getFluidAmount() + output.getAmount() > targetTank.getCapacity()) return false;
 
         return true;
+    }
+
+    @Override
+    protected void craft(FluidCoolingRecipe recipe) {
+        tanks[0].drain(recipe.inputFluid().getAmount(), IFluidHandler.FluidAction.EXECUTE);
+
+        if (!recipe.outputFluid().isEmpty()) {
+            tanks[1].fill(recipe.outputFluid().copy(), IFluidHandler.FluidAction.EXECUTE);
+        }
     }
 
     @Override

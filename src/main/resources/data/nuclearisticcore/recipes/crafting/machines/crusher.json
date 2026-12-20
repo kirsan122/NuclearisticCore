@@ -17,7 +17,7 @@
       "tag": "forge:plates/iron"
     },
     "E": {
-      "tag": "forge:circuits/basic"
+      "item": "minecraft:redstone"
     },
     "T": {
       "tag": "forge:ingots/tin"

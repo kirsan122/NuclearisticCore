@@ -1,0 +1,12 @@
+{
+  "type": "nuclearisticcore:sintering",
+  "base": {
+    "tag": "forge:plates/copper"
+  },
+  "infusor": {
+    "item": "minecraft:redstone"
+  },
+  "result": {
+    "item": "nuclearisticcore:printed_circuit_board"
+  }
+}

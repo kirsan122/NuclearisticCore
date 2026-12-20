@@ -1,0 +1,28 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "N": {
+      "tag": "forge:wires/copper"
+    },
+    "#": {
+      "tag": "forge:plates/tin"
+    },
+    "R": {
+      "item": "minecraft:redstone"
+    },
+    "D": {
+      "tag": "forge:dusts/copper"
+    }
+  },
+  "pattern": [
+    " R ",
+    "#D#",
+    "N N"
+  ],
+  "result": {
+    "item": "nuclearisticcore:capacitor",
+    "count": 2
+  },
+  "show_notification": true
+}

@@ -40,6 +40,9 @@
   "tooltip.nuclearisticcore.bakelite": "Definitely real",
   "tooltip.nuclearisticcore.radioactivity": "Radioactivity",
   "tooltip.nuclearisticcore.nce_per_second": "NCE/s",
+  "tooltip.nuclearisticcore.steam_turbine.blades_count": "Blades Count",
+  "tooltip.nuclearisticcore.steam_turbine": "Steam Turbine",
+
   "jei.nuclearisticcore.chance": "Chance: %s%",
   "jei.nuclearisticcore.generator_fuel": "Generator Fuel",
   "jei.nuclearisticcore.crushing": "Crushing",
@@ -53,6 +56,9 @@
   "jei.nuclearisticcore.pyrolysis": "Pyrolysis",
   "jei.nuclearisticcore.fluid_cooling": "Fluid Cooling",
   "jei.nuclearisticcore.centrifugation": "Centrifugation",
+  "jei.nuclearisticcore.oxidation": "Oxidation",
+  "jei.nuclearisticcore.soldering": "Soldering",
+
 
   "tooltip.nuclearisticcore.machines.generator": "A great starting power source! Generates energy from anything that burns, such as coal.",
   "tooltip.nuclearisticcore.machines.crusher": "Crushes ore into its dust equivalents and performs many other functions.",
@@ -69,7 +75,8 @@
   "tooltip.nuclearisticcore.machines.inv.empty": "none",
   "tooltip.nuclearisticcore.machines.centrifuge": "A machine used for separating resources by weight. Its primary function is the enrichment of uranyl nitrate, as well as the tripling of ores.",
   "tooltip.nuclearisticcore.machines.oxidation_chamber": "A device that mixes liquids and items. Its primary purpose is to produce uranium oxide.",
-
+  "tooltip.nuclearisticcore.machines.soldering_bench": "A mechanism needed to produce various microchips and upgrade devices.",
+  "tooltip.nuclearisticcore.machines.energy_storage": "A specialized device that stores energy. It has a capacity of 1 MFE and an output of 1 kFE.",
 
   "fluid.nuclearisticcore.latex": "Latex",
   "fluid.nuclearisticcore.oil": "Oil",
@@ -89,8 +96,10 @@
   "fluid.nuclearisticcore.methane": "Methane",
   "fluid.nuclearisticcore.ethane": "Ethane",
   "fluid.nuclearisticcore.ethylene": "Ethylene",
-
-
+  "fluid.nuclearisticcore.nitric_acid": "Nitric Acid",
+  "fluid.nuclearisticcore.nitrogen_dioxide": "Nitrogen Dioxide",
+  "fluid.nuclearisticcore.steam": "Steam",
+  "fluid.nuclearisticcore.spent_steam": "Spend Steam",
 
   "block.nuclearisticcore.crusher": "Crusher",
   "block.nuclearisticcore.generator": "Generator",
@@ -143,7 +152,13 @@
   "block.nuclearisticcore.deepslate_silver_ore": "Deepslate Silver Ore",
   "block.nuclearisticcore.metal_rolling_machine": "Metal Rolling Machine",
   "block.nuclearisticcore.oxidation_chamber": "Oxidation Chamber",
-
+  "block.nuclearisticcore.soldering_bench": "Soldering Bench",
+  "block.nuclearisticcore.ashen_clover": "Ashen Clover",
+  "block.nuclearisticcore.steam_turbine_casing": "Steam Turbine Casing",
+  "block.nuclearisticcore.steam_valve": "Steam Valve",
+  "block.nuclearisticcore.steam_turbine_rotor": "Steam Turbine Rotor",
+  "block.nuclearisticcore.steam_turbogenerator": "Steam Turbogenerator",
+  "block.nuclearisticcore.energy_storage": "Energy Storage",
 
   "item.nuclearisticcore.raw_tin": "Raw Tin",
   "item.nuclearisticcore.tin_ingot": "Tin Ingot",
@@ -234,6 +249,17 @@
   "item.nuclearisticcore.coal_coke": "Coal Coke",
   "item.nuclearisticcore.petroleum_coke": "Petroleum Coke",
   "item.nuclearisticcore.molybdenum_nugget": "Molybdenum Nugget",
-  "item.nuclearisticcore.molybdenum_ingot": "Molybdenum Ingot"
-
+  "item.nuclearisticcore.molybdenum_ingot": "Molybdenum Ingot",
+  "item.nuclearisticcore.capacitor": "Capacitor",
+  "item.nuclearisticcore.printed_circuit_board": "Printed Circuit Board",
+  "item.nuclearisticcore.silicon_chip": "Silicon Chip",
+  "item.nuclearisticcore.tin_nugget": "Tin Nugget",
+  "item.nuclearisticcore.silicon": "Silicon",
+  "item.nuclearisticcore.high_voltage_capacitor": "High-Voltage Capacitor",
+  "item.nuclearisticcore.microprocessor": "Microprocessor",
+  "item.nuclearisticcore.gold_wire": "Gold Wire",
+  "item.nuclearisticcore.gold_plate": "Gold Plate",
+  "item.nuclearisticcore.raw_silver": "Raw Silver",
+  "item.nuclearisticcore.metallic_ash": "Metallic Ash",
+  "item.nuclearisticcore.steam_turbine_blade": "Steam Turbine Blade"
 }

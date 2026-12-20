@@ -7,8 +7,8 @@ import kirsan122.nuclearisticcore.client.gui.components.*;
 import kirsan122.nuclearisticcore.common.inventory.UniversalMenu;
 import kirsan122.nuclearisticcore.common.util.RenderUtils;
 import kirsan122.nuclearisticcore.network.NCPacketHandler;
-import kirsan122.nuclearisticcore.network.packet.PacketUpdateConfig;
-import kirsan122.nuclearisticcore.network.packet.PacketUpdateRedstone;
+import kirsan122.nuclearisticcore.network.packet.UpdateConfigPacket;
+import kirsan122.nuclearisticcore.network.packet.UpdateRedstonePacket;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
@@ -39,8 +39,8 @@ public abstract class UniversalScreen<T extends UniversalMenu<?>> extends Abstra
         super(menu, inv, title);
     }
 
-    static <S extends UniversalScreen<?>> void bg(GuiGraphics graphics, ResourceLocation texture, S screen) {
-        graphics.blit(texture, screen.leftPos, screen.topPos, 0, 0, screen.imageWidth, screen.imageHeight);
+    static <S extends AbstractContainerScreen<?>> void bg(GuiGraphics graphics, ResourceLocation texture, S screen) {
+        graphics.blit(texture, screen.getGuiLeft(), screen.getGuiTop(), 0, 0, screen.getXSize(), screen.getYSize());
     }
 
     static <S extends UniversalScreen<?>> void label(GuiGraphics graphics, S screen) {
@@ -64,7 +64,7 @@ public abstract class UniversalScreen<T extends UniversalMenu<?>> extends Abstra
 
             redstoneButton = new RedstoneButton(tabX + 3, tabY + 4,
                     menu.getBlockEntity()::getRedstoneMode,
-                    (button) -> NCPacketHandler.sendToServer(new PacketUpdateRedstone(menu.getBlockEntityPos()))
+                    (button) -> NCPacketHandler.sendToServer(new UpdateRedstonePacket(menu.getBlockEntityPos()))
             );
             addRenderableWidget(redstoneButton);
         }
@@ -115,7 +115,7 @@ public abstract class UniversalScreen<T extends UniversalMenu<?>> extends Abstra
                                 net.minecraft.world.level.block.state.properties.BlockStateProperties.HORIZONTAL_FACING
                         );
                         Direction absoluteSide = getAbsoluteSide(facing, index);
-                        NCPacketHandler.sendToServer(new PacketUpdateConfig(menu.getBlockEntityPos(), currentTab, absoluteSide));
+                        NCPacketHandler.sendToServer(new UpdateConfigPacket(menu.getBlockEntityPos(), currentTab, absoluteSide));
                     }
                 }
         );

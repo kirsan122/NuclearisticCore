@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "tag": "forge:plates/gold"
+    },
+    {
+      "item": "nuclearisticcore:wire_cutters"
+    }
+  ],
+  "result": {
+    "item": "nuclearisticcore:gold_wire",
+    "count": 8
+  },
+  "show_notification": true
+}

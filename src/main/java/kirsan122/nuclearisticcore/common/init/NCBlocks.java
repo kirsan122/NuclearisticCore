@@ -32,9 +32,9 @@ public class NCBlocks {
 
 
     public static final RegistryObject<Block> TIN_ORE = register(
-            "tin_ore", () -> new DropExperienceBlock(BlockBehaviour.Properties.copy(Blocks.IRON_ORE).strength(3.0f, 3.0f).requiresCorrectToolForDrops(), UniformInt.of(2, 5)));
+            "tin_ore", () -> new DropExperienceBlock(BlockBehaviour.Properties.copy(Blocks.IRON_ORE).strength(3.0f, 3.0f).requiresCorrectToolForDrops()));
     public static final RegistryObject<Block> DEEPSLATE_TIN_ORE = register(
-            "deepslate_tin_ore", () -> new DropExperienceBlock(BlockBehaviour.Properties.copy(Blocks.IRON_ORE).mapColor(MapColor.DEEPSLATE).strength(4.5F, 3.0F).sound(SoundType.DEEPSLATE)));
+            "deepslate_tin_ore", () -> new DropExperienceBlock(BlockBehaviour.Properties.copy(Blocks.DEEPSLATE_IRON_ORE).mapColor(MapColor.DEEPSLATE).strength(4.5F, 3.0F).sound(SoundType.DEEPSLATE)));
     public static final RegistryObject<Block> RAW_TIN_BLOCK = register(
             "raw_tin_block", () -> new Block(BlockBehaviour.Properties.copy(Blocks.RAW_IRON_BLOCK)));
     public static final RegistryObject<Block> TIN_BLOCK = register(
@@ -298,9 +298,9 @@ public class NCBlocks {
                     .noOcclusion()
             ));
     public static final RegistryObject<Block> LEAD_ORE = register(
-            "lead_ore", () -> new DropExperienceBlock(BlockBehaviour.Properties.copy(Blocks.GOLD_ORE).strength(3.5f, 4.0f), UniformInt.of(2, 4)));
+            "lead_ore", () -> new DropExperienceBlock(BlockBehaviour.Properties.copy(Blocks.GOLD_ORE).strength(3.5f, 4.0f)));
     public static final RegistryObject<Block> DEEPSLATE_LEAD_ORE = register(
-            "deepslate_lead_ore", () -> new DropExperienceBlock(BlockBehaviour.Properties.copy(Blocks.DEEPSLATE_GOLD_ORE).strength(4.5f, 5.0f), UniformInt.of(2, 4)));
+            "deepslate_lead_ore", () -> new DropExperienceBlock(BlockBehaviour.Properties.copy(Blocks.DEEPSLATE_GOLD_ORE).strength(4.5f, 5.0f)));
     public static final RegistryObject<Block> RAW_LEAD_BLOCK = register(
             "raw_lead_block", () -> new Block(BlockBehaviour.Properties.copy(Blocks.RAW_GOLD_BLOCK)));
     public static final RegistryObject<Block> LEAD_BLOCK = register(
@@ -309,6 +309,14 @@ public class NCBlocks {
             "deepslate_uranium_ore", () -> new DropExperienceBlock(BlockBehaviour.Properties.copy(Blocks.DEEPSLATE_DIAMOND_ORE), UniformInt.of(3, 5)));
     public static final RegistryObject<Block> ADVANCED_MACHINE_FRAME = register(
             "advanced_machine_frame", () -> new Block(BlockBehaviour.Properties.copy(MACHINE_FRAME.get()).strength(6.0F, 7.5F)));
+    public static final RegistryObject<Block> DEEPSLATE_THORIUM_ORE = register(
+            "deepslate_thorium_ore", () -> new DropExperienceBlock(BlockBehaviour.Properties.copy(Blocks.DEEPSLATE_DIAMOND_ORE).strength(3.5F, 3.0F)));
+    public static final RegistryObject<Block> DEEPSLATE_SILVER_ORE = register(
+            "deepslate_silver_ore", () -> new DropExperienceBlock(BlockBehaviour.Properties.copy(Blocks.DEEPSLATE_COPPER_ORE)));
+    public static final RegistryObject<Block> ASHEN_CLOVER = register(
+            "ashen_clover", () -> new PinkPetalsBlock(BlockBehaviour.Properties.copy(Blocks.PINK_PETALS)));
+    public static final RegistryObject<Block> SILVER_ORE = register(
+            "silver_ore", () -> new DropExperienceBlock(BlockBehaviour.Properties.copy(Blocks.DEEPSLATE_COPPER_ORE)));
 
 
     static RegistryObject<Block> register(String id, Supplier<Block> blockSupplier) {

@@ -3,8 +3,8 @@ package kirsan122.nuclearisticcore.client.jei;
 import kirsan122.nuclearisticcore.NuclearisticCore;
 import kirsan122.nuclearisticcore.client.gui.GuiData;
 import kirsan122.nuclearisticcore.client.gui.screens.DistillationColumnScreen;
-import kirsan122.nuclearisticcore.common.blockEntity.machines.distillation_column.DistillationColumnBlockEntity;
-import kirsan122.nuclearisticcore.common.recipe.DistillationColumnRecipe;
+import kirsan122.nuclearisticcore.common.blockEntity.machines.multiblock.distillation_column.DistillationColumnBlockEntity;
+import kirsan122.nuclearisticcore.common.recipe.DistillationRecipe;
 import mezz.jei.api.constants.VanillaTypes;
 import mezz.jei.api.forge.ForgeTypes;
 import mezz.jei.api.gui.builder.IRecipeLayoutBuilder;
@@ -32,9 +32,9 @@ import org.jetbrains.annotations.Nullable;
 import java.util.Optional;
 
 @SuppressWarnings("removal")
-public class DistillationColumnRecipeCategory implements IRecipeCategory<DistillationColumnRecipe> {
+public class DistillationColumnRecipeCategory implements IRecipeCategory<DistillationRecipe> {
     public static final ResourceLocation UID = new ResourceLocation(NuclearisticCore.MOD_ID, "distillation");
-    public static final RecipeType<DistillationColumnRecipe> TYPE = new RecipeType<>(UID, DistillationColumnRecipe.class);
+    public static final RecipeType<DistillationRecipe> TYPE = new RecipeType<>(UID, DistillationRecipe.class);
     private static final ResourceLocation TEXTURE = new ResourceLocation(NuclearisticCore.MOD_ID, "textures/gui/distillation_column_gui.png");
 
     private final IDrawable background;
@@ -51,7 +51,7 @@ public class DistillationColumnRecipeCategory implements IRecipeCategory<Distill
     }
 
     @Override
-    public RecipeType<DistillationColumnRecipe> getRecipeType() {
+    public RecipeType<DistillationRecipe> getRecipeType() {
         return TYPE;
     }
 
@@ -71,7 +71,7 @@ public class DistillationColumnRecipeCategory implements IRecipeCategory<Distill
     }
 
     @Override
-    public void draw(DistillationColumnRecipe recipe, IRecipeSlotsView recipeSlotsView, GuiGraphics graphics, double mouseX, double mouseY) {
+    public void draw(DistillationRecipe recipe, IRecipeSlotsView recipeSlotsView, GuiGraphics graphics, double mouseX, double mouseY) {
         arrow.draw(graphics, 42, 34);
         graphics.blit(GuiData.DISTILLATION_DIVISIONS, 22, 21, 0, 0, 16, 37, 16, 37);
 
@@ -85,7 +85,7 @@ public class DistillationColumnRecipeCategory implements IRecipeCategory<Distill
     }
 
     @Override
-    public void setRecipe(IRecipeLayoutBuilder builder, DistillationColumnRecipe recipe, IFocusGroup focuses) {
+    public void setRecipe(IRecipeLayoutBuilder builder, DistillationRecipe recipe, IFocusGroup focuses) {
 
         builder.addSlot(RecipeIngredientRole.INPUT, 22, 21)
                 .addIngredient(ForgeTypes.FLUID_STACK, recipe.inputFluid())

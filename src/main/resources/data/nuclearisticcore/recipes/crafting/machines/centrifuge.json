@@ -1,0 +1,33 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "FBF",
+    "RMR",
+    "CPC"
+  ],
+  "key": {
+    "M": {
+      "item": "nuclearisticcore:machine_frame"
+    },
+    "P": {
+      "tag": "forge:circuits/basic"
+    },
+    "C": {
+      "tag": "forge:ingots/iron"
+    },
+    "R": {
+      "item": "nuclearisticcore:bakelite"
+    },
+    "F": {
+      "item": "nuclearisticcore:iron_shell"
+    },
+    "B": {
+      "tag": "forge:plates/copper"
+    }
+  },
+  "result": {
+    "item": "nuclearisticcore:centrifuge"
+  },
+  "show_notification": true
+}

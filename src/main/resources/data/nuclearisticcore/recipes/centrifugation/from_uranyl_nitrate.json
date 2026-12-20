@@ -1,0 +1,24 @@
+{
+  "type": "nuclearisticcore:centrifugation",
+  "ingredient": {
+    "item": "nuclearisticcore:uranyl_nitrate",
+    "count": 10
+  },
+  "results": [
+    {
+      "item": "nuclearisticcore:depleted_uranyl_nitrate",
+      "count": 3
+    },
+    {
+      "item": "nuclearisticcore:depleted_uranyl_nitrate",
+      "count": 3
+    },
+    {
+      "item": "nuclearisticcore:depleted_uranyl_nitrate",
+      "count": 3
+    },
+    {
+      "item": "nuclearisticcore:enriched_uranyl_nitrate"
+    }
+  ]
+}

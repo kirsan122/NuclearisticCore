@@ -24,6 +24,13 @@
     "nuclearisticcore:catalytic_reformer",
     "nuclearisticcore:chemical_mixer",
     "nuclearisticcore:advanced_machine_frame",
-    "nuclearisticcore:electrolyzer"
+    "nuclearisticcore:electrolyzer",
+    "nuclearisticcore:centrifuge",
+    "nuclearisticcore:oxidation_chamber",
+    "nuclearisticcore:soldering_bench",
+    "nuclearisticcore:deepslate_thorium_ore",
+    "nuclearisticcore:deepslate_silver_ore",
+    "nuclearisticcore:silver_ore",
+    "nuclearisticcore:energy_storage"
   ]
 }

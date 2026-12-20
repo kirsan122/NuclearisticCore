@@ -1,11 +1,11 @@
 package kirsan122.nuclearisticcore.common.blockEntity.machines;
 
 import kirsan122.nuclearisticcore.client.gui.GuiData;
-import kirsan122.nuclearisticcore.common.energy.DynamicEnergyStorage;
+import kirsan122.nuclearisticcore.api.energy.DynamicEnergyStorage;
 import kirsan122.nuclearisticcore.common.init.NCBlockEntities;
 import kirsan122.nuclearisticcore.common.init.NCRecipes;
 import kirsan122.nuclearisticcore.common.inventory.GeneratorMenu;
-import kirsan122.nuclearisticcore.common.recipe.GeneratorRecipe;
+import kirsan122.nuclearisticcore.common.recipe.GeneratorFuelRecipe;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.nbt.CompoundTag;
@@ -23,8 +23,6 @@ import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraftforge.common.capabilities.Capability;
 import net.minecraftforge.common.capabilities.ForgeCapabilities;
 import net.minecraftforge.common.util.LazyOptional;
-import net.minecraftforge.energy.EnergyStorage;
-import net.minecraftforge.energy.IEnergyStorage;
 import net.minecraftforge.items.IItemHandler;
 import net.minecraftforge.items.ItemStackHandler;
 import net.minecraftforge.items.wrapper.RangedWrapper;
@@ -41,7 +39,7 @@ public class GeneratorBlockEntity extends UniversalBlockEntity implements MenuPr
     private int maxLitTime;
 
     public GeneratorBlockEntity(BlockPos pos, BlockState state) {
-        super(NCBlockEntities.GENERATOR_BE.get(), pos, state, false, false, true, 5000);
+        super(NCBlockEntities.GENERATOR_BE.get(), pos, state, false, false, true, 9000);
         this.data = new ContainerData() {
             @Override
             public int get(int index) {
@@ -158,14 +156,14 @@ public class GeneratorBlockEntity extends UniversalBlockEntity implements MenuPr
             return 0;
         }
 
-        List<GeneratorRecipe> recipes = level.getRecipeManager()
+        List<GeneratorFuelRecipe> recipes = level.getRecipeManager()
                 .getAllRecipesFor(NCRecipes.GENERATOR_FUEL_TYPE.get());
 
         if (recipes.isEmpty()) {
             return 0;
         }
 
-        for (GeneratorRecipe recipe : recipes) {
+        for (GeneratorFuelRecipe recipe : recipes) {
             int burnTime = recipe.getBurnTime(stack);
 
             if (burnTime > 0) {

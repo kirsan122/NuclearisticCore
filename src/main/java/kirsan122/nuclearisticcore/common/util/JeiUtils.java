@@ -1,11 +1,14 @@
 package kirsan122.nuclearisticcore.common.util;
 
+import kirsan122.nuclearisticcore.common.inventory.SizedIngredient;
 import mezz.jei.api.constants.VanillaTypes;
 import mezz.jei.api.forge.ForgeTypes;
+import mezz.jei.api.gui.builder.IRecipeLayoutBuilder;
 import mezz.jei.api.gui.builder.IRecipeSlotBuilder;
 import mezz.jei.api.ingredients.IIngredientRenderer;
 import mezz.jei.api.ingredients.IIngredientType;
 import mezz.jei.api.ingredients.ITypedIngredient;
+import mezz.jei.api.recipe.RecipeIngredientRole;
 import mezz.jei.api.runtime.IClickableIngredient;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
@@ -22,6 +25,7 @@ import net.minecraftforge.fluids.capability.IFluidHandler;
 import java.util.List;
 import java.util.Optional;
 import java.util.function.Function;
+import java.util.function.Supplier;
 
 /**
  * Created by kirsan122,
@@ -44,9 +48,14 @@ public final class JeiUtils {
         }
     };
 
-    public static void applyCountRendererIfNeeded(IRecipeSlotBuilder slotBuilder, int count) {
-        if (count > 1) {
-            slotBuilder.setCustomRenderer(VanillaTypes.ITEM_STACK, ITEM_WITH_COUNT_RENDERER);
+    public static void addSizedInputSlot(IRecipeLayoutBuilder builder, SizedIngredient ingredient, int x, int y) {
+        ItemStack[] sizedInputs = ingredient.getSizedStacks();
+
+        var slot = builder.addSlot(RecipeIngredientRole.INPUT, x, y)
+                .addItemStacks(java.util.List.of(sizedInputs));
+
+        if (ingredient.count() > 1) {
+            slot.setCustomRenderer(VanillaTypes.ITEM_STACK, ITEM_WITH_COUNT_RENDERER);
         }
     }
 

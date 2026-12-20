@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "nuclearisticcore:tin_ingot"
+    }
+  ],
+  "result": {
+    "item": "nuclearisticcore:tin_nugget",
+    "count": 9
+  },
+  "show_notification": true
+}

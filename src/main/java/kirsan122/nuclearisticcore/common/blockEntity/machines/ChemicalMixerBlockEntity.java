@@ -8,7 +8,7 @@ import kirsan122.nuclearisticcore.common.init.NCRecipes;
 import kirsan122.nuclearisticcore.common.inventory.ChemicalMixerMenu;
 import kirsan122.nuclearisticcore.common.item.upgrades.EnergyUpgradeItem;
 import kirsan122.nuclearisticcore.common.item.upgrades.SpeedUpgradeItem;
-import kirsan122.nuclearisticcore.common.recipe.ChemicalMixerRecipe;
+import kirsan122.nuclearisticcore.common.recipe.ChemicalMixingRecipe;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.nbt.CompoundTag;
@@ -38,7 +38,7 @@ import java.util.List;
 import java.util.Optional;
 import java.util.Set;
 
-public class ChemicalMixerBlockEntity extends CachedRecipeBlockEntity implements MenuProvider, ISpeedUpgrade, IEnergyUpgrade {
+public class ChemicalMixerBlockEntity extends CachedRecipeBlockEntity<ChemicalMixingRecipe> implements MenuProvider, ISpeedUpgrade, IEnergyUpgrade {
     protected final ContainerData data;
     private int progress = 0;
     private final int maxProgress = 140;
@@ -110,8 +110,17 @@ public class ChemicalMixerBlockEntity extends CachedRecipeBlockEntity implements
         return new ChemicalMixerMenu(containerId, playerInv, this, this.data);
     }
 
+    @Override
+    protected @Nullable Integer progress() {
+        return progress;
+    }
 
-    private boolean matchesFluidsByType(ChemicalMixerRecipe recipe, FluidStack tank0, FluidStack tank1) {
+    @Override
+    protected void setProgress(int value) {
+        progress = value;
+    }
+
+    private boolean matchesFluidsByType(ChemicalMixingRecipe recipe, FluidStack tank0, FluidStack tank1) {
         FluidStack req0 = recipe.inputFluids()[0];
         FluidStack req1 = recipe.inputFluids()[1];
 
@@ -126,87 +135,28 @@ public class ChemicalMixerBlockEntity extends CachedRecipeBlockEntity implements
         return inTank.isFluidEqual(required);
     }
 
-    private boolean hasRecipe(ChemicalMixerRecipe recipe) {
-        if (recipe == null) return false;
-
-        FluidStack f0 = this.tanks[0].getFluid();
-        FluidStack f1 = this.tanks[1].getFluid();
-        FluidStack req0 = recipe.inputFluids()[0];
-        FluidStack req1 = recipe.inputFluids()[1];
-
-        boolean hasEnoughDirect = isSameFluidType(f0, req0) && f0.getAmount() >= req0.getAmount()
-                && isSameFluidType(f1, req1) && f1.getAmount() >= req1.getAmount();
-
-        boolean hasEnoughSwapped = isSameFluidType(f0, req1) && f0.getAmount() >= req1.getAmount()
-                && isSameFluidType(f1, req0) && f1.getAmount() >= req0.getAmount();
-
-        if (!hasEnoughDirect && !hasEnoughSwapped) {
-            return false;
-        }
-
-        ItemStack stackIn = this.itemHandler.getStackInSlot(3);
-        if (stackIn.isEmpty() || stackIn.getCount() < recipe.ingredient().count()) {
-            return false;
-        }
-
-        return canOutput(recipe);
-    }
-
-
     public static void tick(Level level, BlockPos pos, BlockState state, ChemicalMixerBlockEntity entity) {
-        if (level.isClientSide) return;
+        entity.tick(40, SpeedUpgradeItem.getCookTime(entity), entity.tanks[0], level, pos, state, () -> {
+            chargeFromEnergySlot(entity.energyStorage, entity.itemHandler, 5, entity);
 
-        chargeFromEnergySlot(entity.energyStorage, entity.itemHandler, 5, entity);
-
-        drainItemToTank(entity.tanks[0], entity.itemHandler, 0, 0, entity);
-        drainItemToTank(entity.tanks[1], entity.itemHandler, 1, 1, entity);
-        fillItemFromTank(entity.tanks[2], entity.itemHandler, 2, 2, entity);
-
-        boolean canWork = true;
-        if (entity.isRedstoneConfigurable()) {
-            assert entity.redstoneComp != null;
-            canWork = entity.redstoneComp.getRedstoneMode().canWork(level.hasNeighborSignal(pos));
-        }
-        if (canWork) {
-            Optional<ChemicalMixerRecipe> recipeOpt = entity.getCurrentRecipe();
-            if (recipeOpt.isPresent() && entity.hasRecipe(recipeOpt.get())) {
-                ChemicalMixerRecipe recipe = recipeOpt.get();
-
-                if (!entity.canOutput(recipe)) {
-                    if (entity.progress > 0) {
-                        entity.progress = 0;
-                        setChanged(level, pos, state);
-                    }
-                    return;
-                }
-
-                if (entity.energyStorage.getEnergyStored() >= 40) {
-                    entity.energyStorage.extractEnergy(40, false);
-                    entity.progress++;
-
-
-                    if (entity.progress >= entity.maxProgress) {
-                        entity.craft(recipe);
-
-                        entity.progress = 0;
-                    }
-                    setChanged(level, pos, state);
-                }
-            }
-        }
+            drainItemToTank(entity.tanks[0], entity.itemHandler, 0, 0, entity);
+            drainItemToTank(entity.tanks[1], entity.itemHandler, 1, 1, entity);
+            fillItemFromTank(entity.tanks[2], entity.itemHandler, 2, 2, entity);
+        });
     }
 
-    private Optional<ChemicalMixerRecipe> getCurrentRecipe() {
-        ChemicalMixerRecipe recipe = getCachedRecipe(
-                ChemicalMixerRecipe.class,
-                List.of(this.tanks[0].getFluid(), this.tanks[1].getFluid(), this.itemHandler.getStackInSlot(3)),
+    @Override
+    protected Optional<ChemicalMixingRecipe> getCurrentRecipe() {
+        ChemicalMixingRecipe recipe = getCachedRecipe(
+                ChemicalMixingRecipe.class,
+                List.of(tanks[0].getFluid(), tanks[1].getFluid(), itemHandler.getStackInSlot(3)),
                 () -> {
-                    FluidStack f1 = this.tanks[0].getFluid();
-                    FluidStack f2 = this.tanks[1].getFluid();
-                    ItemStack itemIn = this.itemHandler.getStackInSlot(3);
+                    FluidStack f1 = tanks[0].getFluid();
+                    FluidStack f2 = tanks[1].getFluid();
+                    ItemStack itemIn = itemHandler.getStackInSlot(3);
 
-                    return this.level.getRecipeManager()
-                            .getAllRecipesFor(NCRecipes.CHEMICAL_MIXER_TYPE.get())
+                    return level.getRecipeManager()
+                            .getAllRecipesFor(NCRecipes.CHEMICAL_MIXING.get())
                             .stream()
                             .filter(r -> matchesFluidsByType(r, f1, f2) && r.ingredient().test(itemIn))
                             .findFirst()
@@ -216,7 +166,8 @@ public class ChemicalMixerBlockEntity extends CachedRecipeBlockEntity implements
         return Optional.ofNullable(recipe);
     }
 
-    private void craft(ChemicalMixerRecipe recipe) {
+    @Override
+    protected void craft(ChemicalMixingRecipe recipe) {
         if (!recipe.inputFluids()[0].isEmpty()) {
             tanks[0].drain(recipe.inputFluids()[0].getAmount(), IFluidHandler.FluidAction.EXECUTE);
         }
@@ -238,7 +189,8 @@ public class ChemicalMixerBlockEntity extends CachedRecipeBlockEntity implements
         }
     }
 
-    private boolean canOutput(ChemicalMixerRecipe recipe) {
+    @Override
+    protected boolean canOutput(ChemicalMixingRecipe recipe) {
 
         FluidStack outputFluid = recipe.outputFluid();
         if (!outputFluid.isEmpty()) {

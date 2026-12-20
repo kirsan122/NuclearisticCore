@@ -2,6 +2,7 @@ package kirsan122.nuclearisticcore.common.inventory;
 
 import kirsan122.nuclearisticcore.api.IUniversalMenu;
 import kirsan122.nuclearisticcore.api.RedstoneModes;
+import kirsan122.nuclearisticcore.common.blockEntity.machines.CachedRecipeBlockEntity;
 import kirsan122.nuclearisticcore.common.blockEntity.machines.UniversalBlockEntity;
 import kirsan122.nuclearisticcore.common.inventory.slot.DynamicUpgradeSlotItemHandler;
 import kirsan122.nuclearisticcore.common.util.NCTags;
@@ -51,14 +52,14 @@ public abstract class UniversalMenu<T extends UniversalBlockEntity> extends Abst
         }
     }
 
-    public static void layoutPlayerInventory(Inventory playerInventory, int x, int y, Consumer<Slot> menu) {
+    public static void layoutPlayerInventory(Inventory inv, int x, int y, Consumer<Slot> menu) {
         for (int i = 0; i < 3; i++) {
             for (int j = 0; j < 9; j++) {
-                menu.accept(new Slot(playerInventory, j + i * 9 + 9, x + j * 18, y + i * 18));
+                menu.accept(new Slot(inv, j + i * 9 + 9, x + j * 18, y + i * 18));
             }
         }
         for (int i = 0; i < 9; i++) {
-            menu.accept(new Slot(playerInventory, i, x + i * 18, y + 58));
+            menu.accept(new Slot(inv, i, x + i * 18, y + 58));
         }
     }
 
@@ -70,8 +71,8 @@ public abstract class UniversalMenu<T extends UniversalBlockEntity> extends Abst
         layoutPlayerInventory(inv, 8, y, menu);
     }
 
-    public int getEnergy() { return this.data.get(2); }
-    public int getMaxEnergy() { return this.data.get(3); }
+    public int getEnergy() { return data.get(2); }
+    public int getMaxEnergy() { return data.get(3); }
 
     public int getScaledEnergy() {
         int energy = getEnergy();
@@ -178,6 +179,12 @@ public abstract class UniversalMenu<T extends UniversalBlockEntity> extends Abst
             return ItemStack.EMPTY;
         }
         slot.onTake(playerIn, stack);
+        slot.setChanged();
+
+        if (blockEntity instanceof CachedRecipeBlockEntity cachedBE) {
+            cachedBE.markAllRecipesDirty();
+        }
         return copy;
     }
+
 }

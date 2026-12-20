@@ -5,12 +5,11 @@ import kirsan122.nuclearisticcore.api.upgrades.ISpeedUpgrade;
 import kirsan122.nuclearisticcore.client.gui.GuiData;
 import kirsan122.nuclearisticcore.common.init.NCBlockEntities;
 import kirsan122.nuclearisticcore.common.init.NCRecipes;
-import kirsan122.nuclearisticcore.common.inventory.ChemicalMixerMenu;
 import kirsan122.nuclearisticcore.common.inventory.OxidationChamberMenu;
 import kirsan122.nuclearisticcore.common.item.upgrades.EnergyUpgradeItem;
 import kirsan122.nuclearisticcore.common.item.upgrades.SpeedUpgradeItem;
-import kirsan122.nuclearisticcore.common.recipe.ChemicalMixerRecipe;
-import kirsan122.nuclearisticcore.common.recipe.OxidationChamberRecipe;
+import kirsan122.nuclearisticcore.common.recipe.CrushingRecipe;
+import kirsan122.nuclearisticcore.common.recipe.OxidationRecipe;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.nbt.CompoundTag;
@@ -45,7 +44,7 @@ import java.util.Set;
  * Data: 30.11.2026,
  * Time: 18:04
  */
-public class OxidationChamberBlockEntity extends CachedRecipeBlockEntity implements MenuProvider, ISpeedUpgrade, IEnergyUpgrade {
+public class OxidationChamberBlockEntity extends CachedRecipeBlockEntity<OxidationRecipe> implements MenuProvider, ISpeedUpgrade, IEnergyUpgrade {
     protected final ContainerData data;
     private int progress = 0;
     private final int maxProgress = 200;
@@ -110,86 +109,42 @@ public class OxidationChamberBlockEntity extends CachedRecipeBlockEntity impleme
         return new OxidationChamberMenu(containerId, playerInv, this, this.data);
     }
 
-    private boolean matchesFluid(OxidationChamberRecipe recipe, FluidStack tank) {
+    @Override
+    protected @Nullable Integer progress() {
+        return progress;
+    }
+
+    @Override
+    protected void setProgress(int v) {
+        progress = v;
+    }
+
+    private boolean matchesFluid(OxidationRecipe recipe, FluidStack tank) {
         FluidStack stack = recipe.inputFluid();
 
-        return isSameFluidType(tank, stack);
-    }
-
-    private boolean isSameFluidType(FluidStack tank, FluidStack stack) {
         if (stack.isEmpty()) return tank.isEmpty();
-        return tank.isFluidEqual(stack);
+        return tank.containsFluid(stack);
     }
-
-    private boolean hasRecipe(OxidationChamberRecipe recipe) {
-        if (recipe == null) return false;
-
-        FluidStack f = tank.getFluid();
-        FluidStack req = recipe.inputFluid();
-
-        boolean hasEnoughDirect = isSameFluidType(f, req) && f.getAmount() >= req.getAmount()
-                && isSameFluidType(f, req) && f.getAmount() >= req.getAmount();
-
-        if (!hasEnoughDirect) return false;
-
-        ItemStack stackIn = this.itemHandler.getStackInSlot(0);
-        if (stackIn.isEmpty() || stackIn.getCount() < recipe.ingredient().count()) {
-            return false;
-        }
-
-        return canOutput(recipe);
-    }
-
 
     public static void tick(Level level, BlockPos pos, BlockState state, OxidationChamberBlockEntity entity) {
-        if (level.isClientSide) return;
+        entity.tick(50, SpeedUpgradeItem.getCookTime(entity), level, pos, state, () -> {
+            chargeFromEnergySlot(entity.energyStorage, entity.itemHandler, 4, entity);
+            drainItemToTank(entity.tank, entity.itemHandler, 2, 3, entity);
 
-        chargeFromEnergySlot(entity.energyStorage, entity.itemHandler, 4, entity);
-
-        drainItemToTank(entity.tank, entity.itemHandler, 2, 3, entity);
-
-        boolean canWork = true;
-        if (entity.isRedstoneConfigurable()) {
-            assert entity.redstoneComp != null;
-            canWork = entity.redstoneComp.getRedstoneMode().canWork(level.hasNeighborSignal(pos));
-        }
-        if (canWork) {
-            Optional<OxidationChamberRecipe> recipeOpt = entity.getCurrentRecipe();
-            if (recipeOpt.isPresent() && entity.hasRecipe(recipeOpt.get())) {
-                OxidationChamberRecipe recipe = recipeOpt.get();
-
-                if (!entity.canOutput(recipe)) {
-                    if (entity.progress > 0) {
-                        entity.progress = 0;
-                        setChanged(level, pos, state);
-                    }
-                    return;
-                }
-
-                if (entity.energyStorage.getEnergyStored() >= 50) {
-                    entity.energyStorage.extractEnergy(50, false);
-                    entity.progress++;
-
-                    if (entity.progress >= entity.maxProgress) {
-                        entity.craft(recipe);
-                        entity.progress = 0;
-                    }
-                    setChanged(level, pos, state);
-                }
-            }
-        }
+        });
     }
 
-    private Optional<OxidationChamberRecipe> getCurrentRecipe() {
-        OxidationChamberRecipe recipe = getCachedRecipe(
-                OxidationChamberRecipe.class,
+    @Override
+    protected Optional<OxidationRecipe> getCurrentRecipe() {
+        OxidationRecipe recipe = getCachedRecipe(
+                OxidationRecipe.class,
                 List.of(tank.getFluid(), itemHandler.getStackInSlot(0)),
                 () -> {
-                    FluidStack fluid = tank.getFluid();
+                    FluidStack fluid = tank.getFluid().copy();
                     ItemStack stack = itemHandler.getStackInSlot(0);
 
                     return this.level.getRecipeManager()
-                            .getAllRecipesFor(NCRecipes.OXIDATION_CHAMBER_TYPE.get())
+                            .getAllRecipesFor(NCRecipes.OXIDATION.get())
                             .stream()
                             .filter(r -> matchesFluid(r, fluid) && r.ingredient().test(stack))
                             .findFirst()
@@ -199,7 +154,24 @@ public class OxidationChamberBlockEntity extends CachedRecipeBlockEntity impleme
         return Optional.ofNullable(recipe);
     }
 
-    private void craft(OxidationChamberRecipe recipe) {
+    @Override
+    protected boolean canOutput(OxidationRecipe recipe) {
+        ItemStack recipeResultItem = recipe.result();
+        if (!recipeResultItem.isEmpty()) {
+            ItemStack slotOut = itemHandler.getStackInSlot(1);
+            if (!slotOut.isEmpty()) {
+
+                if (!ItemStack.isSameItemSameTags(slotOut, recipeResultItem)) return false;
+
+                return slotOut.getCount() + recipeResultItem.getCount() <= slotOut.getMaxStackSize();
+            }
+        }
+
+        return true;
+    }
+
+    @Override
+    protected void craft(OxidationRecipe recipe) {
         if (!recipe.inputFluid().isEmpty()) {
             tank.drain(recipe.inputFluid().getAmount(), IFluidHandler.FluidAction.EXECUTE);
         }
@@ -211,21 +183,6 @@ public class OxidationChamberBlockEntity extends CachedRecipeBlockEntity impleme
         if (!recipe.result().isEmpty()) {
             itemHandler.insertItem(1, recipe.result().copy(), false);
         }
-    }
-
-    private boolean canOutput(OxidationChamberRecipe recipe) {
-        ItemStack recipeResultItem = recipe.result();
-        if (!recipeResultItem.isEmpty()) {
-            ItemStack slotOut = itemHandler.getStackInSlot(0);
-            if (!slotOut.isEmpty()) {
-
-                if (!ItemStack.isSameItemSameTags(slotOut, recipeResultItem)) return false;
-
-                return slotOut.getCount() + recipeResultItem.getCount() <= slotOut.getMaxStackSize();
-            }
-        }
-
-        return true;
     }
 
     @Override

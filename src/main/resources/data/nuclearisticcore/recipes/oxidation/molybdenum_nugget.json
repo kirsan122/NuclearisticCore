@@ -1,0 +1,13 @@
+{
+  "type": "nuclearisticcore:oxidation",
+  "inputFluid": {
+    "fluid": "nuclearisticcore:nitric_acid",
+    "amount": 200
+  },
+  "ingredient": {
+    "item": "nuclearisticcore:metallic_ash"
+  },
+  "result": {
+    "item": "nuclearisticcore:molybdenum_nugget"
+  }
+}

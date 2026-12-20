@@ -6,10 +6,11 @@ import kirsan122.nuclearisticcore.common.blockEntity.FluidTankBlockEntity;
 import kirsan122.nuclearisticcore.common.blockEntity.hevea.HeveaHangingSignBlockEntity;
 import kirsan122.nuclearisticcore.common.blockEntity.hevea.HeveaSignBlockEntity;
 import kirsan122.nuclearisticcore.common.blockEntity.machines.*;
-import kirsan122.nuclearisticcore.common.blockEntity.machines.distillation_column.DistillationColumnBlockEntity;
-import kirsan122.nuclearisticcore.common.blockEntity.machines.distillation_column.DistillationComponentBlockEntity;
+import kirsan122.nuclearisticcore.common.blockEntity.machines.multiblock.distillation_column.DistillationColumnBlockEntity;
+import kirsan122.nuclearisticcore.common.blockEntity.machines.multiblock.distillation_column.DistillationComponentBlockEntity;
+import kirsan122.nuclearisticcore.common.blockEntity.machines.multiblock.steam_turbine.SteamTurbogeneratorBlockEntity;
+import kirsan122.nuclearisticcore.common.blockEntity.machines.multiblock.steam_turbine.SteamValveBlockEntity;
 import kirsan122.nuclearisticcore.common.blockEntity.transportation.CableBlockEntity;
-import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraftforge.registries.DeferredRegister;
 import net.minecraftforge.registries.ForgeRegistries;
@@ -117,6 +118,30 @@ public class NCBlockEntities {
             register("oxidation_chamber_be", () ->
                     BlockEntityType.Builder.of(OxidationChamberBlockEntity::new,
                             NCMachineBlocks.OXIDATION_CHAMBER.get()
+                    ).build(null));
+
+    public static final RegistryObject<BlockEntityType<SolderingBenchBlockEntity>> SOLDERING_BENCH_BE =
+            register("soldering_bench_be", () ->
+                    BlockEntityType.Builder.of(SolderingBenchBlockEntity::new,
+                            NCMachineBlocks.SOLDERING_BENCH.get()
+                    ).build(null));
+
+    public static final RegistryObject<BlockEntityType<SteamTurbogeneratorBlockEntity>> STEAM_TURBOGENERATOR_BE =
+            register("steam_turbogenerator_be", () ->
+                    BlockEntityType.Builder.of(SteamTurbogeneratorBlockEntity::new,
+                            NCMachineBlocks.STEAM_TURBOGENERATOR.get()
+                    ).build(null));
+
+    public static final RegistryObject<BlockEntityType<SteamValveBlockEntity>> STEAM_VALVE_BE =
+            register("steam_valve_be", () ->
+                    BlockEntityType.Builder.of(SteamValveBlockEntity::new,
+                            NCMachineBlocks.STEAM_VALVE.get()
+                    ).build(null));
+
+    public static final RegistryObject<BlockEntityType<EnergyStorageBlockEntity>> ENERGY_STORAGE_BE =
+            register("energy_storage_be", () ->
+                    BlockEntityType.Builder.of(EnergyStorageBlockEntity::new,
+                            NCMachineBlocks.ENERGY_STORAGE.get()
                     ).build(null));
 
     private static <T extends BlockEntityType<?>> RegistryObject<T> register(String name, Supplier<T> supplier) {

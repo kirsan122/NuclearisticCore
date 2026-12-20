@@ -1,0 +1,75 @@
+package kirsan122.nuclearisticcore.common.recipe;
+
+import com.google.gson.JsonObject;
+import kirsan122.nuclearisticcore.common.init.NCRecipes;
+import kirsan122.nuclearisticcore.common.inventory.SizedIngredient;
+import kirsan122.nuclearisticcore.common.util.RecipeUtils;
+import net.minecraft.core.NonNullList;
+import net.minecraft.core.RegistryAccess;
+import net.minecraft.network.FriendlyByteBuf;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.Container;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.crafting.*;
+import net.minecraft.world.level.Level;
+import net.minecraftforge.fluids.FluidStack;
+import org.jetbrains.annotations.Nullable;
+
+/**
+ * Created by kirsan122,
+ * Data: 04.11.2026,
+ * Time: 10:19
+ */
+public record SolidPyrolysisRecipe(ResourceLocation id, FluidStack inputFluid, SizedIngredient ingredient, ItemStack result) implements Recipe<Container>, BasePyrolysisRecipe {
+
+    @Override
+    public boolean matches(Container container, Level level) {return ingredient.test(container.getItem(0));}
+    @Override
+    public ItemStack assemble(Container container, RegistryAccess access) { return result.copy(); }
+    @Override
+    public boolean canCraftInDimensions(int width, int height) { return true; }
+    @Override
+    public ItemStack getResultItem(RegistryAccess access) { return result; }
+    @Override
+    public ResourceLocation getId() { return id; }
+    @Override
+    public RecipeSerializer<?> getSerializer() { return NCRecipes.SOLID_PYROLYSIS_SERIALIZER.get(); }
+    @Override
+    public RecipeType<?> getType() {return NCRecipes.SOLID_PYROLYSIS.get();}
+    @Override
+    public NonNullList<Ingredient> getIngredients() {
+        return NonNullList.of(Ingredient.EMPTY, ingredient.ingredient());
+    }
+
+    public static class Serializer implements RecipeSerializer<SolidPyrolysisRecipe> {
+        @Override
+        public SolidPyrolysisRecipe fromJson(ResourceLocation id, JsonObject json) {
+            SizedIngredient ingredient = RecipeUtils.getSizedIngredient(json);
+
+            ItemStack result = RecipeUtils.getResultType1(json);
+
+            FluidStack inputFluid = json.has("inputFluid")
+                    ? RecipeUtils.parseFluid(json, "inputFluid")
+                    : FluidStack.EMPTY;
+
+            return new SolidPyrolysisRecipe(id, inputFluid, ingredient, result);
+        }
+
+        @Override
+        public @Nullable SolidPyrolysisRecipe fromNetwork(ResourceLocation id, FriendlyByteBuf buffer) {
+            FluidStack inputFluid = buffer.readFluidStack();
+            SizedIngredient ingredient = SizedIngredient.fromNetwork(buffer);
+            ItemStack result = buffer.readItem();
+
+            return new SolidPyrolysisRecipe(id, inputFluid, ingredient, result);
+        }
+
+        @Override
+        public void toNetwork(FriendlyByteBuf buffer, SolidPyrolysisRecipe recipe) {
+            buffer.writeFluidStack(recipe.inputFluid);
+            recipe.ingredient.toNetwork(buffer);
+            buffer.writeItem(recipe.result);
+        }
+    }
+}
+

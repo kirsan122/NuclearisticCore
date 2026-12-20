@@ -1,0 +1,12 @@
+{
+  "parent": "minecraft:block/cube",
+  "textures": {
+    "particle": "nuclearisticcore:block/steam_turbine/steam_turbogenerator_side",
+    "up": "nuclearisticcore:block/steam_turbine/steam_turbogenerator_side",
+    "down": "nuclearisticcore:block/steam_turbine/steam_turbogenerator_side",
+    "north": "nuclearisticcore:block/steam_turbine/steam_turbogenerator_front",
+    "south": "nuclearisticcore:block/steam_turbine/steam_turbogenerator_back",
+    "east": "nuclearisticcore:block/steam_turbine/steam_turbogenerator_side",
+    "west": "nuclearisticcore:block/steam_turbine/steam_turbogenerator_side"
+  }
+}

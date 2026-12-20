@@ -30,6 +30,7 @@ public class EnergyBatteryItem extends Item {
         this.maxEnergy = maxEnergy;
         this.maxExtract = maxExtract;
     }
+
     @Override
     public void appendHoverText(ItemStack stack, Level level, List<Component> tooltip, TooltipFlag flag) {
         stack.getCapability(ForgeCapabilities.ENERGY).ifPresent(energy -> {
@@ -48,11 +49,6 @@ public class EnergyBatteryItem extends Item {
     }
 
     @Override
-    public boolean mineBlock(ItemStack stack, Level level, BlockState state, BlockPos pos, LivingEntity entity) {
-        return false;
-    }
-
-    @Override
     public boolean isBarVisible(ItemStack stack) {
         return true;
     }
@@ -67,7 +63,6 @@ public class EnergyBatteryItem extends Item {
     @Override
     public @Nullable ICapabilityProvider initCapabilities(ItemStack stack, @Nullable CompoundTag nbt) {
         return new ICapabilityProvider() {
-
 
             private final LazyOptional<IEnergyStorage> lazyEnergy = LazyOptional.of(() -> {
 
@@ -101,9 +96,6 @@ public class EnergyBatteryItem extends Item {
                         }
                         return received;
                     }
-
-
-
                 };
             });
 

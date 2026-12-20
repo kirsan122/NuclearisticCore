@@ -6,9 +6,8 @@ import kirsan122.nuclearisticcore.client.gui.components.LeverToggleButton;
 import kirsan122.nuclearisticcore.common.inventory.PyrolysisOvenMenu;
 import kirsan122.nuclearisticcore.common.util.RenderUtils;
 import kirsan122.nuclearisticcore.network.NCPacketHandler;
-import kirsan122.nuclearisticcore.network.packet.PacketTogglePyrolysisMode;
+import kirsan122.nuclearisticcore.network.packet.TogglePyrolysisModePacket;
 import net.minecraft.client.gui.GuiGraphics;
-import net.minecraft.client.gui.components.Button;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.player.Inventory;
@@ -35,7 +34,7 @@ public class PyrolysisOvenScreen extends UniversalScreen<PyrolysisOvenMenu> {
         this.addRenderableWidget(new LeverToggleButton(
                 leftPos + 13, topPos + 31,
                 menu::isSolidModeActive,
-                (btn) -> NCPacketHandler.sendToServer(new PacketTogglePyrolysisMode(menu.getBlockEntityPos()))
+                (btn) -> NCPacketHandler.sendToServer(new TogglePyrolysisModePacket(menu.getBlockEntityPos()))
         ));
     }
 

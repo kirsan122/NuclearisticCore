@@ -1,0 +1,27 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "IYI",
+    "###",
+    "IGI"
+  ],
+  "key": {
+    "#": {
+      "item": "nuclearisticcore:battery"
+    },
+    "G": {
+      "item": "minecraft:redstone_block"
+    },
+    "I": {
+      "tag": "forge:plates/iron"
+    },
+    "Y": {
+      "tag": "forge:ingots/iron"
+    }
+  },
+  "result": {
+    "item": "nuclearisticcore:energy_storage"
+  },
+  "show_notification": true
+}

@@ -2,13 +2,11 @@ package kirsan122.nuclearisticcore.common.blockEntity.machines;
 
 import kirsan122.nuclearisticcore.api.upgrades.IEnergyUpgrade;
 import kirsan122.nuclearisticcore.client.gui.GuiData;
-import kirsan122.nuclearisticcore.common.energy.DynamicEnergyStorage;
 import kirsan122.nuclearisticcore.common.init.NCBlockEntities;
-import kirsan122.nuclearisticcore.common.init.NCItems;
 import kirsan122.nuclearisticcore.common.init.NCRecipes;
 import kirsan122.nuclearisticcore.common.inventory.ElectrolyzerMenu;
 import kirsan122.nuclearisticcore.common.item.upgrades.EnergyUpgradeItem;
-import kirsan122.nuclearisticcore.common.recipe.ElectrolyzerRecipe;
+import kirsan122.nuclearisticcore.common.recipe.ElectrolysisRecipe;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.nbt.CompoundTag;
@@ -18,13 +16,11 @@ import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.inventory.ContainerData;
-import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraftforge.common.capabilities.Capability;
 import net.minecraftforge.common.capabilities.ForgeCapabilities;
 import net.minecraftforge.common.util.LazyOptional;
-import net.minecraftforge.energy.IEnergyStorage;
 import net.minecraftforge.fluids.FluidStack;
 import net.minecraftforge.fluids.capability.IFluidHandler;
 import net.minecraftforge.fluids.capability.templates.FluidTank;
@@ -37,7 +33,7 @@ import java.util.List;
 import java.util.Optional;
 import java.util.Set;
 
-public class ElectrolyzerBlockEntity extends CachedRecipeBlockEntity implements MenuProvider, IEnergyUpgrade {
+public class ElectrolyzerBlockEntity extends CachedRecipeBlockEntity<ElectrolysisRecipe> implements MenuProvider, IEnergyUpgrade {
     protected final ContainerData data;
     private final FluidTank[] tanks = new FluidTank[3];
     private final LazyOptional<IFluidHandler>[] handlers = new LazyOptional[3];
@@ -99,58 +95,25 @@ public class ElectrolyzerBlockEntity extends CachedRecipeBlockEntity implements 
     }
 
     public static void tick(Level level, BlockPos pos, BlockState state, ElectrolyzerBlockEntity entity) {
-        if (level.isClientSide) return;
+        entity.tick(25, entity.tanks[0], level, pos, state, () -> {
+            chargeFromEnergySlot(entity.energyStorage, entity.itemHandler, 3, entity);
 
-        entity.energyStorage.setCapacity(EnergyUpgradeItem.getMaxEnergy(entity));
-        chargeFromEnergySlot(entity.energyStorage, entity.itemHandler, 3, entity);
-
-        drainItemToTank(entity.tanks[0], entity.itemHandler, 0, 0, entity);
-        fillItemFromTank(entity.tanks[1], entity.itemHandler, 1, 1, entity);
-        fillItemFromTank(entity.tanks[2], entity.itemHandler, 2, 2, entity);
-
-        if (entity.tanks[0].isEmpty()) {
-            return;
-        }
-
-        boolean canWork = true;
-        if (entity.isRedstoneConfigurable()) {
-            assert entity.redstoneComp != null;
-            canWork = entity.redstoneComp.getRedstoneMode().canWork(level.hasNeighborSignal(pos));
-        }
-        if (canWork) {
-
-            Optional<ElectrolyzerRecipe> recipeOpt = entity.getCurrentRecipe();
-
-            if (recipeOpt.isPresent()) {
-                ElectrolyzerRecipe recipe = recipeOpt.get();
-
-                if (entity.canOutput(recipe.outputFluids()) && entity.energyStorage.getEnergyStored() >= 25) {
-                    entity.energyStorage.extractEnergy(25, false);
-
-
-                    entity.tanks[0].drain(recipe.inputFluid().getAmount(), IFluidHandler.FluidAction.EXECUTE);
-                    for (int i = 0; i < 2; i++) {
-                        if (!recipe.outputFluids()[i].isEmpty()) {
-                            entity.tanks[i + 1].fill(recipe.outputFluids()[i].copy(), IFluidHandler.FluidAction.EXECUTE);
-                        }
-                    }
-
-                    setChanged(level, pos, state);
-                }
-            }
-        }
-
+            drainItemToTank(entity.tanks[0], entity.itemHandler, 0, 0, entity);
+            fillItemFromTank(entity.tanks[1], entity.itemHandler, 1, 1, entity);
+            fillItemFromTank(entity.tanks[2], entity.itemHandler, 2, 2, entity);
+        });
     }
 
-    private Optional<ElectrolyzerRecipe> getCurrentRecipe() {
-        ElectrolyzerRecipe recipe = getCachedRecipe(
-                ElectrolyzerRecipe.class,
+    @Override
+    protected Optional<ElectrolysisRecipe> getCurrentRecipe() {
+        ElectrolysisRecipe recipe = getCachedRecipe(
+                ElectrolysisRecipe.class,
                 List.of(tanks[0].getFluid()),
                 () -> {
                     FluidStack input = tanks[0].getFluid();
                     if (input.isEmpty()) return null;
                     return level.getRecipeManager()
-                            .getAllRecipesFor(NCRecipes.ELECTROLYZER_TYPE.get())
+                            .getAllRecipesFor(NCRecipes.ELECTROLYSIS.get())
                             .stream()
                             .filter(r -> r.inputFluid().isFluidEqual(input))
                             .findFirst()
@@ -160,7 +123,9 @@ public class ElectrolyzerBlockEntity extends CachedRecipeBlockEntity implements 
         return Optional.ofNullable(recipe);
     }
 
-    private boolean canOutput(FluidStack[] outputs) {
+    @Override
+    protected boolean canOutput(ElectrolysisRecipe recipe) {
+        var outputs = recipe.outputFluids();
         for (int i = 0; i < 2; i++) {
             if (outputs[i].isEmpty()) continue;
             FluidTank targetTank = tanks[i + 1];
@@ -168,6 +133,16 @@ public class ElectrolyzerBlockEntity extends CachedRecipeBlockEntity implements 
             if (targetTank.getFluidAmount() + outputs[i].getAmount() > targetTank.getCapacity()) return false;
         }
         return true;
+    }
+
+    @Override
+    protected void craft(ElectrolysisRecipe recipe) {
+        tanks[0].drain(recipe.inputFluid().getAmount(), IFluidHandler.FluidAction.EXECUTE);
+        for (int i = 0; i < 2; i++) {
+            if (!recipe.outputFluids()[i].isEmpty()) {
+                tanks[i + 1].fill(recipe.outputFluids()[i].copy(), IFluidHandler.FluidAction.EXECUTE);
+            }
+        }
     }
 
     @Override

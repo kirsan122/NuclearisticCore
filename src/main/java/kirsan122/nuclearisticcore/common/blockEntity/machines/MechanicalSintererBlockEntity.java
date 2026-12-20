@@ -9,7 +9,7 @@ import kirsan122.nuclearisticcore.common.init.NCRecipes;
 import kirsan122.nuclearisticcore.common.inventory.MechanicalSintererMenu;
 import kirsan122.nuclearisticcore.common.item.upgrades.EnergyUpgradeItem;
 import kirsan122.nuclearisticcore.common.item.upgrades.SpeedUpgradeItem;
-import kirsan122.nuclearisticcore.common.recipe.MechanicalSintererRecipe;
+import kirsan122.nuclearisticcore.common.recipe.SinteringRecipe;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.nbt.CompoundTag;
@@ -36,7 +36,7 @@ import org.jetbrains.annotations.Nullable;
 import java.util.List;
 import java.util.Optional;
 
-public class MechanicalSintererBlockEntity extends CachedRecipeBlockEntity implements MenuProvider, ISpeedUpgrade, IEnergyUpgrade {
+public class MechanicalSintererBlockEntity extends CachedRecipeBlockEntity<SinteringRecipe> implements MenuProvider, ISpeedUpgrade, IEnergyUpgrade {
     protected final ContainerData data;
     private int progress = 0;
     private int maxProgress = 200;
@@ -104,77 +104,53 @@ public class MechanicalSintererBlockEntity extends CachedRecipeBlockEntity imple
         return new MechanicalSintererMenu(containerId, playerInv, this, this.data);
     }
 
-    public static void tick(Level level, BlockPos pos, BlockState state, MechanicalSintererBlockEntity entity) {
-        if (level.isClientSide()) return;
-        if (!state.is(NCMachineBlocks.MECHANICAL_SINTERER.get())) return;
-
-        chargeFromEnergySlot(entity.energyStorage, entity.itemHandler, 3, entity);
-
-        entity.energyStorage.setCapacity(EnergyUpgradeItem.getMaxEnergy(entity));
-
-        boolean canWork = true;
-        if (entity.isRedstoneConfigurable()) {
-            assert entity.redstoneComp != null;
-            canWork = entity.redstoneComp.getRedstoneMode().canWork(level.hasNeighborSignal(pos));
-        }
-        if (canWork) {
-            Optional<MechanicalSintererRecipe> recipeOpt = entity.getCurrentRecipe();
-            boolean canCraft = recipeOpt.isPresent() && entity.canInsertIntoOutputSlot(recipeOpt.get());
-
-            if (canCraft) {
-                int currentMaxProgress = SpeedUpgradeItem.getCookTime(entity);
-                int currentEnergyConsumption = SpeedUpgradeItem.getEnergyUsage(20, entity.getUpgradeSlots());
-
-                boolean hasEnoughEnergy = entity.energyStorage.getEnergyStored() >= currentEnergyConsumption;
-
-                if (hasEnoughEnergy) {
-                    entity.energyStorage.consumeEnergyDirect(currentEnergyConsumption);
-
-                    entity.progress++;
-                    setChanged(level, pos, state);
-
-                    if (entity.progress >= currentMaxProgress) {
-                        entity.craftItem(recipeOpt.get());
-                        entity.progress = 0;
-                    }
-                }
-            } else {
-                entity.progress = 0;
-            }
-        }
+    @Override
+    protected @Nullable Integer progress() {
+        return progress;
     }
 
+    @Override
+    protected void setProgress(int v) {
+        progress = v;
+    }
 
-    private Optional<MechanicalSintererRecipe> getCurrentRecipe() {
-        MechanicalSintererRecipe recipe = getCachedRecipe(
-                MechanicalSintererRecipe.class,
-                List.of(this.itemHandler.getStackInSlot(0), this.itemHandler.getStackInSlot(1)),
+    public static void tick(Level level, BlockPos pos, BlockState state, MechanicalSintererBlockEntity entity) {
+        entity.tick(20, SpeedUpgradeItem.getCookTime(entity), level, pos, state, () -> chargeFromEnergySlot(entity.energyStorage, entity.itemHandler, 3, entity));
+    }
+
+    @Override
+    protected Optional<SinteringRecipe> getCurrentRecipe() {
+        SinteringRecipe recipe = getCachedRecipe(
+                SinteringRecipe.class,
+                List.of(itemHandler.getStackInSlot(0), itemHandler.getStackInSlot(1)),
                 () -> {
-                    this.inventoryWrapper.setItem(0, this.itemHandler.getStackInSlot(0));
-                    this.inventoryWrapper.setItem(1, this.itemHandler.getStackInSlot(1));
-                    return this.level.getRecipeManager()
-                            .getRecipeFor(NCRecipes.MECHANICAL_SINTERER_TYPE.get(), this.inventoryWrapper, this.level)
+                    inventoryWrapper.setItem(0, itemHandler.getStackInSlot(0));
+                    inventoryWrapper.setItem(1, itemHandler.getStackInSlot(1));
+                    return level.getRecipeManager()
+                            .getRecipeFor(NCRecipes.SINTERING.get(), inventoryWrapper, level)
                             .orElse(null);
                 }
         );
         return Optional.ofNullable(recipe);
     }
 
-    private boolean canInsertIntoOutputSlot(MechanicalSintererRecipe recipe) {
+    @Override
+    protected boolean canOutput(SinteringRecipe recipe) {
 
-        ItemStack mainOut = this.itemHandler.getStackInSlot(2);
+        ItemStack mainOut = itemHandler.getStackInSlot(2);
 
         return mainOut.isEmpty() || (ItemStack.isSameItemSameTags(mainOut, recipe.result()) &&
                 (mainOut.getCount() + recipe.result().getCount() <= mainOut.getMaxStackSize()));
     }
 
-    private void craftItem(MechanicalSintererRecipe recipe) {
-        assert this.level != null;
+    @Override
+    protected void craft(SinteringRecipe recipe) {
+        assert level != null;
 
-        this.itemHandler.extractItem(0, recipe.baseInput().count(), false);
-        this.itemHandler.extractItem(1, recipe.infusorInput().count(), false);
+        itemHandler.extractItem(0, recipe.baseInput().count(), false);
+        itemHandler.extractItem(1, recipe.infusorInput().count(), false);
 
-        this.itemHandler.insertItem(2, recipe.result().copy(), false);
+        itemHandler.insertItem(2, recipe.result().copy(), false);
     }
 
 

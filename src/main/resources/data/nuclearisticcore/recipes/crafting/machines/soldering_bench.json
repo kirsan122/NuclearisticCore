@@ -1,0 +1,27 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "key": {
+    "F": {
+      "item": "nuclearisticcore:machine_frame"
+    },
+    "S": {
+      "tag": "forge:ingots/steel"
+    },
+    "B": {
+      "tag": "forge:plates/bronze"
+    },
+    "C": {
+      "tag": "forge:wires/copper"
+    }
+  },
+  "pattern": [
+    " B ",
+    "CFC",
+    "S S"
+  ],
+  "result": {
+    "item": "nuclearisticcore:soldering_bench"
+  },
+  "show_notification": true
+}

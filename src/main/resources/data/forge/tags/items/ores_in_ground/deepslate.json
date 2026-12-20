@@ -2,6 +2,8 @@
   "values": [
     "nuclearisticcore:deepslate_tin_ore",
     "nuclearisticcore:deepslate_lead_ore",
-    "nuclearisticcore:deepslate_uranium_ore"
+    "nuclearisticcore:deepslate_uranium_ore",
+    "nuclearisticcore:deepslate_thorium_ore",
+    "nuclearisticcore:deepslate_silver_ore"
   ]
 }

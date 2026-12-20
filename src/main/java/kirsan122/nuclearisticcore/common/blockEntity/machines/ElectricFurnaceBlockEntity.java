@@ -5,7 +5,6 @@ import kirsan122.nuclearisticcore.api.upgrades.ISpeedUpgrade;
 import kirsan122.nuclearisticcore.client.gui.GuiData;
 import kirsan122.nuclearisticcore.common.block.machines.ElectricFurnaceBlock;
 import kirsan122.nuclearisticcore.common.init.NCBlockEntities;
-import kirsan122.nuclearisticcore.common.init.NCMachineBlocks;
 import kirsan122.nuclearisticcore.common.inventory.ElectricFurnaceMenu;
 import kirsan122.nuclearisticcore.common.item.upgrades.EnergyUpgradeItem;
 import kirsan122.nuclearisticcore.common.item.upgrades.SpeedUpgradeItem;
@@ -36,7 +35,7 @@ import org.jetbrains.annotations.Nullable;
 import java.util.List;
 import java.util.Optional;
 
-public class ElectricFurnaceBlockEntity extends CachedRecipeBlockEntity implements MenuProvider, ISpeedUpgrade, IEnergyUpgrade {
+public class ElectricFurnaceBlockEntity extends CachedRecipeBlockEntity<SmeltingRecipe> implements MenuProvider, ISpeedUpgrade, IEnergyUpgrade {
     protected final ContainerData data;
     private int progress = 0;
     private int maxProgress = 200;
@@ -75,11 +74,6 @@ public class ElectricFurnaceBlockEntity extends CachedRecipeBlockEntity implemen
     }
 
     @Override
-    public int getMaxEnergy() {
-        return energyStorage.getMaxEnergyStored();
-    }
-
-    @Override
     public Component getDisplayName() {
         return Component.translatable("block.nuclearisticcore.electric_furnace");
     }
@@ -90,63 +84,28 @@ public class ElectricFurnaceBlockEntity extends CachedRecipeBlockEntity implemen
         return new ElectricFurnaceMenu(id, inventory, this, this.data);
     }
 
+    @Override
+    protected @Nullable Integer progress() {
+        return progress;
+    }
+
+    @Override
+    protected void setProgress(int v) {
+        progress = v;
+    }
+
     public static void tick(Level level, BlockPos pos, BlockState state, ElectricFurnaceBlockEntity entity) {
         if (level.isClientSide()) return;
-        if (!state.is(NCMachineBlocks.ELECTRIC_FURNACE.get())) return;
 
-        chargeFromEnergySlot(entity.energyStorage, entity.itemHandler, 1, entity);
-
-        entity.energyStorage.setCapacity(EnergyUpgradeItem.getMaxEnergy(entity));
-
-        boolean canWork = true;
-        if (entity.isRedstoneConfigurable()) {
-            assert entity.redstoneComp != null;
-            canWork = entity.redstoneComp.getRedstoneMode().canWork(level.hasNeighborSignal(pos));
-        }
-        boolean isCrafting = false;
-
-        if (canWork) {
-
-            Optional<SmeltingRecipe> recipe = entity.getCurrentRecipe();
-
-            if (recipe.isPresent() && entity.canInsertIntoOutputSlot(recipe.get())) {
-                SmeltingRecipe currentRecipe = recipe.get();
-
-                int currentMaxProgress = SpeedUpgradeItem.getCookTime(entity);
-                int currentEnergyConsumption = SpeedUpgradeItem.getEnergyUsage(20, entity.getUpgradeSlots());
-
-                boolean hasEnoughEnergy = entity.energyStorage.getEnergyStored() >= currentEnergyConsumption;
-
-                if (hasEnoughEnergy) {
-                    isCrafting = true;
-                    entity.energyStorage.consumeEnergyDirect(currentEnergyConsumption);
-
-                    entity.progress++;
-                    setChanged(level, pos, state);
-
-                    if (entity.progress >= currentMaxProgress) {
-                        entity.craftItem(currentRecipe);
-                        entity.progress = 0;
-
-
-                        Optional<SmeltingRecipe> nextRecipe = entity.getCurrentRecipe();
-                        boolean canContinue = nextRecipe.isPresent() && entity.canInsertIntoOutputSlot(nextRecipe.get());
-
-                        isCrafting = canContinue && entity.energyStorage.getEnergyStored() >= SpeedUpgradeItem.getEnergyUsage(20, entity.getUpgradeSlots());
-                    }
-                }
-            } else {
-                entity.progress = 0;
-            }
-        }
-
+        boolean isCrafting = entity.tick(20, SpeedUpgradeItem.getCookTime(entity), level, pos, state, () -> chargeFromEnergySlot(entity.energyStorage, entity.itemHandler, 1, entity));
 
         if (state.getValue(ElectricFurnaceBlock.ACTIVE) != isCrafting) {
             level.setBlock(pos, state.setValue(ElectricFurnaceBlock.ACTIVE, isCrafting), 3);
         }
     }
 
-    private Optional<SmeltingRecipe> getCurrentRecipe() {
+    @Override
+    protected Optional<SmeltingRecipe> getCurrentRecipe() {
         SmeltingRecipe recipe = getCachedRecipe(
                 SmeltingRecipe.class,
                 List.of(this.itemHandler.getStackInSlot(0)),
@@ -160,7 +119,8 @@ public class ElectricFurnaceBlockEntity extends CachedRecipeBlockEntity implemen
         return Optional.ofNullable(recipe);
     }
 
-    private boolean canInsertIntoOutputSlot(SmeltingRecipe recipe) {
+    @Override
+    protected boolean canOutput(SmeltingRecipe recipe) {
         assert this.level != null;
         ItemStack resultItem = recipe.getResultItem(this.level.registryAccess());
         ItemStack outputSlot = this.itemHandler.getStackInSlot(2);
@@ -175,7 +135,8 @@ public class ElectricFurnaceBlockEntity extends CachedRecipeBlockEntity implemen
         return (outputSlot.getCount() + resultItem.getCount()) <= outputSlot.getMaxStackSize();
     }
 
-    private void craftItem(SmeltingRecipe recipe) {
+    @Override
+    protected void craft(SmeltingRecipe recipe) {
         assert this.level != null;
         ItemStack resultItem = recipe.getResultItem(this.level.registryAccess()).copy();
         if (resultItem.isEmpty()) return;

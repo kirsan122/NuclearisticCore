@@ -23,6 +23,8 @@ public class NCCreativeTabs {
                         output.accept(NCBlockItems.CRUSHER_ITEM.get());
                         output.accept(NCBlockItems.ELECTRIC_FURNACE_ITEM.get());
                         output.accept(NCBlockItems.MECHANICAL_SINTERER_ITEM.get());
+                        output.accept(NCBlockItems.ENERGY_STORAGE_ITEM.get());
+                        output.accept(NCBlockItems.SOLDERING_BENCH_ITEM.get());
                         output.accept(NCBlockItems.CHEMICAL_MIXER_ITEM.get());
                         output.accept(NCBlockItems.CENTRIFUGE_ITEM.get());
                         output.accept(NCBlockItems.DISTILLATION_COLUMN_BASE_ITEM.get());
@@ -35,10 +37,16 @@ public class NCCreativeTabs {
                         output.accept(NCBlockItems.OXIDATION_CHAMBER_ITEM.get());
                         output.accept(NCBlockItems.PYROLYSIS_OVEN_ITEM.get());
                         output.accept(NCBlockItems.FLUID_TANK_ITEM.get());
+                        output.accept(NCBlockItems.STEAM_TURBINE_CASING_ITEM.get());
+                        output.accept(NCBlockItems.STEAM_VALVE_ITEM.get());
+                        output.accept(NCBlockItems.STEAM_TURBOGENERATOR_ITEM.get());
+                        output.accept(NCBlockItems.STEAM_TURBINE_ROTOR_ITEM.get());
+                        output.accept(NCItems.STEAM_TURBINE_BLADE.get());
                         output.accept(NCBlockItems.MACHINE_FRAME_ITEM.get());
                         output.accept(NCBlockItems.ADVANCED_MACHINE_FRAME_ITEM.get());
                         output.accept(NCBlockItems.COPPER_CABLE_ITEM.get());
                         output.accept(NCBlockItems.INSULATED_COPPER_CABLE.get());
+                        output.accept(NCBlockItems.ASHEN_CLOVER_ITEM.get());
                         output.accept(NCBlockItems.HEVEA_LOG_ITEM.get());
                         output.accept(NCBlockItems.HEVEA_WOOD_ITEM.get());
                         output.accept(NCBlockItems.STRIPPED_HEVEA_LOG_ITEM.get());
@@ -58,9 +66,12 @@ public class NCCreativeTabs {
                         output.accept(NCBlockItems.HEVEA_SAPLING_ITEM.get());
                         output.accept(NCBlockItems.TIN_ORE_ITEM.get());
                         output.accept(NCBlockItems.LEAD_ORE_ITEM.get());
+                        output.accept(NCBlockItems.SILVER_ORE_ITEM.get());
                         output.accept(NCBlockItems.DEEPSLATE_TIN_ORE_ITEM.get());
                         output.accept(NCBlockItems.DEEPSLATE_LEAD_ORE_ITEM.get());
+                        output.accept(NCBlockItems.DEEPSLATE_SILVER_ORE_ITEM.get());
                         output.accept(NCBlockItems.DEEPSLATE_URANIUM_ORE_ITEM.get());
+                        output.accept(NCBlockItems.DEEPSLATE_THORIUM_ORE_ITEM.get());
                         output.accept(NCBlockItems.RAW_TIN_BLOCK_ITEM.get());
                         output.accept(NCBlockItems.RAW_LEAD_BLOCK_ITEM.get());
                         output.accept(NCBlockItems.TIN_BLOCK_ITEM.get());
@@ -75,11 +86,13 @@ public class NCCreativeTabs {
                     .displayItems((p, output) -> {
                         output.accept(NCItems.RAW_TIN.get());
                         output.accept(NCItems.RAW_LEAD.get());
+                        output.accept(NCItems.RAW_SILVER.get());
                         output.accept(NCItems.RAW_URANIUM.get());
                         output.accept(NCItems.RAW_THORIUM.get());
                         output.accept(NCItems.TIN_INGOT.get());
                         output.accept(NCItems.LEAD_INGOT.get());
                         output.accept(NCItems.SILVER_INGOT.get());
+                        output.accept(NCItems.SILICON.get());
                         output.accept(NCItems.MOLYBDENUM_INGOT.get());
                         output.accept(NCItems.URANIUM_INGOT.get());
                         output.accept(NCItems.THORIUM_232_INGOT.get());
@@ -94,6 +107,7 @@ public class NCCreativeTabs {
                         output.accept(NCItems.LEAD_DUST.get());
                         output.accept(NCItems.URANIUM_DUST.get());
 
+                        output.accept(NCItems.TIN_NUGGET.get());
                         output.accept(NCItems.SILVER_NUGGET.get());
                         output.accept(NCItems.MOLYBDENUM_NUGGET.get());
                         output.accept(NCItems.RHODIUM_NUGGET.get());
@@ -104,6 +118,7 @@ public class NCCreativeTabs {
                         output.accept(NCItems.COPPER_PLATE.get());
                         output.accept(NCItems.IRON_PLATE.get());
                         output.accept(NCItems.LEAD_PLATE.get());
+                        output.accept(NCItems.GOLD_PLATE.get());
                         output.accept(NCItems.BRONZE_PLATE.get());
                         output.accept(NCItems.STEEL_PLATE.get());
                         output.accept(NCItems.TIN_SHELL.get());
@@ -111,7 +126,13 @@ public class NCCreativeTabs {
                         output.accept(NCItems.IRON_SHELL.get());
                         output.accept(NCItems.STEEL_SHELL.get());
                         output.accept(NCItems.COPPER_WIRE.get());
+                        output.accept(NCItems.GOLD_WIRE.get());
                         output.accept(NCItems.COPPER_COIL.get());
+                        output.accept(NCItems.CAPACITOR.get());
+                        output.accept(NCItems.HIGH_VOLTAGE_CAPACITOR.get());
+                        output.accept(NCItems.SILICON_CHIP.get());
+                        output.accept(NCItems.MICROPROCESSOR.get());
+                        output.accept(NCItems.PRINTED_CIRCUIT_BOARD.get());
                         output.accept(NCItems.CIRCUIT.get());
                         output.accept(NCItems.ADVANCED_CIRCUIT.get());
                         output.accept(NCItems.TIN_CATALYST.get());
@@ -124,8 +145,10 @@ public class NCCreativeTabs {
                         output.accept(NCItems.RUBBER.get());
                         output.accept(NCItems.BAKELITE.get());
                         output.accept(NCItems.PLASTIC_SHEET.get());
+                        output.accept(NCItems.STEAM_TURBINE_BLADE.get());
                         output.accept(NCItems.COAL_COKE.get());
                         output.accept(NCItems.PETROLEUM_COKE.get());
+                        output.accept(NCItems.METALLIC_ASH.get());
                         output.accept(NCItems.URANIUM_OXIDE.get());
                         output.accept(NCItems.DEPLETED_URANYL_NITRATE.get());
                         output.accept(NCItems.URANYL_NITRATE.get());
@@ -158,8 +181,9 @@ public class NCCreativeTabs {
                         output.accept(NCItems.NETHERITE_KNIFE.get());
                         output.accept(NCItems.BATTERY.get());
                         ItemStack chargedBattery = new ItemStack(NCItems.BATTERY.get());
-                        chargedBattery.getOrCreateTag().putInt("energy", 2000);
+                        chargedBattery.getOrCreateTag().putInt("energy", 10000);
                         output.accept(chargedBattery);
+                        output.accept(NCItems.STEAM_TURBINE_BLADE.get());
                         output.accept(NCItems.ANTI_RADIATION_HELMET.get());
                         output.accept(NCItems.ANTI_RADIATION_CHESTPLATE.get());
                         output.accept(NCItems.ANTI_RADIATION_LEGGINGS.get());

@@ -1,0 +1,16 @@
+{
+  "type": "nuclearisticcore:chemical_mixing",
+  "inputFluids": {
+    "input_0": {
+      "fluid": "nuclearisticcore:nitrogen"
+    },
+    "input_1": {
+      "fluid": "nuclearisticcore:oxygen",
+      "amount": 200
+    }
+  },
+  "outputFluid": {
+    "fluid": "nuclearisticcore:nitrogen_dioxide",
+    "count": 200
+  }
+}

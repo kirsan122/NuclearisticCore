@@ -1,0 +1,12 @@
+{
+  "parent": "block/cube",
+  "textures": {
+    "particle": "nuclearisticcore:block/energy_storage/energy_storage_top",
+    "up": "nuclearisticcore:block/energy_storage/energy_storage_top",
+    "down": "nuclearisticcore:block/energy_storage/energy_storage_bottom",
+    "north": "nuclearisticcore:block/energy_storage/energy_storage_front",
+    "south": "nuclearisticcore:block/energy_storage/energy_storage_back",
+    "east": "nuclearisticcore:block/energy_storage/energy_storage_side",
+    "west": "nuclearisticcore:block/energy_storage/energy_storage_side"
+  }
+}

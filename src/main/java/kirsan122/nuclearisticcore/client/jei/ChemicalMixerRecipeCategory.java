@@ -1,31 +1,23 @@
 package kirsan122.nuclearisticcore.client.jei;
 
-import kirsan122.nuclearisticcore.NuclearisticCore;
 import kirsan122.nuclearisticcore.client.gui.GuiData;
 import kirsan122.nuclearisticcore.client.gui.screens.ChemicalMixerScreen;
 import kirsan122.nuclearisticcore.common.blockEntity.machines.ChemicalMixerBlockEntity;
 import kirsan122.nuclearisticcore.common.inventory.SizedIngredient;
-import kirsan122.nuclearisticcore.common.recipe.ChemicalMixerRecipe;
+import kirsan122.nuclearisticcore.common.recipe.ChemicalMixingRecipe;
 import kirsan122.nuclearisticcore.common.util.JeiUtils;
-import mezz.jei.api.constants.VanillaTypes;
 import mezz.jei.api.forge.ForgeTypes;
 import mezz.jei.api.gui.builder.IRecipeLayoutBuilder;
-import mezz.jei.api.gui.drawable.IDrawable;
 import mezz.jei.api.gui.handlers.IGuiContainerHandler;
 import mezz.jei.api.gui.ingredient.IRecipeSlotsView;
 import mezz.jei.api.helpers.IGuiHelper;
 import mezz.jei.api.recipe.IFocusGroup;
 import mezz.jei.api.recipe.RecipeIngredientRole;
-import mezz.jei.api.recipe.RecipeType;
-import mezz.jei.api.recipe.category.IRecipeCategory;
 import mezz.jei.api.runtime.IClickableIngredient;
 import net.minecraft.client.gui.GuiGraphics;
-import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.ItemStack;
 import net.minecraftforge.fluids.FluidStack;
 import org.jetbrains.annotations.NotNull;
-import org.jetbrains.annotations.Nullable;
 
 import java.util.Optional;
 
@@ -34,54 +26,23 @@ import java.util.Optional;
  * Data: 31.10.2026,
  * Time: 10:31
  */
-@SuppressWarnings("removal")
-public class ChemicalMixerRecipeCategory implements IRecipeCategory<ChemicalMixerRecipe> {
-    public static final ResourceLocation UID = new ResourceLocation(NuclearisticCore.MOD_ID, "chemical_mixing");
-    public static final RecipeType<ChemicalMixerRecipe> TYPE = new RecipeType<>(UID, ChemicalMixerRecipe.class);
-    private static final ResourceLocation TEXTURE = new ResourceLocation(NuclearisticCore.MOD_ID, "textures/gui/jei/chemical_mixer.png");
-
-    private final IDrawable background;
-    private final IDrawable icon;
-
+public class ChemicalMixerRecipeCategory extends UniversalRecipeCategory<ChemicalMixingRecipe> {
     public ChemicalMixerRecipeCategory(IGuiHelper helper, ItemStack icon) {
-        this.background = helper.createDrawable(TEXTURE, 0, 0, 135, 42);
-        this.icon = helper.createDrawableIngredient(VanillaTypes.ITEM_STACK, icon);
+        super(helper, icon, ChemicalMixingRecipe.class, "chemical_mixing", "textures/gui/jei/chemical_mixer.png", 0, 0, 135, 42);
     }
 
     @Override
-    public RecipeType<ChemicalMixerRecipe> getRecipeType() {
-        return TYPE;
-    }
-
-    @Override
-    public @Nullable IDrawable getBackground() {
-        return background;
-    }
-
-    @Override
-    public Component getTitle() {
-        return Component.translatable("jei.nuclearisticcore.chemical_mixing");
-    }
-
-    @Override
-    public IDrawable getIcon() {
-        return this.icon;
-    }
-
-    @Override
-    public void draw(ChemicalMixerRecipe recipe, IRecipeSlotsView recipeSlotsView, @NotNull GuiGraphics graphics, double mouseX, double mouseY) {
+    public void draw(ChemicalMixingRecipe recipe, IRecipeSlotsView recipeSlotsView, @NotNull GuiGraphics graphics, double mouseX, double mouseY) {
         graphics.blit(GuiData.DIVISIONS_3, 4, 4, 0, 0, 16, 34, 16, 34);
         graphics.blit(GuiData.DIVISIONS_3, 22, 4, 0, 0, 16, 34, 16, 34);
         graphics.blit(GuiData.DIVISIONS_3, 94, 4, 0, 0, 16, 34, 16, 34);
     }
 
     @Override
-    public void setRecipe(IRecipeLayoutBuilder builder, ChemicalMixerRecipe recipe, IFocusGroup focuses) {
+    public void setRecipe(IRecipeLayoutBuilder builder, ChemicalMixingRecipe recipe, IFocusGroup focuses) {
         SizedIngredient inputIng = recipe.ingredient();
         if (inputIng != null && inputIng != SizedIngredient.EMPTY && inputIng.getSizedStacks().length > 0) {
-            var inputSlot = builder.addSlot(RecipeIngredientRole.INPUT, 42, 13)
-                    .addItemStacks(java.util.List.of(inputIng.getSizedStacks()));
-            JeiUtils.applyCountRendererIfNeeded(inputSlot, inputIng.count());
+            JeiUtils.addSizedInputSlot(builder, recipe.ingredient(), 42, 13);
         }
 
         ItemStack outputItem = recipe.resultItem();

@@ -1,0 +1,8 @@
+{
+  "variants": {
+    "facing=north": { "model": "nuclearisticcore:block/steam_turbine/steam_turbine_rotor" },
+    "facing=south": { "model": "nuclearisticcore:block/steam_turbine/steam_turbine_rotor", "y": 180 },
+    "facing=west":  { "model": "nuclearisticcore:block/steam_turbine/steam_turbine_rotor", "y": 270 },
+    "facing=east":  { "model": "nuclearisticcore:block/steam_turbine/steam_turbine_rotor", "y": 90 }
+  }
+}

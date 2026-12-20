@@ -138,16 +138,6 @@ public class FluidObject {
 
     @Nullable
     public Item getBucket() {
-
-
-
-
-
         return (this.bucket != null) ? this.bucket.get() : null;
-    }
-
-
-    public void setFluidColor(int newColor) {
-        this.color = newColor;
     }
 }

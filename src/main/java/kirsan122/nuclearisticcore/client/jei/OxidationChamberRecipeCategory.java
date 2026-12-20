@@ -2,7 +2,7 @@ package kirsan122.nuclearisticcore.client.jei;
 
 import kirsan122.nuclearisticcore.client.gui.screens.OxidationChamberScreen;
 import kirsan122.nuclearisticcore.common.blockEntity.machines.OxidationChamberBlockEntity;
-import kirsan122.nuclearisticcore.common.recipe.OxidationChamberRecipe;
+import kirsan122.nuclearisticcore.common.recipe.OxidationRecipe;
 import kirsan122.nuclearisticcore.common.util.JeiUtils;
 import mezz.jei.api.gui.builder.IRecipeLayoutBuilder;
 import mezz.jei.api.gui.drawable.IDrawableAnimated;
@@ -24,23 +24,23 @@ import java.util.Optional;
  * Data: 01.12.2026,
  * Time: 15:18
  */
-public class OxidationChamberRecipeCategory extends UniversalRecipeCategory<OxidationChamberRecipe> {
+public class OxidationChamberRecipeCategory extends UniversalRecipeCategory<OxidationRecipe> {
     private final IDrawableAnimated arrow;
 
     public OxidationChamberRecipeCategory(IGuiHelper helper, ItemStack icon) {
-        super(helper, icon, OxidationChamberRecipe.class, "oxidation", "textures/gui/jei/oxidtion_chamber.png", 0, 0, 85, 56);
+        super(helper, icon, OxidationRecipe.class, "oxidation", "textures/gui/jei/oxidation_chamber.png", 0, 0, 90, 56);
         IDrawableStatic staticArrow = helper.createDrawable(TEXTURE, 90, 0, 22, 8);
         this.arrow = helper.createAnimatedDrawable(staticArrow, 200, IDrawableAnimated.StartDirection.BOTTOM, false);
     }
 
     @Override
-    public void draw(@NotNull OxidationChamberRecipe recipe, @NotNull IRecipeSlotsView recipeSlotsView, @NotNull GuiGraphics graphics, double mouseX, double mouseY) {
+    public void draw(@NotNull OxidationRecipe recipe, @NotNull IRecipeSlotsView recipeSlotsView, @NotNull GuiGraphics graphics, double mouseX, double mouseY) {
         arrow.draw(graphics, 42, 24);
         graphics.blit(TEXTURE, 3, 8, 90, 0, 22, 8);
     }
 
     @Override
-    public void setRecipe(IRecipeLayoutBuilder builder, OxidationChamberRecipe recipe, @NotNull IFocusGroup focuses) {
+    public void setRecipe(IRecipeLayoutBuilder builder, OxidationRecipe recipe, @NotNull IFocusGroup focuses) {
         builder.addSlot(RecipeIngredientRole.INPUT, 3, 2)
                 .addFluidStack(recipe.inputFluid().getFluid(), recipe.inputFluid().getAmount())
                 .setFluidRenderer(recipe.inputFluid().getAmount(), false, 16, 52);

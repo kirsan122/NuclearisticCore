@@ -23,11 +23,10 @@ public class NCItemModelGenerator extends ItemModelProvider {
 
     @Override
     protected void registerModels() {
-    //    generateNugget(NCItems.THORIUM_232_NUGGET);
-        nugget(NCItems.MOLYBDENUM_NUGGET);
-        ingot(NCItems.MOLYBDENUM_INGOT);
+        // nugget(NCItems.THORIUM_232_NUGGET);
 
     }
+
     public ItemModelBuilder nugget(RegistryObject<Item> item) {
         return generate(item, "nuggets");
     }

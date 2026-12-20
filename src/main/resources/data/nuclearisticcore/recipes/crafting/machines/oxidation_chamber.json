@@ -1,0 +1,33 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "FRF",
+    "CMC",
+    "BPB"
+  ],
+  "key": {
+    "M": {
+      "item": "nuclearisticcore:advanced_machine_frame"
+    },
+    "P": {
+      "tag": "forge:circuits/advanced"
+    },
+    "C": {
+      "tag": "forge:ingots/steel"
+    },
+    "R": {
+      "item": "nuclearisticcore:steel_shell"
+    },
+    "F": {
+      "item": "nuclearisticcore:plastic_sheet"
+    },
+    "B": {
+      "tag": "forge:plates/bronze"
+    }
+  },
+  "result": {
+    "item": "nuclearisticcore:oxidation_chamber"
+  },
+  "show_notification": true
+}

@@ -50,8 +50,20 @@ public class NCMenus {
     public static final RegistryObject<MenuType<PyrolysisOvenMenu>> PYROLYSIS_OVEN_MENU = MENUS.register("pyrolysis_oven_menu",
             () -> IForgeMenuType.create(PyrolysisOvenMenu::new));
 
-    public static final RegistryObject<MenuType<CentrifugeMenu>> CENTRIFUGE_MENU = MENUS.register("centrifuge_menu_menu",
+    public static final RegistryObject<MenuType<CentrifugeMenu>> CENTRIFUGE_MENU = MENUS.register("centrifuge_menu",
             () -> IForgeMenuType.create(CentrifugeMenu::new));
+
+    public static final RegistryObject<MenuType<OxidationChamberMenu>> OXIDATION_CHAMBER_MENU = MENUS.register("oxidation_chamber_menu",
+            () -> IForgeMenuType.create(OxidationChamberMenu::new));
+
+    public static final RegistryObject<MenuType<SolderingBenchMenu>> SOLDERING_BENCH_MENU = MENUS.register("soldering_bench_menu",
+            () -> IForgeMenuType.create(SolderingBenchMenu::new));
+
+    public static final RegistryObject<MenuType<SteamTurbineMenu>> STEAM_TURBINE_MENU = MENUS.register("steam_turbine_menu",
+            () -> IForgeMenuType.create(SteamTurbineMenu::new));
+
+    public static final RegistryObject<MenuType<EnergyStorageMenu>> ENERGY_STORAGE_MENU = MENUS.register("energy_storage_menu",
+            () -> IForgeMenuType.create(EnergyStorageMenu::new));
 
     public static void register(IEventBus eventBus) {
         MENUS.register(eventBus);

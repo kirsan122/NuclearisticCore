@@ -2,15 +2,22 @@ package kirsan122.nuclearisticcore.common.init;
 
 import kirsan122.nuclearisticcore.common.block.FluidTankBlock;
 import kirsan122.nuclearisticcore.common.block.machines.*;
-import kirsan122.nuclearisticcore.common.block.machines.distillation_column.DistillationColumnBaseBlock;
-import kirsan122.nuclearisticcore.common.block.machines.distillation_column.DistillationComponentBlock;
-import kirsan122.nuclearisticcore.common.block.machines.distillation_column.DistillationComponentBlockType;
+import kirsan122.nuclearisticcore.common.block.machines.multiblock.distillation_column.DistillationColumnBaseBlock;
+import kirsan122.nuclearisticcore.common.block.machines.multiblock.distillation_column.DistillationComponentBlock;
+import kirsan122.nuclearisticcore.common.block.machines.multiblock.distillation_column.DistillationComponentBlockType;
+import kirsan122.nuclearisticcore.common.block.machines.multiblock.steam_turbine.SteamTurbineCasingBlock;
+import kirsan122.nuclearisticcore.common.block.machines.multiblock.steam_turbine.SteamTurbineRotorBlock;
+import kirsan122.nuclearisticcore.common.block.machines.multiblock.steam_turbine.SteamTurbogeneratorBlock;
+import kirsan122.nuclearisticcore.common.block.machines.multiblock.steam_turbine.SteamValveBlock;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.RotatedPillarBlock;
 import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.material.MapColor;
 import net.minecraftforge.registries.RegistryObject;
+
+import java.util.Locale;
 
 import static kirsan122.nuclearisticcore.common.init.NCBlocks.register;
 
@@ -66,6 +73,24 @@ public class NCMachineBlocks {
 
     public static final RegistryObject<Block> OXIDATION_CHAMBER = register("oxidation_chamber",
             () -> new OxidationChamberBlock(props()));
+
+    public static final RegistryObject<Block> SOLDERING_BENCH = register("soldering_bench",
+            () -> new SolderingBenchBlock(props()));
+
+    public static final RegistryObject<Block> STEAM_TURBINE_CASING = register("steam_turbine_casing",
+            () -> new SteamTurbineCasingBlock(props()));
+
+    public static final RegistryObject<Block> STEAM_VALVE = register("steam_valve",
+            () -> new SteamValveBlock(props()));
+
+    public static final RegistryObject<Block> STEAM_TURBINE_ROTOR = register("steam_turbine_rotor",
+            () -> new SteamTurbineRotorBlock(props()));
+
+    public static final RegistryObject<Block> STEAM_TURBOGENERATOR = register("steam_turbogenerator",
+            () -> new SteamTurbogeneratorBlock(props()));
+
+    public static final RegistryObject<Block> ENERGY_STORAGE = register("energy_storage",
+            () -> new EnergyStorageBlock(1000000, 500, props()));
 
     static void r() {}
 }

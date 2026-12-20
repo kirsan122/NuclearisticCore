@@ -38,16 +38,20 @@ public record SizedIngredient(Ingredient ingredient, int count) implements Predi
     }
 
     public JsonElement toJson() {
-
         JsonElement element = this.ingredient.toJson();
-        JsonObject jsonObject = element.getAsJsonObject();
-
-
         if (this.count > 1) {
-            jsonObject.addProperty("count", this.count);
+            if (element.isJsonObject()) {
+                element.getAsJsonObject().addProperty("count", this.count);
+            } else {
+                JsonObject wrapper = new JsonObject();
+                wrapper.add("ingredient", element);
+                wrapper.addProperty("count", this.count);
+                return wrapper;
+            }
         }
-        return jsonObject;
+        return element;
     }
+
 
     public void toNetwork(FriendlyByteBuf buffer) {
         this.ingredient.toNetwork(buffer);

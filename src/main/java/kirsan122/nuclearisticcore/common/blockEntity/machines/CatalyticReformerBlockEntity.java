@@ -7,7 +7,7 @@ import kirsan122.nuclearisticcore.common.init.NCBlockEntities;
 import kirsan122.nuclearisticcore.common.init.NCRecipes;
 import kirsan122.nuclearisticcore.common.inventory.CatalyticReformerMenu;
 import kirsan122.nuclearisticcore.common.item.upgrades.EnergyUpgradeItem;
-import kirsan122.nuclearisticcore.common.recipe.CatalyticReformerRecipe;
+import kirsan122.nuclearisticcore.common.recipe.CatalyticReformingRecipe;
 import kirsan122.nuclearisticcore.common.util.NCTags;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -43,7 +43,7 @@ import java.util.Set;
  * Data: 23.10.2026,
  * Time: 18:16
  */
-public class CatalyticReformerBlockEntity extends CachedRecipeBlockEntity implements MenuProvider, ISpeedUpgrade, IEnergyUpgrade {
+public class CatalyticReformerBlockEntity extends CachedRecipeBlockEntity<CatalyticReformingRecipe> implements MenuProvider, ISpeedUpgrade, IEnergyUpgrade {
     private final int maxCapacity = 8000;
     protected final ContainerData data;
 
@@ -123,9 +123,32 @@ public class CatalyticReformerBlockEntity extends CachedRecipeBlockEntity implem
         return 0;
     }
 
-    private Optional<CatalyticReformerRecipe> getCurrentRecipe() {
-        CatalyticReformerRecipe recipe = getCachedRecipe(
-                CatalyticReformerRecipe.class,
+    public static void tick(Level level, BlockPos pos, BlockState state, CatalyticReformerBlockEntity entity) {
+        entity.tick(45, entity.tanks[0], level, pos, state, () -> {
+            drainItemToTank(entity.tanks[0], entity.itemHandler, 1, 1, entity);
+            fillItemFromTank(entity.tanks[1], entity.itemHandler, 2, 2, entity);
+            fillItemFromTank(entity.tanks[2], entity.itemHandler, 3, 3, entity);
+            chargeFromEnergySlot(entity.energyStorage, entity.itemHandler, 4, entity);
+        });
+    }
+
+    @Override
+    protected void craft(CatalyticReformingRecipe recipe) {
+        tanks[0].drain(recipe.inputFluid().getAmount(), IFluidHandler.FluidAction.EXECUTE);
+
+        FluidStack[] outputs = recipe.outputFluids();
+        if (outputs.length > 0 && outputs[0] != null && !outputs[0].isEmpty()) {
+            tanks[1].fill(outputs[0].copy(), IFluidHandler.FluidAction.EXECUTE);
+        }
+        if (outputs.length > 1 && outputs[1] != null && !outputs[1].isEmpty()) {
+            tanks[2].fill(outputs[1].copy(), IFluidHandler.FluidAction.EXECUTE);
+        }
+    }
+
+    @Override
+    protected Optional<CatalyticReformingRecipe> getCurrentRecipe() {
+        CatalyticReformingRecipe recipe = getCachedRecipe(
+                CatalyticReformingRecipe.class,
                 List.of(tanks[0].getFluid(), itemHandler.getStackInSlot(0)),
                 () -> {
                     FluidStack currentFluid = tanks[0].getFluid();
@@ -134,8 +157,8 @@ public class CatalyticReformerBlockEntity extends CachedRecipeBlockEntity implem
                     int currentTier = getCatalystTierFromSlot();
                     if (currentTier <= 0) return null;
 
-                    return this.level.getRecipeManager()
-                            .getAllRecipesFor(NCRecipes.CATALYTIC_REFORMER_TYPE.get())
+                    return level.getRecipeManager()
+                            .getAllRecipesFor(NCRecipes.CATALYTIC_REFORMING.get())
                             .stream()
                             .filter(r -> r.inputFluid().isFluidEqual(currentFluid) && currentTier >= r.catalystTier())
                             .findFirst()
@@ -145,52 +168,10 @@ public class CatalyticReformerBlockEntity extends CachedRecipeBlockEntity implem
         return Optional.ofNullable(recipe);
     }
 
-    public static void tick(Level level, BlockPos pos, BlockState state, CatalyticReformerBlockEntity entity) {
-        if (level.isClientSide) return;
+    @Override
+    protected boolean canOutput(CatalyticReformingRecipe recipe) {
+        var outputs = recipe.outputFluids();
 
-        drainItemToTank(entity.tanks[0], entity.itemHandler, 1, 1, entity);
-        fillItemFromTank(entity.tanks[1], entity.itemHandler, 2, 2, entity);
-        fillItemFromTank(entity.tanks[2], entity.itemHandler, 3, 3, entity);
-        chargeFromEnergySlot(entity.energyStorage, entity.itemHandler, 4, entity);
-
-        entity.energyStorage.setCapacity(EnergyUpgradeItem.getMaxEnergy(entity));
-
-        var inputTank = entity.tanks[0];
-
-        if (inputTank.isEmpty()) {
-            return;
-        }
-
-        boolean canWork = true;
-        if (entity.isRedstoneConfigurable()) {
-            assert entity.redstoneComp != null;
-            canWork = entity.redstoneComp.getRedstoneMode().canWork(level.hasNeighborSignal(pos));
-        }
-        if (canWork) {
-            Optional<CatalyticReformerRecipe> recipeOpt = entity.getCurrentRecipe();
-            if (recipeOpt.isPresent()) {
-                CatalyticReformerRecipe recipe = recipeOpt.get();
-                if (inputTank.getFluidAmount() >= recipe.inputFluid().getAmount() && entity.canOutput(recipe.outputFluids()) && entity.energyStorage.getEnergyStored() >= 45) {
-
-                    entity.energyStorage.extractEnergy(45, false);
-
-                    inputTank.drain(recipe.inputFluid().getAmount(), IFluidHandler.FluidAction.EXECUTE);
-
-                    FluidStack[] outputs = recipe.outputFluids();
-                    if (outputs.length > 0 && outputs[0] != null && !outputs[0].isEmpty()) {
-                        entity.tanks[1].fill(outputs[0].copy(), IFluidHandler.FluidAction.EXECUTE);
-                    }
-                    if (outputs.length > 1 && outputs[1] != null && !outputs[1].isEmpty()) {
-                        entity.tanks[2].fill(outputs[1].copy(), IFluidHandler.FluidAction.EXECUTE);
-                    }
-
-                    setChanged(level, pos, state);
-                }
-            }
-        }
-    }
-
-    private boolean canOutput(FluidStack[] outputs) {
         if (outputs == null || outputs.length == 0) return true;
 
         if (outputs[0] != null && !outputs[0].isEmpty()) {

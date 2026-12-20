@@ -1,60 +1,29 @@
 package kirsan122.nuclearisticcore.client.jei;
 
-import kirsan122.nuclearisticcore.NuclearisticCore;
-import kirsan122.nuclearisticcore.client.gui.GuiData;
-import kirsan122.nuclearisticcore.common.recipe.CrusherRecipe;
-import mezz.jei.api.constants.VanillaTypes;
+import kirsan122.nuclearisticcore.common.recipe.CrushingRecipe;
 import mezz.jei.api.gui.builder.IRecipeLayoutBuilder;
-import mezz.jei.api.gui.builder.ITooltipBuilder;
-import mezz.jei.api.gui.drawable.IDrawable;
 import mezz.jei.api.gui.drawable.IDrawableAnimated;
 import mezz.jei.api.gui.drawable.IDrawableStatic;
 import mezz.jei.api.gui.ingredient.IRecipeSlotsView;
 import mezz.jei.api.helpers.IGuiHelper;
 import mezz.jei.api.recipe.IFocusGroup;
 import mezz.jei.api.recipe.RecipeIngredientRole;
-import mezz.jei.api.recipe.RecipeType;
-import mezz.jei.api.recipe.category.IRecipeCategory;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.ItemStack;
-import org.jetbrains.annotations.NotNull;
-import org.jetbrains.annotations.Nullable;
 
-import java.util.ArrayList;
-import java.util.List;
-
-@SuppressWarnings("removal")
-public class CrusherRecipeCategory implements IRecipeCategory<CrusherRecipe> {
-    public static final ResourceLocation UID = new ResourceLocation(NuclearisticCore.MOD_ID, "crushing");
-    public static final RecipeType<CrusherRecipe> TYPE = new RecipeType<>(UID, CrusherRecipe.class);
-    private static final ResourceLocation TEXTURE = new ResourceLocation(NuclearisticCore.MOD_ID, "textures/gui/crusher_gui.png");
-    private final IDrawable background;
-    private final IDrawable icon;
+public class CrusherRecipeCategory extends UniversalRecipeCategory<CrushingRecipe> {
     private final IDrawableAnimated arrow;
 
     public CrusherRecipeCategory(IGuiHelper helper, ItemStack icon) {
-        this.background = helper.createDrawable(TEXTURE, 7, 13, 162, 65);
-        this.icon = helper.createDrawableIngredient(VanillaTypes.ITEM_STACK, icon);
+        super(helper, icon, CrushingRecipe.class, "crushing", "textures/gui/crusher_gui.png", 7, 13, 162, 65);
 
         IDrawableStatic staticArrow = helper.createDrawable(TEXTURE, 176, 14, 24, 17);
         this.arrow = helper.createAnimatedDrawable(staticArrow, 180, IDrawableAnimated.StartDirection.LEFT, false);
     }
 
     @Override
-    public RecipeType<CrusherRecipe> getRecipeType() { return TYPE; }
-    @Override
-    public @Nullable IDrawable getBackground() {
-        return background;
-    }
-    @Override
-    public Component getTitle() { return Component.translatable("jei.nuclearisticcore.crushing"); }
-    @Override
-    public IDrawable getIcon() { return icon; }
-
-    @Override
-    public void setRecipe(IRecipeLayoutBuilder builder, CrusherRecipe recipe, IFocusGroup focuses) {
+    public void setRecipe(IRecipeLayoutBuilder builder, CrushingRecipe recipe, IFocusGroup focuses) {
         builder.addSlot(RecipeIngredientRole.INPUT, 49, 4)
                 .addIngredients(recipe.getIngredients().get(0));
 
@@ -73,7 +42,7 @@ public class CrusherRecipeCategory implements IRecipeCategory<CrusherRecipe> {
     }
 
     @Override
-    public void draw(CrusherRecipe recipe, IRecipeSlotsView recipeSlotsView, GuiGraphics graphics, double mouseX, double mouseY) {
+    public void draw(CrushingRecipe recipe, IRecipeSlotsView recipeSlotsView, GuiGraphics graphics, double mouseX, double mouseY) {
         arrow.draw(graphics, 72, 22);
     }
 }

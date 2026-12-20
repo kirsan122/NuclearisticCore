@@ -3,9 +3,9 @@ package kirsan122.nuclearisticcore.client.jei;
 import kirsan122.nuclearisticcore.NuclearisticCore;
 import kirsan122.nuclearisticcore.client.gui.screens.PyrolysisOvenScreen;
 import kirsan122.nuclearisticcore.common.blockEntity.machines.PyrolysisOvenBlockEntity;
-import kirsan122.nuclearisticcore.common.recipe.FluidPyrolysisOvenRecipe;
-import kirsan122.nuclearisticcore.common.recipe.PyrolysisRecipe;
-import kirsan122.nuclearisticcore.common.recipe.SolidPyrolysisOvenRecipe;
+import kirsan122.nuclearisticcore.common.recipe.FluidPyrolysisRecipe;
+import kirsan122.nuclearisticcore.common.recipe.BasePyrolysisRecipe;
+import kirsan122.nuclearisticcore.common.recipe.SolidPyrolysisRecipe;
 import kirsan122.nuclearisticcore.common.util.JeiUtils;
 import kirsan122.nuclearisticcore.common.util.RenderUtils;
 import mezz.jei.api.constants.VanillaTypes;
@@ -36,10 +36,10 @@ import static kirsan122.nuclearisticcore.client.gui.screens.PyrolysisOvenScreen.
  * Data: 06.11.2026,
  * Time: 17:49
  */
-public class PyrolysisOvenRecipesCategory implements IRecipeCategory<PyrolysisRecipe> {
+public class PyrolysisOvenRecipesCategory implements IRecipeCategory<BasePyrolysisRecipe> {
     public static final ResourceLocation UID = new ResourceLocation(NuclearisticCore.MOD_ID, "pyrolysis");
 
-    public static final RecipeType<PyrolysisRecipe> TYPE = new RecipeType<>(UID, PyrolysisRecipe.class);
+    public static final RecipeType<BasePyrolysisRecipe> TYPE = new RecipeType<>(UID, BasePyrolysisRecipe.class);
 
     private final IDrawable icon;
 
@@ -48,7 +48,7 @@ public class PyrolysisOvenRecipesCategory implements IRecipeCategory<PyrolysisRe
     }
 
     @Override
-    public RecipeType<PyrolysisRecipe> getRecipeType() {
+    public RecipeType<BasePyrolysisRecipe> getRecipeType() {
         return TYPE;
     }
 
@@ -73,20 +73,20 @@ public class PyrolysisOvenRecipesCategory implements IRecipeCategory<PyrolysisRe
     }
 
     @Override
-    public void draw(PyrolysisRecipe recipe, IRecipeSlotsView recipeSlotsView, GuiGraphics graphics, double mouseX, double mouseY) {
-        if (recipe instanceof FluidPyrolysisOvenRecipe) {
+    public void draw(BasePyrolysisRecipe recipe, IRecipeSlotsView recipeSlotsView, GuiGraphics graphics, double mouseX, double mouseY) {
+        if (recipe instanceof FluidPyrolysisRecipe) {
             graphics.blit(GUI_FLUID_MODE, 0, 0, 47, 11, 82, 51);
             RenderUtils.drawTankDivisions(graphics, 6, 4);
             RenderUtils.drawTankDivisions(graphics, 60, 4);
-        } else if (recipe instanceof SolidPyrolysisOvenRecipe) {
+        } else if (recipe instanceof SolidPyrolysisRecipe) {
             graphics.blit(PyrolysisOvenScreen.GUI_SOLID_MODE, 0, 0, 56, 18, 82, 51);
             RenderUtils.drawTankDivisions(graphics, 3, 3);
         }
     }
 
     @Override
-    public void setRecipe(IRecipeLayoutBuilder builder, PyrolysisRecipe recipe, IFocusGroup focuses) {
-        if (recipe instanceof FluidPyrolysisOvenRecipe fluidRecipe) {
+    public void setRecipe(IRecipeLayoutBuilder builder, BasePyrolysisRecipe recipe, IFocusGroup focuses) {
+        if (recipe instanceof FluidPyrolysisRecipe fluidRecipe) {
             builder.addSlot(RecipeIngredientRole.INPUT, 6, 4)
                     .addIngredient(ForgeTypes.FLUID_STACK, fluidRecipe.input())
                     .setFluidRenderer(fluidRecipe.input().getAmount(), false, 16, 44);
@@ -95,7 +95,7 @@ public class PyrolysisOvenRecipesCategory implements IRecipeCategory<PyrolysisRe
                     .addIngredient(ForgeTypes.FLUID_STACK, fluidRecipe.output())
                     .setFluidRenderer(fluidRecipe.output().getAmount(), false, 16, 44);
 
-        } else if (recipe instanceof SolidPyrolysisOvenRecipe solidRecipe) {
+        } else if (recipe instanceof SolidPyrolysisRecipe solidRecipe) {
             FluidStack fluid = solidRecipe.inputFluid();
 
             if (fluid != null && !fluid.isEmpty()) {

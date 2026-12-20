@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "tag": "forge:ingots/gold"
+    },
+    {
+      "item": "nuclearisticcore:engineering_hammer"
+    }
+  ],
+  "result": {
+    "item": "nuclearisticcore:gold_plate"
+  },
+  "show_notification": true
+}

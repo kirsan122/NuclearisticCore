@@ -39,7 +39,9 @@ public class ElectrolyzerScreen extends UniversalScreen<ElectrolyzerMenu> {
 
     @Override
     public void render(@NotNull GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
+        renderBackground(graphics);
         super.render(graphics, mouseX, mouseY, partialTick);
+        renderTooltip(graphics, mouseX, mouseY);
 
         int x = leftPos;
         int y = topPos;

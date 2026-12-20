@@ -7,9 +7,11 @@ import kirsan122.nuclearisticcore.client.model.AntiRadiationHelmetModel;
 import kirsan122.nuclearisticcore.client.render.block.ClayBowlRenderer;
 import kirsan122.nuclearisticcore.client.render.block.FluidTankRenderer;
 import kirsan122.nuclearisticcore.client.render.entity.HeveaBoatRenderer;
+import kirsan122.nuclearisticcore.common.blockEntity.machines.multiblock.steam_turbine.SteamTurbogeneratorBlockEntity;
 import kirsan122.nuclearisticcore.common.entity.hevea.behavior.HeveaBoatDispenseBehavior;
 import kirsan122.nuclearisticcore.common.init.*;
 import kirsan122.nuclearisticcore.common.particle.LatexParticle;
+import kirsan122.nuclearisticcore.common.worldgen.feature.AshenCloverFeature;
 import kirsan122.nuclearisticcore.datagen.NCItemModelGenerator;
 import kirsan122.nuclearisticcore.network.NCPacketHandler;
 import net.minecraft.client.gui.screens.MenuScreens;
@@ -29,6 +31,8 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.level.FoliageColor;
 import net.minecraft.world.level.block.DispenserBlock;
 import net.minecraft.world.level.block.state.properties.WoodType;
+import net.minecraft.world.level.levelgen.feature.Feature;
+import net.minecraft.world.level.levelgen.feature.configurations.NoneFeatureConfiguration;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.client.event.EntityRenderersEvent;
 import net.minecraftforge.client.event.ModelEvent;
@@ -38,19 +42,28 @@ import net.minecraftforge.client.extensions.common.IClientFluidTypeExtensions;
 import net.minecraftforge.common.MinecraftForge;
 import net.minecraftforge.common.data.ExistingFileHelper;
 import net.minecraftforge.data.event.GatherDataEvent;
+import net.minecraftforge.event.server.ServerStoppedEvent;
 import net.minecraftforge.eventbus.api.IEventBus;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
 import net.minecraftforge.fml.event.lifecycle.FMLClientSetupEvent;
 import net.minecraftforge.fml.event.lifecycle.FMLCommonSetupEvent;
 import net.minecraftforge.fml.javafmlmod.FMLJavaModLoadingContext;
+import net.minecraftforge.registries.DeferredRegister;
 import net.minecraftforge.registries.ForgeRegistries;
 import net.minecraftforge.registries.MissingMappingsEvent;
+import net.minecraftforge.registries.RegistryObject;
 
 
 @Mod(NuclearisticCore.MOD_ID)
 public class NuclearisticCore {
     public static final String MOD_ID = "nuclearisticcore";
+
+    public static final DeferredRegister<Feature<?>> FEATURES =
+            DeferredRegister.create(ForgeRegistries.FEATURES, MOD_ID);
+
+    public static final RegistryObject<Feature<NoneFeatureConfiguration>> ASHEN_CLOVER =
+            FEATURES.register("ashen_clover", () -> new AshenCloverFeature(NoneFeatureConfiguration.CODEC));
 
     public NuclearisticCore() {
         IEventBus modEventBus = FMLJavaModLoadingContext.get().getModEventBus();
@@ -69,8 +82,13 @@ public class NuclearisticCore {
         NCEntities.register(modEventBus);
         NCPlacers.register(modEventBus);
         NCPacketHandler.register();
+        FEATURES.register(modEventBus);
 
         MinecraftForge.EVENT_BUS.register(this);
+        MinecraftForge.EVENT_BUS.addListener((ServerStoppedEvent event) -> {
+            SteamTurbogeneratorBlockEntity.clearAllParts();
+        });
+
     }
 
     private void registerMenusScreens(final FMLClientSetupEvent event) {
@@ -88,6 +106,10 @@ public class NuclearisticCore {
             MenuScreens.register(NCMenus.CHEMICAL_MIXER_MENU.get(), ChemicalMixerScreen::new);
             MenuScreens.register(NCMenus.PYROLYSIS_OVEN_MENU.get(), PyrolysisOvenScreen::new);
             MenuScreens.register(NCMenus.CENTRIFUGE_MENU.get(), CentrifugeScreen::new);
+            MenuScreens.register(NCMenus.OXIDATION_CHAMBER_MENU.get(), OxidationChamberScreen::new);
+            MenuScreens.register(NCMenus.SOLDERING_BENCH_MENU.get(), SolderingBenchScreen::new);
+            MenuScreens.register(NCMenus.STEAM_TURBINE_MENU.get(), SteamTurbineScreen::new);
+            MenuScreens.register(NCMenus.ENERGY_STORAGE_MENU.get(), EnergyStorageScreen::new);
         });
     }
 
@@ -186,7 +208,7 @@ public class NuclearisticCore {
                         });
                     }
                 }
-
+                ItemBlockRenderTypes.setRenderLayer(NCBlocks.ASHEN_CLOVER.get(), RenderType.cutout());
             });
         }
 

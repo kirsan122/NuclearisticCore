@@ -7,7 +7,9 @@ import kirsan122.nuclearisticcore.client.jei.*;
 import kirsan122.nuclearisticcore.common.init.NCBlockItems;
 import kirsan122.nuclearisticcore.common.init.NCMachineBlocks;
 import kirsan122.nuclearisticcore.common.init.NCRecipes;
-import kirsan122.nuclearisticcore.common.recipe.*;
+import kirsan122.nuclearisticcore.common.recipe.DistillationRecipe;
+import kirsan122.nuclearisticcore.common.recipe.GeneratorFuelRecipe;
+import kirsan122.nuclearisticcore.common.recipe.BasePyrolysisRecipe;
 import mezz.jei.api.IModPlugin;
 import mezz.jei.api.JeiPlugin;
 import mezz.jei.api.constants.RecipeTypes;
@@ -26,6 +28,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.Container;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.item.crafting.Recipe;
 import net.minecraft.world.item.crafting.RecipeManager;
 import net.minecraft.world.item.crafting.RecipeType;
@@ -37,11 +40,17 @@ import java.util.ArrayList;
 import java.util.List;
 
 @JeiPlugin
-public class NCJeiPlugin implements IModPlugin {
+public final class NCJeiPlugin implements IModPlugin {
+    record MachineEntry<T extends Recipe<C>, C extends Container, S extends AbstractContainerScreen<?>, RC extends UniversalRecipeCategory<T>>(
+            RC category,
+            RegistryObject<RecipeType<T>> vanillaRecipeType,
+            ItemLike icon,
+            Class<S> screenClass,
+            Rect2i clickArea
+    ) {
+    }
 
-    private CentrifugeRecipeCategory centrifugeRecipeCategory;
-    private CatalyticReformerRecipeCategory catalyticReformerRecipeCategory;
-    private OxidationChamberRecipeCategory oxidationChamberRecipeCategory;
+    private final List<MachineEntry<?, ?, ?, ?>> allMachines = new ArrayList<>();
 
     @Override
     public @NotNull ResourceLocation getPluginUid() {
@@ -51,63 +60,89 @@ public class NCJeiPlugin implements IModPlugin {
     @Override
     public void registerCategories(IRecipeCategoryRegistration registration) {
         IGuiHelper helper = registration.getJeiHelpers().getGuiHelper();
+        allMachines.clear();
 
-        centrifugeRecipeCategory = new CentrifugeRecipeCategory(registration.getJeiHelpers().getGuiHelper(), new ItemStack(NCBlockItems.CENTRIFUGE_ITEM.get()));
-        catalyticReformerRecipeCategory = new CatalyticReformerRecipeCategory(registration.getJeiHelpers().getGuiHelper(), new ItemStack(NCBlockItems.CATALYTIC_REFORMER_ITEM.get()));
-        oxidationChamberRecipeCategory = new OxidationChamberRecipeCategory(registration.getJeiHelpers().getGuiHelper(), new ItemStack(NCBlockItems.OXIDATION_CHAMBER_ITEM.get()));
-
-        allRecipes.clear();
-
-        allRecipes.add(new Test112<>(() -> new CentrifugeRecipeCategory(helper, new ItemStack(NCBlockItems.CENTRIFUGE_ITEM.get()))));
-
-        for (Test112<?> allRecipe : allRecipes) {
-            registration.addRecipeCategories(allRecipe.categoryClassName.get());
-        }
-
-        registration.addRecipeCategories(new CrusherRecipeCategory(
-                registration.getJeiHelpers().getGuiHelper(),
-                new ItemStack(NCMachineBlocks.CRUSHER.get())
+        allMachines.add(new MachineEntry<>(
+                new CentrifugeRecipeCategory(helper, new ItemStack(NCBlockItems.CENTRIFUGE_ITEM.get())),
+                NCRecipes.CENTRIFUGATION,
+                NCMachineBlocks.CENTRIFUGE.get(),
+                CentrifugeScreen.class,
+                new Rect2i(26, 13, 20, 28)                                                              // 5. Клик-зона стрелки
         ));
+        allMachines.add(new MachineEntry<>(
+                new CatalyticReformerRecipeCategory(helper, new ItemStack(NCBlockItems.CATALYTIC_REFORMER_ITEM.get())),
+                NCRecipes.CATALYTIC_REFORMING,
+                NCMachineBlocks.CATALYTIC_REFORMER.get(),
+                CatalyticReformerScreen.class,
+                new Rect2i(53, 47, 14, 4)
+        ));
+        allMachines.add(new MachineEntry<>(
+                new OxidationChamberRecipeCategory(helper, new ItemStack(NCBlockItems.OXIDATION_CHAMBER_ITEM.get())),
+                NCRecipes.OXIDATION,
+                NCMachineBlocks.OXIDATION_CHAMBER.get(),
+                OxidationChamberScreen.class,
+                new Rect2i(80, 34, 22, 7)
+        ));
+        allMachines.add(new MachineEntry<>(
+                new CrusherRecipeCategory(helper, new ItemStack(NCBlockItems.CRUSHER_ITEM.get())),
+                NCRecipes.CRUSHING,
+                NCMachineBlocks.CRUSHER.get(),
+                CrusherScreen.class,
+                new Rect2i(79, 35, 24, 24)
+        ));
+        allMachines.add(new MachineEntry<>(
+                new MechanicalSintererRecipeCategory(helper, new ItemStack(NCBlockItems.MECHANICAL_SINTERER_ITEM.get())),
+                NCRecipes.SINTERING,
+                NCMachineBlocks.MECHANICAL_SINTERER.get(),
+                MechanicalSintererScreen.class,
+                new Rect2i(75, 38, 22, 10)
+        ));
+        allMachines.add(new MachineEntry<>(
+                new ElectrolyzerRecipeCategory(helper, new ItemStack(NCBlockItems.ELECTROLYZER_ITEM.get())),
+                NCRecipes.ELECTROLYSIS,
+                NCMachineBlocks.ELECTROLYZER.get(),
+                ElectrolyzerScreen.class,
+                new Rect2i(29, 32, 42, 8)
+        ));
+        allMachines.add(new MachineEntry<>(
+                new FluidCoolerRecipeCategory(helper, new ItemStack(NCBlockItems.FLUID_COOLER_ITEM.get())),
+                NCRecipes.FLUID_COOLING,
+                NCMachineBlocks.FLUID_COOLER.get(),
+                FluidCoolerScreen.class,
+                new Rect2i(76, 40, 24, 8)
+        ));
+        allMachines.add(new MachineEntry<>(
+                new ChemicalMixerRecipeCategory(helper, new ItemStack(NCBlockItems.CHEMICAL_MIXER_ITEM.get())),
+                NCRecipes.CHEMICAL_MIXING,
+                NCMachineBlocks.CHEMICAL_MIXER.get(),
+                ChemicalMixerScreen.class,
+                new Rect2i(68, 43, 52, 17)
+        ));
+        allMachines.add(new MachineEntry<>(
+                new SolderingBenchRecipeCategory(helper, new ItemStack(NCBlockItems.SOLDERING_BENCH_ITEM.get())),
+                NCRecipes.SOLDERING,
+                NCMachineBlocks.SOLDERING_BENCH.get(),
+                SolderingBenchScreen.class,
+                new Rect2i(80, 38, 30, 8)
+        ));
+
+        for (MachineEntry<?, ?, ?, ?> entry : allMachines) {
+            registration.addRecipeCategories(entry.category());
+        }
 
         registration.addRecipeCategories(new GeneratorRecipeCategory(
                 registration.getJeiHelpers().getGuiHelper(),
                 new ItemStack(NCMachineBlocks.GENERATOR.get())
         ));
-
-        registration.addRecipeCategories(new MechanicalSintererRecipeCategory(
-                registration.getJeiHelpers().getGuiHelper(),
-                new ItemStack(NCMachineBlocks.MECHANICAL_SINTERER.get())
-        ));
-
         registration.addRecipeCategories(new DistillationColumnRecipeCategory(
                 registration.getJeiHelpers().getGuiHelper(),
                 new ItemStack(NCMachineBlocks.DISTILLATION_COLUMN_BASE.get())
         ));
-
-        registration.addRecipeCategories(new ElectrolyzerRecipeCategory(
-                registration.getJeiHelpers().getGuiHelper(),
-                new ItemStack(NCMachineBlocks.ELECTROLYZER.get())
-        ));
-
-        registration.addRecipeCategories(new FluidCoolerRecipeCategory(
-                registration.getJeiHelpers().getGuiHelper(),
-                new ItemStack(NCMachineBlocks.FLUID_COOLER.get())
-        ));
-
-        registration.addRecipeCategories(catalyticReformerRecipeCategory);
-
-        registration.addRecipeCategories(new ChemicalMixerRecipeCategory(
-                registration.getJeiHelpers().getGuiHelper(),
-                new ItemStack(NCMachineBlocks.CHEMICAL_MIXER.get())
-        ));
-
         registration.addRecipeCategories(new PyrolysisOvenRecipesCategory(
                 registration.getJeiHelpers().getGuiHelper(),
                 new ItemStack(NCMachineBlocks.PYROLYSIS_OVEN.get())
         ));
 
-        registration.addRecipeCategories(centrifugeRecipeCategory);
-        registration.addRecipeCategories(oxidationChamberRecipeCategory);
     }
 
     @Override
@@ -116,13 +151,8 @@ public class NCJeiPlugin implements IModPlugin {
         if (level != null) {
             RecipeManager rm = level.getRecipeManager();
 
-            for (Test112<?> allRecipe : allRecipes) {
-                List<?> recipe = rm.getAllRecipesFor(
-
-                );
-                if (!recipe.isEmpty()) {
-                    registration.addRecipes(allRecipe.categoryClassName.get().getRecipeType(), recipe);
-                }
+            for (MachineEntry<?, ?, ?, ?> entry : allMachines) {
+                registerMachineRecipes(registration, rm, entry);
             }
 
             registration.addIngredientInfo(
@@ -131,109 +161,25 @@ public class NCJeiPlugin implements IModPlugin {
                     Component.translatable("jei.nuclearisticcore.collecting_air")
             );
 
-            List<CrusherRecipe> crusherRecipes = rm.getAllRecipesFor(NCRecipes.CRUSHER_RECIPE_TYPE.get());
-            if (!crusherRecipes.isEmpty()) {
-                registration.addRecipes(CrusherRecipeCategory.TYPE, crusherRecipes);
-            }
-            List<DistillationColumnRecipe> distillationRecipes = rm.getAllRecipesFor(NCRecipes.DISTILLATION_COLUMN_TYPE.get());
+            List<DistillationRecipe> distillationRecipes = rm.getAllRecipesFor(NCRecipes.DISTILLATION.get());
             if (!distillationRecipes.isEmpty()) {
                 registration.addRecipes(DistillationColumnRecipeCategory.TYPE, distillationRecipes);
             }
-            List<MechanicalSintererRecipe> mechanicalSintererRecipes = rm.getAllRecipesFor(NCRecipes.MECHANICAL_SINTERER_TYPE.get());
-            if (!mechanicalSintererRecipes.isEmpty()) {
-                registration.addRecipes(MechanicalSintererRecipeCategory.TYPE, mechanicalSintererRecipes);
-            }
-            List<ElectrolyzerRecipe> electrolyzerRecipes = rm.getAllRecipesFor(NCRecipes.ELECTROLYZER_TYPE.get());
-            if (!electrolyzerRecipes.isEmpty()) {
-                registration.addRecipes(ElectrolyzerRecipeCategory.TYPE, electrolyzerRecipes);
-            }
 
-            List<FluidCoolerRecipe> fluidCoolerRecipes = rm.getAllRecipesFor(NCRecipes.FLUID_COOLER_TYPE.get());
-            if (!fluidCoolerRecipes.isEmpty()) {
-                registration.addRecipes(FluidCoolerRecipeCategory.TYPE, fluidCoolerRecipes);
-            }
-
-            List<CatalyticReformerRecipe> catalyticReformerRecipes = rm.getAllRecipesFor(NCRecipes.CATALYTIC_REFORMER_TYPE.get());
-            if (!catalyticReformerRecipes.isEmpty()) {
-                registration.addRecipes(catalyticReformerRecipeCategory.getRecipeType(), catalyticReformerRecipes);
-            }
-
-            List<ChemicalMixerRecipe> chemicalMixerRecipes = rm.getAllRecipesFor(NCRecipes.CHEMICAL_MIXER_TYPE.get());
-            if (!chemicalMixerRecipes.isEmpty()) {
-                registration.addRecipes(ChemicalMixerRecipeCategory.TYPE, chemicalMixerRecipes);
-            }
-
-            List<CentrifugeRecipe> centrifugeRecipes = rm.getAllRecipesFor(NCRecipes.CENTRIFUGE_TYPE.get());
-            if (!centrifugeRecipes.isEmpty()) {
-                registration.addRecipes(centrifugeRecipeCategory.getRecipeType(), centrifugeRecipes);
-            }
-
-            List<PyrolysisRecipe> recipes = new ArrayList<>();
-            recipes.addAll(rm.getAllRecipesFor(NCRecipes.FLUID_PYROLYSIS_OVEN_TYPE.get()));
-            recipes.addAll(rm.getAllRecipesFor(NCRecipes.SOLID_PYROLYSIS_OVEN_TYPE.get()));
+            List<BasePyrolysisRecipe> recipes = new ArrayList<>();
+            recipes.addAll(rm.getAllRecipesFor(NCRecipes.FLUID_PYROLYSIS.get()));
+            recipes.addAll(rm.getAllRecipesFor(NCRecipes.SOLID_PYROLYSIS.get()));
             registration.addRecipes(PyrolysisOvenRecipesCategory.TYPE, recipes);
 
-            List<OxidationChamberRecipe> oxidationChamberRecipes = rm.getAllRecipesFor(NCRecipes.OXIDATION_CHAMBER_TYPE.get());
-            if (!oxidationChamberRecipes.isEmpty()) {
-                registration.addRecipes(oxidationChamberRecipeCategory.getRecipeType(), oxidationChamberRecipes);
-            }
-
-            List<GeneratorRecipe> generatorRecipes = rm.getAllRecipesFor(NCRecipes.GENERATOR_FUEL_TYPE.get());
+            List<GeneratorFuelRecipe> generatorRecipes = rm.getAllRecipesFor(NCRecipes.GENERATOR_FUEL_TYPE.get());
             if (!generatorRecipes.isEmpty()) {
-                List<GeneratorRecipe.FuelEntry> singleEntries = new ArrayList<>();
+                List<GeneratorFuelRecipe.FuelEntry> singleEntries = new ArrayList<>();
 
-                for (GeneratorRecipe recipe : generatorRecipes) {
-                    for (GeneratorRecipe.FuelEntry entry : recipe.fuelEntries()) {
-                        net.minecraft.world.item.crafting.Ingredient ingredient = entry.ingredient();
-
-                        if (ingredient != null && !ingredient.isEmpty()) {
-                            boolean hasValidContent = false;
-                            try {
-                                com.google.gson.JsonElement json = ingredient.toJson();
-                                if (json.isJsonObject()) {
-                                    com.google.gson.JsonObject obj = json.getAsJsonObject();
-
-
-                                    if (obj.has("tag")) {
-                                        String tagIdStr = obj.get("tag").getAsString();
-                                        net.minecraft.resources.ResourceLocation tagId = new net.minecraft.resources.ResourceLocation(tagIdStr);
-                                        var tagKey = net.minecraft.tags.TagKey.create(net.minecraft.core.registries.Registries.ITEM, tagId);
-                                        var tag = net.minecraftforge.registries.ForgeRegistries.ITEMS.tags().getTag(tagKey);
-
-
-                                        if (tag != null && !tag.isEmpty()) {
-                                            hasValidContent = true;
-                                        }
-                                    } else if (obj.has("item")) {
-                                        hasValidContent = true;
-                                    }
-                                } else if (json.isJsonArray()) {
-                                    for (com.google.gson.JsonElement element : json.getAsJsonArray()) {
-                                        if (element.isJsonObject()) {
-                                            com.google.gson.JsonObject obj = element.getAsJsonObject();
-                                            if (obj.has("tag")) {
-                                                String tagIdStr = obj.get("tag").getAsString();
-                                                net.minecraft.resources.ResourceLocation tagId = new net.minecraft.resources.ResourceLocation(tagIdStr);
-                                                var tagKey = net.minecraft.tags.TagKey.create(net.minecraft.core.registries.Registries.ITEM, tagId);
-                                                var tag = net.minecraftforge.registries.ForgeRegistries.ITEMS.tags().getTag(tagKey);
-                                                if (tag != null && !tag.isEmpty()) {
-                                                    hasValidContent = true;
-                                                    break;
-                                                }
-                                            } else if (obj.has("item")) {
-                                                hasValidContent = true;
-                                                break;
-                                            }
-                                        }
-                                    }
-                                }
-                            } catch (Exception e) {
-                                hasValidContent = ingredient.getItems().length > 0;
-                            }
-
-                            if (hasValidContent) {
-                                singleEntries.add(entry);
-                            }
+                for (GeneratorFuelRecipe recipe : generatorRecipes) {
+                    for (GeneratorFuelRecipe.FuelEntry entry : recipe.fuelEntries()) {
+                        Ingredient ingredient = entry.ingredient();
+                        if (ingredient != null && !ingredient.isEmpty() && ingredient.getItems().length > 0) {
+                            singleEntries.add(entry);
                         }
                     }
                 }
@@ -249,56 +195,38 @@ public class NCJeiPlugin implements IModPlugin {
     @Override
     public void registerRecipeCatalysts(IRecipeCatalystRegistration registration) {
 
-        registration.addRecipeCatalyst(new ItemStack(NCMachineBlocks.CRUSHER.get()), CrusherRecipeCategory.TYPE);
-
+        for (MachineEntry<?, ?, ?, ?> entry : allMachines) {
+            registration.addRecipeCatalyst(
+                    new ItemStack(entry.icon),
+                    entry.category().getRecipeType()
+            );
+        }
         registration.addRecipeCatalyst(new ItemStack(NCMachineBlocks.GENERATOR.get()), GeneratorRecipeCategory.TYPE);
 
         registration.addRecipeCatalyst(new ItemStack(NCMachineBlocks.ELECTRIC_FURNACE.get()), RecipeTypes.SMELTING);
-
         registration.addRecipeCatalyst(new ItemStack(NCMachineBlocks.ELECTRIC_FURNACE.get()), RecipeTypes.BLASTING);
-
         registration.addRecipeCatalyst(new ItemStack(NCMachineBlocks.ELECTRIC_FURNACE.get()), RecipeTypes.SMOKING);
 
-        registration.addRecipeCatalyst(new ItemStack(NCMachineBlocks.MECHANICAL_SINTERER.get()), MechanicalSintererRecipeCategory.TYPE);
 
         registration.addRecipeCatalyst(new ItemStack(NCMachineBlocks.DISTILLATION_COLUMN_BASE.get()), DistillationColumnRecipeCategory.TYPE);
-
         registration.addRecipeCatalyst(new ItemStack(NCMachineBlocks.DISTILLATION_COLUMN_SECTION.get()), DistillationColumnRecipeCategory.TYPE);
-
         registration.addRecipeCatalyst(new ItemStack(NCMachineBlocks.DISTILLATION_COLUMN_TOP.get()), DistillationColumnRecipeCategory.TYPE);
 
-        registration.addRecipeCatalyst(new ItemStack(NCMachineBlocks.FLUID_COOLER.get()), FluidCoolerRecipeCategory.TYPE);
-
-        registration.addRecipeCatalyst(new ItemStack(NCMachineBlocks.CATALYTIC_REFORMER.get()), catalyticReformerRecipeCategory.getRecipeType());
-
-        registration.addRecipeCatalyst(new ItemStack(NCMachineBlocks.CHEMICAL_MIXER.get()), ChemicalMixerRecipeCategory.TYPE);
-
         registration.addRecipeCatalyst(new ItemStack(NCMachineBlocks.PYROLYSIS_OVEN.get()), PyrolysisOvenRecipesCategory.TYPE);
-
-        registration.addRecipeCatalyst(new ItemStack(NCMachineBlocks.CENTRIFUGE.get()), centrifugeRecipeCategory.getRecipeType());
-
-        registration.addRecipeCatalyst(new ItemStack(NCMachineBlocks.OXIDATION_CHAMBER.get()), oxidationChamberRecipeCategory.getRecipeType());
-
     }
 
     @Override
     public void registerGuiHandlers(IGuiHandlerRegistration registration) {
 
+        for (MachineEntry<?, ?, ?, ?> entry : allMachines) {
+            registerMachineClickArea(registration, entry);
+        }
 
-        registration.addRecipeClickArea(CrusherScreen.class, 79, 35, 24, 24, CrusherRecipeCategory.TYPE);
         registration.addRecipeClickArea(GeneratorScreen.class, 56, 36, 14, 14, GeneratorRecipeCategory.TYPE);
         registration.addRecipeClickArea(ElectricFurnaceScreen.class, 79, 34, 24, 17, RecipeTypes.SMELTING);
         registration.addRecipeClickArea(ElectricFurnaceScreen.class, 79, 34, 24, 17, RecipeTypes.BLASTING);
         registration.addRecipeClickArea(ElectricFurnaceScreen.class, 79, 34, 24, 17, RecipeTypes.SMOKING);
-        registration.addRecipeClickArea(MechanicalSintererScreen.class, 75, 38, 22, 10, MechanicalSintererRecipeCategory.TYPE);
         registration.addRecipeClickArea(DistillationColumnScreen.class, 47, 39, 25, 8, DistillationColumnRecipeCategory.TYPE);
-        registration.addRecipeClickArea(ElectrolyzerScreen.class, 29, 32, 42, 8, ElectrolyzerRecipeCategory.TYPE);
-        registration.addRecipeClickArea(FluidCoolerScreen.class, 76, 40, 24, 8, FluidCoolerRecipeCategory.TYPE);
-        registration.addRecipeClickArea(CatalyticReformerScreen.class, 53, 47, 14, 4, CatalyticReformerRecipeCategory.TYPE);
-        registration.addRecipeClickArea(CatalyticReformerScreen.class, 85, 47, 12, 4, CatalyticReformerRecipeCategory.TYPE);
-        registration.addRecipeClickArea(ChemicalMixerScreen.class, 68, 43, 52, 17, ChemicalMixerRecipeCategory.TYPE);
-        registration.addRecipeClickArea(CentrifugeScreen.class, 26, 13, 20, 28, centrifugeRecipeCategory.getRecipeType());
-        registration.addRecipeClickArea(OxidationChamberScreen.class, 80, 34, 22, 7, oxidationChamberRecipeCategory.getRecipeType());
 
         registration.addGuiContainerHandler(DistillationColumnScreen.class, new DistillationColumnRecipeCategory.GuiHandler());
         registration.addGuiContainerHandler(ElectrolyzerScreen.class, new ElectrolyzerRecipeCategory.GuiHandler());
@@ -309,88 +237,19 @@ public class NCJeiPlugin implements IModPlugin {
         registration.addGuiContainerHandler(OxidationChamberScreen.class, new OxidationChamberRecipeCategory.GuiHandler());
 
 
-        registration.addGuiContainerHandler(CrusherScreen.class, new IGuiContainerHandler<>() {
-            @Override
-            public @NotNull List<Rect2i> getGuiExtraAreas(@NotNull CrusherScreen containerScreen) {
-                return guiExtraAreas(containerScreen);
-            }
-        });
-        registration.addGuiContainerHandler(ElectricFurnaceScreen.class, new IGuiContainerHandler<>() {
-            @Override
-            public @NotNull List<Rect2i> getGuiExtraAreas(@NotNull ElectricFurnaceScreen containerScreen) {
-                return guiExtraAreas(containerScreen);
-            }
-        });
-        registration.addGuiContainerHandler(MechanicalSintererScreen.class, new IGuiContainerHandler<>() {
-            @Override
-            public @NotNull List<Rect2i> getGuiExtraAreas(@NotNull MechanicalSintererScreen containerScreen) {
-                return guiExtraAreas(containerScreen);
-            }
-        });
-        registration.addGuiContainerHandler(ElectrolyzerScreen.class, new IGuiContainerHandler<>() {
-            @Override
-            public @NotNull List<Rect2i> getGuiExtraAreas(@NotNull ElectrolyzerScreen containerScreen) {
-                return guiExtraAreas(containerScreen);
-            }
-        });
-        registration.addGuiContainerHandler(AirCollectorScreen.class, new IGuiContainerHandler<>() {
-            @Override
-            public @NotNull List<Rect2i> getGuiExtraAreas(@NotNull AirCollectorScreen containerScreen) {
-                return guiExtraAreas(containerScreen);
-            }
-        });
-
-        registration.addGuiContainerHandler(FluidCoolerScreen.class, new IGuiContainerHandler<>() {
-            @Override
-            public @NotNull List<Rect2i> getGuiExtraAreas(@NotNull FluidCoolerScreen containerScreen) {
-                return guiExtraAreas(containerScreen);
-            }
-        });
-
-        registration.addGuiContainerHandler(CatalyticReformerScreen.class, new IGuiContainerHandler<>() {
-            @Override
-            public @NotNull List<Rect2i> getGuiExtraAreas(@NotNull CatalyticReformerScreen containerScreen) {
-                return guiExtraAreas(containerScreen);
-            }
-        });
-
-        registration.addGuiContainerHandler(ChemicalMixerScreen.class, new IGuiContainerHandler<>() {
-            @Override
-            public @NotNull List<Rect2i> getGuiExtraAreas(@NotNull ChemicalMixerScreen containerScreen) {
-                return guiExtraAreas(containerScreen);
-            }
-        });
-
-        registration.addGuiContainerHandler(GeneratorScreen.class, new IGuiContainerHandler<>() {
-            @Override
-            public @NotNull List<Rect2i> getGuiExtraAreas(@NotNull GeneratorScreen containerScreen) {
-                return guiExtraAreas(containerScreen);
-            }
-        });
-
-        registration.addGuiContainerHandler(PyrolysisOvenScreen.class, new IGuiContainerHandler<>() {
-            @Override
-            public @NotNull List<Rect2i> getGuiExtraAreas(@NotNull PyrolysisOvenScreen containerScreen) {
-                return guiExtraAreas(containerScreen);
-            }
-        });
-
-        registration.addGuiContainerHandler(CentrifugeScreen.class, new IGuiContainerHandler<>() {
-            @Override
-            public @NotNull List<Rect2i> getGuiExtraAreas(@NotNull CentrifugeScreen containerScreen) {
-                return guiExtraAreas(containerScreen);
-            }
-        });
-
-        registration.addGuiContainerHandler(OxidationChamberScreen.class, new IGuiContainerHandler<>() {
-            @Override
-            public @NotNull List<Rect2i> getGuiExtraAreas(@NotNull OxidationChamberScreen containerScreen) {
-                return guiExtraAreas(containerScreen);
-            }
-        });
+        registration.addGuiContainerHandler(UniversalScreen.class, func_312());
     }
 
-    private static List<Rect2i> guiExtraAreas(UniversalScreen<?> screen) {
+    static <T extends UniversalScreen<?>> IGuiContainerHandler<T> func_312() {
+        return new IGuiContainerHandler<T>() {
+            @Override
+            public List<Rect2i> getGuiExtraAreas(T screen) {
+                return guiExtraAreas(screen);
+            }
+        };
+    }
+
+    static List<Rect2i> guiExtraAreas(UniversalScreen<?> screen) {
         List<Rect2i> areas = new ArrayList<>();
 
         int btnY = screen.getGuiTop() + GuiData.UPGRADE_AND_CONFIG_BUTTONS_OFFSET;
@@ -435,5 +294,30 @@ public class NCJeiPlugin implements IModPlugin {
                     GuiData.ALL_CONFIG_BUTTONS_H));
         }
         return areas;
+    }
+
+    static <T extends Recipe<C>, C extends Container, S extends AbstractContainerScreen<?>> void registerMachineRecipes(
+            IRecipeRegistration registration,
+            RecipeManager rm,
+            MachineEntry<T, C, S, ?> entry
+    ) {
+        List<T> recipes = rm.getAllRecipesFor(entry.vanillaRecipeType().get());
+        if (!recipes.isEmpty()) {
+            registration.addRecipes(entry.category().getRecipeType(), recipes);
+        }
+    }
+
+    static <T extends Recipe<C>, C extends Container, S extends AbstractContainerScreen<?>> void registerMachineClickArea(
+            IGuiHandlerRegistration registration,
+            MachineEntry<T, C, S, ?> entry
+    ) {
+        if (entry.clickArea() != null) {
+            Rect2i area = entry.clickArea();
+            registration.addRecipeClickArea(
+                    entry.screenClass(),
+                    area.getX(), area.getY(), area.getWidth(), area.getHeight(),
+                    entry.category().getRecipeType()
+            );
+        }
     }
 }

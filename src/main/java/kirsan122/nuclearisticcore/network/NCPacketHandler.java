@@ -1,9 +1,6 @@
 package kirsan122.nuclearisticcore.network;
 
-import kirsan122.nuclearisticcore.network.packet.PacketTogglePyrolysisMode;
-import kirsan122.nuclearisticcore.network.packet.PacketUpdateConfig;
-import kirsan122.nuclearisticcore.network.packet.PacketUpdateRedstone;
-import kirsan122.nuclearisticcore.network.packet.SyncRadiationPacket;
+import kirsan122.nuclearisticcore.network.packet.*;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraftforge.network.NetworkDirection;
@@ -31,25 +28,35 @@ public class NCPacketHandler {
 
         INSTANCE = net;
 
-        net.messageBuilder(PacketUpdateRedstone.class, id(), NetworkDirection.PLAY_TO_SERVER)
-                .decoder(PacketUpdateRedstone::new)
-                .encoder(PacketUpdateRedstone::toBytes)
-                .consumerMainThread(PacketUpdateRedstone::handle)
+        net.messageBuilder(UpdateRedstonePacket.class, id(), NetworkDirection.PLAY_TO_SERVER)
+                .decoder(UpdateRedstonePacket::new)
+                .encoder(UpdateRedstonePacket::toBytes)
+                .consumerMainThread(UpdateRedstonePacket::handle)
                 .add();
-        net.messageBuilder(PacketUpdateConfig.class, id())
-                .encoder(PacketUpdateConfig::toBytes)
-                .decoder(PacketUpdateConfig::new)
-                .consumerMainThread(PacketUpdateConfig::handle)
+        net.messageBuilder(UpdateConfigPacket.class, id())
+                .encoder(UpdateConfigPacket::toBytes)
+                .decoder(UpdateConfigPacket::new)
+                .consumerMainThread(UpdateConfigPacket::handle)
                 .add();
-        net.messageBuilder(PacketTogglePyrolysisMode.class, id())
-                .encoder(PacketTogglePyrolysisMode::toBytes)
-                .decoder(PacketTogglePyrolysisMode::new)
-                .consumerMainThread(PacketTogglePyrolysisMode::handle)
+        net.messageBuilder(TogglePyrolysisModePacket.class, id())
+                .encoder(TogglePyrolysisModePacket::toBytes)
+                .decoder(TogglePyrolysisModePacket::new)
+                .consumerMainThread(TogglePyrolysisModePacket::handle)
                 .add();
         net.messageBuilder(SyncRadiationPacket.class, id(), NetworkDirection.PLAY_TO_CLIENT)
                 .encoder(SyncRadiationPacket::toBytes)
                 .decoder(SyncRadiationPacket::new)
                 .consumerMainThread(SyncRadiationPacket::handle)
+                .add();
+        net.messageBuilder(SyncSteamTurbineSteamPacket.class, id(), NetworkDirection.PLAY_TO_SERVER)
+                .encoder(SyncSteamTurbineSteamPacket::toBytes)
+                .decoder(SyncSteamTurbineSteamPacket::new)
+                .consumerMainThread(SyncSteamTurbineSteamPacket::handle)
+                .add();
+        net.messageBuilder(SyncSteamTurbineBladesPacket.class, id(), NetworkDirection.PLAY_TO_SERVER)
+                .encoder(SyncSteamTurbineBladesPacket::toBytes)
+                .decoder(SyncSteamTurbineBladesPacket::new)
+                .consumerMainThread(SyncSteamTurbineBladesPacket::handle)
                 .add();
     }
 

@@ -8,7 +8,7 @@ import kirsan122.nuclearisticcore.common.init.NCRecipes;
 import kirsan122.nuclearisticcore.common.inventory.CentrifugeMenu;
 import kirsan122.nuclearisticcore.common.item.upgrades.EnergyUpgradeItem;
 import kirsan122.nuclearisticcore.common.item.upgrades.SpeedUpgradeItem;
-import kirsan122.nuclearisticcore.common.recipe.CentrifugeRecipe;
+import kirsan122.nuclearisticcore.common.recipe.CentrifugationRecipe;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.nbt.CompoundTag;
@@ -39,7 +39,7 @@ import java.util.Optional;
  * Data: 17.11.2026,
  * Time: 16:27
  */
-public class CentrifugeBlockEntity extends CachedRecipeBlockEntity implements MenuProvider, ISpeedUpgrade, IEnergyUpgrade {
+public class CentrifugeBlockEntity extends CachedRecipeBlockEntity<CentrifugationRecipe> implements MenuProvider, ISpeedUpgrade, IEnergyUpgrade {
     protected final ContainerData data;
     private int progress = 0;
     private final int maxProgress = 300;
@@ -108,72 +108,47 @@ public class CentrifugeBlockEntity extends CachedRecipeBlockEntity implements Me
         return new CentrifugeMenu(containerId, playerInv, this, data);
     }
 
-    public static void tick(Level level, BlockPos pos, BlockState state, CentrifugeBlockEntity entity) {
-        if (level.isClientSide()) return;
-
-        chargeFromEnergySlot(entity.energyStorage, entity.itemHandler, 5, entity);
-
-        entity.energyStorage.setCapacity(EnergyUpgradeItem.getMaxEnergy(entity));
-
-        boolean canWork = true;
-        if (entity.isRedstoneConfigurable()) {
-            assert entity.redstoneComp != null;
-            canWork = entity.redstoneComp.getRedstoneMode().canWork(level.hasNeighborSignal(pos));
-        }
-
-        if (canWork) {
-            Optional<CentrifugeRecipe> recipe = entity.getCurrentRecipe();
-            boolean canCraft = recipe.isPresent() && entity.canInsertIntoOutputSlot(recipe.get());
-
-            if (canCraft) {
-                CentrifugeRecipe currentRecipe = recipe.get();
-
-                int currentMaxProgress = SpeedUpgradeItem.getCookTime(entity);
-                int currentEnergyConsumption = SpeedUpgradeItem.getEnergyUsage(40, entity.getUpgradeSlots());
-
-                if (entity.energyStorage.getEnergyStored() >= currentEnergyConsumption) {
-                    entity.energyStorage.consumeEnergyDirect(currentEnergyConsumption);
-
-                    entity.progress++;
-                    setChanged(level, pos, state);
-
-                    if (entity.progress >= currentMaxProgress) {
-                        entity.craftItem(currentRecipe);
-                        entity.progress = 0;
-                    }
-                }
-            } else {
-                entity.progress = 0;
-            }
-        }
+    @Override
+    protected @Nullable Integer progress() {
+        return progress;
     }
 
-    private Optional<CentrifugeRecipe> getCurrentRecipe() {
-        CentrifugeRecipe recipe = getCachedRecipe(
-                CentrifugeRecipe.class,
+    @Override
+    protected void setProgress(int v) {
+        progress = v;
+    }
+
+    public static void tick(Level level, BlockPos pos, BlockState state, CentrifugeBlockEntity entity) {
+        entity.tick(40, SpeedUpgradeItem.getCookTime(entity), level, pos, state, () -> chargeFromEnergySlot(entity.energyStorage, entity.itemHandler, 5, entity));
+    }
+
+    protected Optional<CentrifugationRecipe> getCurrentRecipe() {
+        CentrifugationRecipe recipe = getCachedRecipe(
+                CentrifugationRecipe.class,
                 java.util.List.of(itemHandler.getStackInSlot(0)),
                 () -> {
                     inventoryWrapper.setItem(0, itemHandler.getStackInSlot(0));
                     return level.getRecipeManager()
-                            .getRecipeFor(NCRecipes.CENTRIFUGE_TYPE.get(), inventoryWrapper, level)
+                            .getRecipeFor(NCRecipes.CENTRIFUGATION.get(), inventoryWrapper, level)
                             .orElse(null);
                 }
         );
         return Optional.ofNullable(recipe);
     }
 
-
-    private boolean canInsertIntoOutputSlot(CentrifugeRecipe recipe) {
+    @Override
+    protected boolean canOutput(CentrifugationRecipe recipe) {
         for (int i = 0; i < 4; i++) {
             ItemStack out = itemHandler.getStackInSlot(i + 1);
             boolean canMain = out.isEmpty() || (ItemStack.isSameItemSameTags(out, recipe.results()[i]) &&
-            (out.getCount() + recipe.results()[i].getCount() <= out.getMaxStackSize()));
+                    (out.getCount() + recipe.results()[i].getCount() <= out.getMaxStackSize()));
             if (!canMain) return false;
         }
         return true;
     }
 
-    private void craftItem(CentrifugeRecipe recipe) {
+    @Override
+    protected void craft(CentrifugationRecipe recipe) {
         assert level != null;
 
         itemHandler.extractItem(0, 1, false);

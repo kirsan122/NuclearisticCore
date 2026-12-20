@@ -1,6 +1,5 @@
 package kirsan122.nuclearisticcore.common.item;
 
-import kirsan122.nuclearisticcore.common.blockEntity.machines.UniversalBlockEntity;
 import kirsan122.nuclearisticcore.common.item.upgrades.EnergyUpgradeItem;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.gui.screens.Screen;
@@ -101,7 +100,7 @@ public class MachineBlockItem extends BlockItem {
             }
 
             
-            if (this.hasFluids && mainTag != null && mainTag.contains("BlockEntityTag")) {
+            if (hasFluids && mainTag != null && mainTag.contains("BlockEntityTag")) {
                 CompoundTag beTag = mainTag.getCompound("BlockEntityTag");
                 List<Component> fluidTooltips = new ArrayList<>();
 
@@ -109,7 +108,7 @@ public class MachineBlockItem extends BlockItem {
                 checkAndAddFluid(beTag, "Tank", fluidTooltips, ChatFormatting.AQUA);
                 checkAndAddFluid(beTag, "outputTank", fluidTooltips, ChatFormatting.DARK_AQUA);
 
-                for (int i = 0; i < this.howManyTanks; i++) {
+                for (int i = 0; i < howManyTanks; i++) {
                     checkAndAddFluid(beTag, "inputTank" + i, fluidTooltips, ChatFormatting.AQUA);
                     checkAndAddFluid(beTag, "outputTank" + i, fluidTooltips, ChatFormatting.DARK_AQUA);
                 }
@@ -129,8 +128,7 @@ public class MachineBlockItem extends BlockItem {
         if (beTag.contains(key, Tag.TAG_COMPOUND)) {
             FluidStack fluid = FluidStack.loadFluidStackFromNBT(beTag.getCompound(key));
             if (!fluid.isEmpty()) {
-                fluidTooltips.add(Component.literal("  • ").withStyle(ChatFormatting.GRAY)
-                        .append(fluid.getDisplayName().copy().withStyle(color))
+                fluidTooltips.add(fluid.getDisplayName().copy().withStyle(color)
                         .append(Component.literal(": " + fluid.getAmount() + " mB").withStyle(ChatFormatting.WHITE)));
             }
         }

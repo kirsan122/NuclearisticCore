@@ -12,6 +12,7 @@ import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.item.*;
+import net.minecraft.world.item.crafting.RecipeType;
 import net.minecraft.world.level.Level;
 import net.minecraftforge.eventbus.api.IEventBus;
 import net.minecraftforge.registries.DeferredRegister;
@@ -20,6 +21,8 @@ import net.minecraftforge.registries.RegistryObject;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
+import java.lang.annotation.ElementType;
+import java.lang.annotation.Target;
 import java.util.List;
 import java.util.function.Supplier;
 
@@ -30,7 +33,7 @@ public class NCItems {
 
     public static final RegistryObject<Item> CIRCUIT = register("circuit");
     public static final RegistryObject<Item> ENGINEERING_HAMMER = register("engineering_hammer", () -> new HammerItem(new Item.Properties()));
-    public static final RegistryObject<Item> BATTERY = register("battery", () -> new EnergyBatteryItem(2000, 20, new Item.Properties()));
+    public static final RegistryObject<Item> BATTERY = register("battery", () -> new EnergyBatteryItem(10000, 350, new Item.Properties()));
     public static final RegistryObject<Item> IRON_KNIFE = register("iron_knife", () -> new KnifeItem(Tiers.IRON, new Item.Properties()));
     public static final RegistryObject<Item> DIAMOND_KNIFE = register("diamond_knife", () -> new KnifeItem(Tiers.DIAMOND, new Item.Properties()));
     public static final RegistryObject<Item> NETHERITE_KNIFE = register("netherite_knife", () -> new KnifeItem(Tiers.NETHERITE, new Item.Properties().fireResistant()));
@@ -127,15 +130,46 @@ public class NCItems {
     public static final RegistryObject<Item> SILVER_NUGGET = register("silver_nugget");
     public static final RegistryObject<Item> RAW_THORIUM = register("raw_thorium", () -> new RadioactiveItem(0.15f, new Item.Properties()));
     public static final RegistryObject<Item> URANIUM_OXIDE = register("uranium_oxide", () -> new RadioactiveItem(0.12f, new Item.Properties()));
-    public static final RegistryObject<Item> COAL_COKE = register("coal_coke");
-    public static final RegistryObject<Item> PETROLEUM_COKE = register("petroleum_coke");
+    public static final RegistryObject<Item> COAL_COKE = register("coal_coke", () -> new Item(new Item.Properties()) {
+        @Override
+        public int getBurnTime(ItemStack stack, @Nullable RecipeType<?> type) {
+            return 3200;
+        }
+    });
+    public static final RegistryObject<Item> PETROLEUM_COKE = register("petroleum_coke", () -> new Item(new Item.Properties()) {
+        @Override
+        public int getBurnTime(ItemStack stack, @Nullable RecipeType<?> type) {
+            return 3200;
+        }
+    });
     public static final RegistryObject<Item> MOLYBDENUM_NUGGET = register("molybdenum_nugget");
     public static final RegistryObject<Item> MOLYBDENUM_INGOT = register("molybdenum_ingot");
+    public static final RegistryObject<Item> CAPACITOR = register("capacitor");
+    public static final RegistryObject<Item> PRINTED_CIRCUIT_BOARD = register("printed_circuit_board");
+    public static final RegistryObject<Item> SILICON_CHIP = register("silicon_chip");
+    public static final RegistryObject<Item> TIN_NUGGET = register("tin_nugget");
+    public static final RegistryObject<Item> SILICON = register("silicon");
+    public static final RegistryObject<Item> HIGH_VOLTAGE_CAPACITOR = register("high_voltage_capacitor");
+    public static final RegistryObject<Item> MICROPROCESSOR = register("microprocessor");
+    public static final RegistryObject<Item> GOLD_WIRE = register("gold_wire");
+    public static final RegistryObject<Item> GOLD_PLATE = register("gold_plate");
+    public static final RegistryObject<Item> RAW_SILVER = register("raw_silver");
+    public static final RegistryObject<Item> METALLIC_ASH = register("metallic_ash");
+
+    @NotReady(hasRecipe = false, hasTexture = false)
+    public static final RegistryObject<Item> STEAM_TURBINE_BLADE = register("steam_turbine_blade");
+
+    @NotReady(hasRecipe = false, hasTexture = false)
+    public static final RegistryObject<Item> TUNER = register("tuner");
 
     private static RegistryObject<Item> register(String id, Supplier<Item> itemSupplier) {return ITEMS.register(id, itemSupplier);}
     private static RegistryObject<Item> register(String id) {return ITEMS.register(id, () -> new Item(new Item.Properties()));}
     public static void register(IEventBus eventBus) {
         ITEMS.register(eventBus);
         NCBlockItems.r();
+    }
+    @interface NotReady {
+        boolean hasRecipe() default true;
+        boolean hasTexture() default true;
     }
 }

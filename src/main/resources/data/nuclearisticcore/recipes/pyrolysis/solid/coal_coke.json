@@ -1,0 +1,9 @@
+{
+  "type": "nuclearisticcore:solid_pyrolysis",
+  "ingredient": {
+    "tag": "minecraft:coals"
+  },
+  "result": {
+    "item": "nuclearisticcore:coal_coke"
+  }
+}

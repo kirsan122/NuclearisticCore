@@ -1,0 +1,14 @@
+{
+  "type": "nuclearisticcore:centrifugation",
+  "ingredient": {
+    "item": "nuclearisticcore:metallic_ash"
+  },
+  "results": [
+    {
+      "tag": "forge:dusts/coal"
+    },
+    {
+      "item": "nuclearisticcore:silver_nugget"
+    }
+  ]
+}

@@ -1,0 +1,23 @@
+{
+  "type": "nuclearisticcore:soldering",
+  "ingredients": [
+    {
+      "item": "nuclearisticcore:high_voltage_capacitor",
+      "count": 2
+    },
+    {
+      "item": "nuclearisticcore:microprocessor"
+    },
+    {
+      "tag": "forge:wires/gold",
+      "count": 4
+    },
+    {
+      "item": "nuclearisticcore:printed_circuit_board",
+      "count": 2
+    }
+  ],
+  "result": {
+    "item": "nuclearisticcore:advanced_circuit"
+  }
+}

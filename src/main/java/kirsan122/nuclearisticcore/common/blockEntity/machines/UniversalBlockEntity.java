@@ -7,7 +7,7 @@ import kirsan122.nuclearisticcore.api.RedstoneModes;
 import kirsan122.nuclearisticcore.common.blockEntity.components.RedstoneComponent;
 import kirsan122.nuclearisticcore.common.blockEntity.components.SideConfigComponent;
 import kirsan122.nuclearisticcore.common.blockEntity.components.UpgradeComponent;
-import kirsan122.nuclearisticcore.common.energy.DynamicEnergyStorage;
+import kirsan122.nuclearisticcore.api.energy.DynamicEnergyStorage;
 import kirsan122.nuclearisticcore.common.util.NCTags;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -23,11 +23,11 @@ import net.minecraftforge.energy.EnergyStorage;
 import net.minecraftforge.energy.IEnergyStorage;
 import net.minecraftforge.fluids.FluidUtil;
 import net.minecraftforge.fluids.capability.IFluidHandler;
+import net.minecraftforge.items.IItemHandler;
 import net.minecraftforge.items.ItemStackHandler;
 import org.jetbrains.annotations.NotNull;
 
 import javax.annotation.Nullable;
-import java.util.Objects;
 
 /**
  * Created by kirsan122,
@@ -66,7 +66,7 @@ public abstract class UniversalBlockEntity extends BlockEntity implements IRedst
         };
     }
 
-    protected  <T> LazyOptional<T> func_1911(Capability<T> cap, Direction side, Direction relativeSide) {
+    protected <T> LazyOptional<T> func_1911(Capability<T> cap, Direction side, Direction relativeSide) {
         if (cap == ForgeCapabilities.ENERGY) {
             if (side == null) {
                 return energyStorageLazyOptional.cast();
@@ -78,6 +78,197 @@ public abstract class UniversalBlockEntity extends BlockEntity implements IRedst
         }
         return LazyOptional.empty();
     }
+
+    public boolean isItemInUpgradeHandlerValid(ItemStack stack) {
+        return stack.is(NCTags.Items.ALL_UPGRADES);
+    }
+
+    public int getMaxEnergy() {
+        return energyStorage.getMaxEnergyStored();
+    }
+
+    protected IEnergyStorage createEnergyStorageWrapper(EnergyStorage energyStorage) {
+        return new IEnergyStorage() {
+            @Override
+            public int receiveEnergy(int maxReceive, boolean simulate) {
+                return energyStorage.receiveEnergy(maxReceive, simulate);
+            }
+
+            @Override
+            public int extractEnergy(int maxExtract, boolean simulate) {
+                return 0;
+            }
+
+            @Override
+            public int getEnergyStored() {
+                return energyStorage.getEnergyStored();
+            }
+
+            @Override
+            public int getMaxEnergyStored() {
+                return energyStorage.getMaxEnergyStored();
+            }
+
+            @Override
+            public boolean canExtract() {
+                return false;
+            }
+
+            @Override
+            public boolean canReceive() {
+                return true;
+            }
+        };
+    }
+
+    public static <T extends BlockEntity> void chargeStorageFromSlot(IEnergyStorage storage, IItemHandler handler, int slot, int maxTransfer, BlockEntity entity) {
+        int spaceLeft = storage.getMaxEnergyStored() - storage.getEnergyStored();
+        if (spaceLeft <= 0) return;
+
+        ItemStack stack = handler.getStackInSlot(slot);
+        if (stack.isEmpty()) return;
+
+        stack.getCapability(ForgeCapabilities.ENERGY).ifPresent(itemEnergy -> {
+            if (!itemEnergy.canExtract()) return;
+
+            int limit = Math.min(spaceLeft, maxTransfer);
+            int extracted = itemEnergy.extractEnergy(limit, true);
+
+            if (extracted > 0) {
+                int accepted = storage.receiveEnergy(extracted, false);
+                if (accepted > 0) {
+                    itemEnergy.extractEnergy(accepted, false);
+                    entity.setChanged();
+                }
+            }
+        });
+    }
+
+    public static <T extends BlockEntity> void dischargeStorageToSlot(IEnergyStorage storage, IItemHandler handler, int slot, int maxTransfer, BlockEntity entity) {
+        int stored = storage.getEnergyStored();
+        if (stored <= 0) return;
+
+        ItemStack stack = handler.getStackInSlot(slot);
+        if (stack.isEmpty()) return;
+
+        stack.getCapability(ForgeCapabilities.ENERGY).ifPresent(itemEnergy -> {
+            if (!itemEnergy.canReceive()) return;
+
+            int limit = Math.min(stored, maxTransfer);
+            int extracted = storage.extractEnergy(limit, true);
+
+            if (extracted > 0) {
+                int accepted = itemEnergy.receiveEnergy(extracted, false);
+                if (accepted > 0) {
+                    storage.extractEnergy(accepted, false);
+                    entity.setChanged();
+                }
+            }
+        });
+    }
+
+    @Deprecated(since = "Alpha v0.0.6", forRemoval = true)
+    public static void chargeFromEnergySlot(EnergyStorage storage, ItemStackHandler handler, int batterySlot, BlockEntity entity) {
+        chargeStorageFromSlot(storage, handler, batterySlot, 1000, entity);
+    }
+
+    public static void drainItemToTank(IFluidHandler tank, ItemStackHandler itemHandler, int inputSlot, int outputSlot, BlockEntity entity) {
+        ItemStack inputStack = itemHandler.getStackInSlot(inputSlot);
+        if (inputStack.isEmpty()) return;
+
+        ItemStack containerCopy = inputStack.copyWithCount(1);
+        var simResult = FluidUtil.tryEmptyContainer(containerCopy, tank, Integer.MAX_VALUE, null, false);
+
+        if (simResult.isSuccess()) {
+            ItemStack emptyContainer = simResult.getResult();
+
+            boolean canInsert;
+
+            if (inputSlot == outputSlot) {
+                canInsert = inputStack.getCount() == 1;
+            } else {
+                canInsert = itemHandler.insertItem(outputSlot, emptyContainer, true).isEmpty();
+            }
+
+            if (canInsert) {
+
+                var realResult = FluidUtil.tryEmptyContainer(containerCopy, tank, Integer.MAX_VALUE, null, true);
+                if (realResult.isSuccess()) {
+
+                    itemHandler.extractItem(inputSlot, 1, false);
+
+                    itemHandler.insertItem(outputSlot, realResult.getResult(), false);
+                    entity.setChanged();
+                }
+            }
+        }
+    }
+
+    public static void fillItemFromTank(IFluidHandler tank, ItemStackHandler itemHandler, int inputSlot, int outputSlot, BlockEntity entity) {
+        ItemStack inputStack = itemHandler.getStackInSlot(inputSlot);
+        if (inputStack.isEmpty() || tank.getFluidInTank(0).isEmpty()) return;
+
+        ItemStack containerCopy = inputStack.copyWithCount(1);
+        var simResult = FluidUtil.tryFillContainer(containerCopy, tank, Integer.MAX_VALUE, null, false);
+
+        if (simResult.isSuccess()) {
+            ItemStack filledContainer = simResult.getResult();
+            boolean canInsert = false;
+
+            if (inputSlot == outputSlot) {
+                canInsert = inputStack.getCount() == 1;
+            } else {
+                canInsert = itemHandler.insertItem(outputSlot, filledContainer, true).isEmpty();
+            }
+
+            if (canInsert) {
+
+                var realResult = FluidUtil.tryFillContainer(containerCopy, tank, Integer.MAX_VALUE, null, true);
+                if (realResult.isSuccess()) {
+
+                    itemHandler.extractItem(inputSlot, 1, false);
+
+                    itemHandler.insertItem(outputSlot, realResult.getResult(), false);
+                    entity.setChanged();
+                }
+            }
+        }
+    }
+
+    @Override
+    public net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket getUpdatePacket() {
+        return net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket.create(this);
+    }
+
+
+    @Override
+    public @NotNull CompoundTag getUpdateTag() {
+        CompoundTag tag = new CompoundTag();
+        saveAdditional(tag);
+        return tag;
+    }
+
+    @Override
+    public void onDataPacket(net.minecraft.network.Connection net, net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket pkt) {
+        CompoundTag tag = pkt.getTag();
+        if (tag != null) {
+            load(tag);
+        }
+    }
+
+    @Override
+    public void invalidateCaps() {
+        super.invalidateCaps();
+        energyStorageLazyOptional.invalidate();
+    }
+
+    @Override
+    public void refreshCaps() {
+        energyStorageLazyOptional.invalidate();
+
+        energyStorageLazyOptional = LazyOptional.of(() -> createEnergyStorageWrapper(this.energyStorage));
+    }
+
 
     @Override
     public boolean isRedstoneConfigurable() {
@@ -176,168 +367,5 @@ public abstract class UniversalBlockEntity extends BlockEntity implements IRedst
         if (tag.contains("energy")) {
             energyStorage.deserializeNBT(tag.get("energy"));
         }
-    }
-
-    public boolean isItemInUpgradeHandlerValid(ItemStack stack) {
-        return stack.is(NCTags.Items.ALL_UPGRADES);
-    }
-
-    public int getMaxEnergy() {
-        return energyStorage.getMaxEnergyStored();
-    }
-
-    protected IEnergyStorage createEnergyStorageWrapper(EnergyStorage energyStorage) {
-        return new IEnergyStorage() {
-            @Override
-            public int receiveEnergy(int maxReceive, boolean simulate) {
-                return energyStorage.receiveEnergy(maxReceive, simulate);
-            }
-
-            @Override
-            public int extractEnergy(int maxExtract, boolean simulate) {
-                return 0;
-            }
-
-            @Override
-            public int getEnergyStored() {
-                return energyStorage.getEnergyStored();
-            }
-
-            @Override
-            public int getMaxEnergyStored() {
-                return energyStorage.getMaxEnergyStored();
-            }
-
-            @Override
-            public boolean canExtract() {
-                return false;
-            }
-
-            @Override
-            public boolean canReceive() {
-                return true;
-            }
-        };
-    }
-
-    public static void chargeFromEnergySlot(EnergyStorage storage, ItemStackHandler handler, int batterySlot, BlockEntity entity) {
-        int spaceLeft = storage.getMaxEnergyStored() - storage.getEnergyStored();
-        if (spaceLeft <= 0) return;
-
-        ItemStack batteryStack = handler.getStackInSlot(batterySlot);
-        if (batteryStack.isEmpty()) return;
-
-        batteryStack.getCapability(ForgeCapabilities.ENERGY).ifPresent(batteryEnergy -> {
-            if (!batteryEnergy.canExtract()) return;
-
-            int maxTransfer = Math.min(spaceLeft, 1000);
-            int extracted = batteryEnergy.extractEnergy(maxTransfer, true);
-
-            if (extracted > 0) {
-                int accepted = storage.receiveEnergy(extracted, false);
-
-                if (accepted > 0) {
-                    batteryEnergy.extractEnergy(accepted, false);
-                    entity.setChanged();
-                }
-            }
-        });
-    }
-
-    public static void drainItemToTank(IFluidHandler tank, ItemStackHandler itemHandler, int inputSlot, int outputSlot, BlockEntity entity) {
-        ItemStack inputStack = itemHandler.getStackInSlot(inputSlot);
-        if (inputStack.isEmpty()) return;
-
-        ItemStack containerCopy = inputStack.copyWithCount(1);
-        var simResult = FluidUtil.tryEmptyContainer(containerCopy, tank, Integer.MAX_VALUE, null, false);
-
-        if (simResult.isSuccess()) {
-            ItemStack emptyContainer = simResult.getResult();
-
-            boolean canInsert;
-
-            if (inputSlot == outputSlot) {
-                canInsert = inputStack.getCount() == 1;
-            } else {
-                canInsert = itemHandler.insertItem(outputSlot, emptyContainer, true).isEmpty();
-            }
-
-            if (canInsert) {
-
-                var realResult = FluidUtil.tryEmptyContainer(containerCopy, tank, Integer.MAX_VALUE, null, true);
-                if (realResult.isSuccess()) {
-
-                    itemHandler.extractItem(inputSlot, 1, false);
-
-                    itemHandler.insertItem(outputSlot, realResult.getResult(), false);
-                    entity.setChanged();
-                }
-            }
-        }
-    }
-
-    public static void fillItemFromTank(IFluidHandler tank, ItemStackHandler itemHandler, int inputSlot, int outputSlot, BlockEntity entity) {
-        ItemStack inputStack = itemHandler.getStackInSlot(inputSlot);
-        if (inputStack.isEmpty() || tank.getFluidInTank(0).isEmpty()) return;
-
-        ItemStack containerCopy = inputStack.copyWithCount(1);
-        var simResult = FluidUtil.tryFillContainer(containerCopy, tank, Integer.MAX_VALUE, null, false);
-
-        if (simResult.isSuccess()) {
-            ItemStack filledContainer = simResult.getResult();
-            boolean canInsert = false;
-
-            if (inputSlot == outputSlot) {
-                canInsert = inputStack.getCount() == 1;
-            } else {
-                canInsert = itemHandler.insertItem(outputSlot, filledContainer, true).isEmpty();
-            }
-
-            if (canInsert) {
-
-                var realResult = FluidUtil.tryFillContainer(containerCopy, tank, Integer.MAX_VALUE, null, true);
-                if (realResult.isSuccess()) {
-
-                    itemHandler.extractItem(inputSlot, 1, false);
-
-                    itemHandler.insertItem(outputSlot, realResult.getResult(), false);
-                    entity.setChanged();
-                }
-            }
-        }
-    }
-
-    @Override
-    public net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket getUpdatePacket() {
-        return net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket.create(this);
-    }
-
-
-    @Override
-    public @NotNull CompoundTag getUpdateTag() {
-        CompoundTag tag = new CompoundTag();
-        saveAdditional(tag);
-        return tag;
-    }
-
-    @Override
-    public void onDataPacket(net.minecraft.network.Connection net, net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket pkt) {
-        CompoundTag tag = pkt.getTag();
-        if (tag != null) {
-            load(tag);
-        }
-    }
-
-    @Override
-    public void invalidateCaps() {
-        super.invalidateCaps();
-        energyStorageLazyOptional.invalidate();
-    }
-
-    @Override
-    public void refreshCaps() {
-        energyStorageLazyOptional.invalidate();
-
-        energyStorageLazyOptional = LazyOptional.of(() -> createEnergyStorageWrapper(this.energyStorage));
     }
 }

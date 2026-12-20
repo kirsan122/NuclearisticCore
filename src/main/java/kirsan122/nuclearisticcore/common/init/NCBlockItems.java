@@ -78,30 +78,30 @@ public class NCBlockItems {
 
     public static final RegistryObject<Item> ELECTROLYZER_ITEM = register("electrolyzer",
             () -> new MachineBlockItem(NCMachineBlocks.ELECTROLYZER.get(),
-                    "tooltip.nuclearisticcore.machines.electrolyzer", 12000, new Item.Properties()));
+                    "tooltip.nuclearisticcore.machines.electrolyzer", 12000, 3, new Item.Properties()));
 
     public static final RegistryObject<Item> AIR_COLLECTOR_ITEM = register("air_collector",
             () -> new MachineBlockItem(NCMachineBlocks.AIR_COLLECTOR.get(),
-                    "tooltip.nuclearisticcore.machines.air_collector", 16000, new Item.Properties()));
+                    "tooltip.nuclearisticcore.machines.air_collector", 16000, 1, new Item.Properties()));
 
     public static final RegistryObject<Item> FLUID_COOLER_ITEM = register("fluid_cooler",
             () -> new MachineBlockItem(NCMachineBlocks.FLUID_COOLER.get(),
-                    "tooltip.nuclearisticcore.machines.fluid_cooler", 16000, new Item.Properties()));
+                    "tooltip.nuclearisticcore.machines.fluid_cooler", 16000,2,  new Item.Properties()));
 
     public static final RegistryObject<Item> CATALYTIC_REFORMER_ITEM = register("catalytic_reformer",
             () -> new MachineBlockItem(NCMachineBlocks.CATALYTIC_REFORMER.get(),
-                    "tooltip.nuclearisticcore.machines.catalytic_reformer", 12000, new Item.Properties()));
+                    "tooltip.nuclearisticcore.machines.catalytic_reformer", 12000, 3, new Item.Properties()));
 
     public static final RegistryObject<Item> FLUID_TANK_ITEM = register("fluid_tank",
             () -> new FluidTankBlockItem(NCMachineBlocks.FLUID_TANK.get(), new Item.Properties()));
 
     public static final RegistryObject<Item> CHEMICAL_MIXER_ITEM = register("chemical_mixer",
             () -> new MachineBlockItem(NCMachineBlocks.CHEMICAL_MIXER.get(),
-                    "tooltip.nuclearisticcore.machines.chemical_mixer", 12000, new Item.Properties()));
+                    "tooltip.nuclearisticcore.machines.chemical_mixer", 12000, 3, new Item.Properties()));
 
     public static final RegistryObject<Item> PYROLYSIS_OVEN_ITEM = register("pyrolysis_oven",
             () -> new MachineBlockItem(NCMachineBlocks.PYROLYSIS_OVEN.get(),
-                    "tooltip.nuclearisticcore.machines.pyrolysis_oven", 22000, new Item.Properties()));
+                    "tooltip.nuclearisticcore.machines.pyrolysis_oven", 22000, 3, new Item.Properties()));
 
     public static final RegistryObject<Item> COPPER_CABLE_ITEM = register(NCBlocks.COPPER_CABLE);
     public static final RegistryObject<Item> INSULATED_COPPER_CABLE = register(NCBlocks.INSULATED_COPPER_CABLE);
@@ -129,7 +129,7 @@ public class NCBlockItems {
     public static final RegistryObject<Item> DISTILLATION_COLUMN_BASE_ITEM = register(NCMachineBlocks.DISTILLATION_COLUMN_BASE);
     public static final RegistryObject<Item> DISTILLATION_COLUMN_SECTION_ITEM = register(NCMachineBlocks.DISTILLATION_COLUMN_SECTION);
     public static final RegistryObject<Item> DISTILLATION_COLUMN_TOP_ITEM = register(NCMachineBlocks.DISTILLATION_COLUMN_TOP);
-    public static final RegistryObject<Item> DEEPSLATE_URANIUM_ORE_ITEM = register("deepslate_uranium_ore", () -> new BlockItem(NCBlocks.DEEPSLATE_URANIUM_ORE.get(), new Item.Properties().rarity(Rarity.COMMON)));
+    public static final RegistryObject<Item> DEEPSLATE_URANIUM_ORE_ITEM = register(NCBlocks.DEEPSLATE_URANIUM_ORE);
     public static final RegistryObject<Item> ADVANCED_MACHINE_FRAME_ITEM = register(NCBlocks.ADVANCED_MACHINE_FRAME);
 
     public static final RegistryObject<Item> CENTRIFUGE_ITEM = register("centrifuge",
@@ -138,7 +138,24 @@ public class NCBlockItems {
 
     public static final RegistryObject<Item> OXIDATION_CHAMBER_ITEM = register("oxidation_chamber",
             () -> new MachineBlockItem(NCMachineBlocks.OXIDATION_CHAMBER.get(),
-                    "tooltip.nuclearisticcore.machines.oxidation_chamber", 16000, new Item.Properties()));
+                    "tooltip.nuclearisticcore.machines.oxidation_chamber", 16000, 1, new Item.Properties()));
+
+    public static final RegistryObject<Item> SOLDERING_BENCH_ITEM = register("soldering_bench",
+            () -> new MachineBlockItem(NCMachineBlocks.SOLDERING_BENCH.get(),
+                    "tooltip.nuclearisticcore.machines.soldering_bench", 10000, new Item.Properties()));
+    public static final RegistryObject<Item> DEEPSLATE_THORIUM_ORE_ITEM = register(NCBlocks.DEEPSLATE_THORIUM_ORE);
+    public static final RegistryObject<Item> DEEPSLATE_SILVER_ORE_ITEM = register(NCBlocks.DEEPSLATE_SILVER_ORE);
+    public static final RegistryObject<Item> SILVER_ORE_ITEM = register(NCBlocks.SILVER_ORE);
+    public static final RegistryObject<Item> ASHEN_CLOVER_ITEM = register(NCBlocks.ASHEN_CLOVER);
+    public static final RegistryObject<Item> STEAM_TURBINE_CASING_ITEM = register(NCMachineBlocks.STEAM_TURBINE_CASING);
+    public static final RegistryObject<Item> STEAM_VALVE_ITEM = register(NCMachineBlocks.STEAM_VALVE);
+    public static final RegistryObject<Item> STEAM_TURBINE_ROTOR_ITEM = register(NCMachineBlocks.STEAM_TURBINE_ROTOR);
+    public static final RegistryObject<Item> STEAM_TURBOGENERATOR_ITEM = register(NCMachineBlocks.STEAM_TURBOGENERATOR);
+
+    public static final RegistryObject<Item> ENERGY_STORAGE_ITEM = register("energy_storage",
+            () -> new MachineBlockItem(NCMachineBlocks.ENERGY_STORAGE.get(),
+                    "tooltip.nuclearisticcore.machines.energy_storage", 1000000, new Item.Properties()));
+
     private static RegistryObject<Item> register(String id, Supplier<Item> itemSupplier) {return ITEMS.register(id, itemSupplier);}
     private static RegistryObject<Item> register(RegistryObject<Block> block) {return ITEMS.register(block.getId().getPath(), () -> new BlockItem(block.get(), new Item.Properties()));}
     static void r() {}

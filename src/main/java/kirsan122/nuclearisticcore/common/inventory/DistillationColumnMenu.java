@@ -1,6 +1,6 @@
 package kirsan122.nuclearisticcore.common.inventory;
 
-import kirsan122.nuclearisticcore.common.blockEntity.machines.distillation_column.DistillationColumnBlockEntity;
+import kirsan122.nuclearisticcore.common.blockEntity.machines.multiblock.distillation_column.DistillationColumnBlockEntity;
 import kirsan122.nuclearisticcore.common.init.NCMachineBlocks;
 import kirsan122.nuclearisticcore.common.init.NCMenus;
 import net.minecraft.core.BlockPos;
@@ -58,8 +58,6 @@ public class DistillationColumnMenu extends AbstractContainerMenu implements Blo
     @Override
     public DistillationColumnBlockEntity getBlockEntity() { return this.blockEntity; }
 
-    public BlockPos getBlockEntityPos() { return this.blockPos; }
-
     @Override
     public boolean stillValid(Player player) {
         return stillValid(ContainerLevelAccess.create(blockEntity.getLevel(), blockEntity.getBlockPos()),
@@ -68,20 +66,6 @@ public class DistillationColumnMenu extends AbstractContainerMenu implements Blo
 
     @Override
     public @NotNull ItemStack quickMoveStack(@NotNull Player playerIn, int index) {
-
-        ItemStack itemstack = ItemStack.EMPTY;
-        net.minecraft.world.inventory.Slot slot = this.slots.get(index);
-        if (slot.hasItem()) {
-            ItemStack itemstack1 = slot.getItem();
-            itemstack = itemstack1.copy();
-            if (index < 27) {
-                if (!this.moveItemStackTo(itemstack1, 27, 36, false)) return ItemStack.EMPTY;
-            } else if (index < 36) {
-                if (!this.moveItemStackTo(itemstack1, 0, 27, false)) return ItemStack.EMPTY;
-            }
-            if (itemstack1.isEmpty()) slot.setByPlayer(ItemStack.EMPTY);
-            else slot.setChanged();
-        }
-        return itemstack;
+        return ItemStack.EMPTY;
     }
 }

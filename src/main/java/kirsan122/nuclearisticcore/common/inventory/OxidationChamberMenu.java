@@ -31,12 +31,12 @@ public class OxidationChamberMenu extends UniversalMenu<OxidationChamberBlockEnt
     }
 
     public OxidationChamberMenu(int containerId, Inventory inv, OxidationChamberBlockEntity entity, ContainerData data) {
-        super(NCMenus.CENTRIFUGE_MENU.get(), containerId, entity, data);
+        super(NCMenus.OXIDATION_CHAMBER_MENU.get(), containerId, entity, data);
 
         IItemHandler handler = blockEntity.getItemHandler();
 
         this.addSlot(new SlotItemHandler(handler, 0, 62, 30));
-        this.addSlot(new ResultSlotItemHandler(handler, 1, 104, 30));
+        this.addSlot(new ResultSlotItemHandler(handler, 1, 106, 30));
         this.addSlot(new FluidSlotItemHandler(handler, 2, 21, 11));
         this.addSlot(new FluidSlotItemHandler(handler, 3, 21, 47));
         this.addSlot(new EnergySlotItemHandler(handler, 4, 145, 30));

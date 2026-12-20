@@ -170,6 +170,21 @@ public class NCFluids {
             .viscosity(1620)
             .setColor("0xFFB96a1f"));
 
+    public static final FluidObject NITROGEN_DIOXIDE = register("nitrogen_dioxide", new FluidProperties()
+            .density(1450)
+            .viscosity(500)
+            .setColor("0xDDfcde56"));
+
+    public static final FluidObject STEAM = register("steam", new FluidProperties()
+            .density(-400)
+            .viscosity(30)
+            .setColor("0xDDDDdddd"));
+
+    public static final FluidObject SPENT_STEAM = register("spent_steam", new FluidProperties()
+            .density(-400)
+            .viscosity(30)
+            .setColor("0xDDc1d2e2"));
+
     public static void register(IEventBus eventBus) {
         FLUID_TYPES.register(eventBus);
         FLUIDS.register(eventBus);

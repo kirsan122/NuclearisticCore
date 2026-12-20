@@ -1,78 +1,38 @@
 package kirsan122.nuclearisticcore.client.jei;
 
-import kirsan122.nuclearisticcore.NuclearisticCore;
-import kirsan122.nuclearisticcore.client.gui.GuiData;
 import kirsan122.nuclearisticcore.client.gui.screens.FluidCoolerScreen;
 import kirsan122.nuclearisticcore.common.blockEntity.machines.FluidCoolerBlockEntity;
-import kirsan122.nuclearisticcore.common.recipe.FluidCoolerRecipe;
+import kirsan122.nuclearisticcore.common.recipe.FluidCoolingRecipe;
+import kirsan122.nuclearisticcore.common.util.JeiUtils;
 import kirsan122.nuclearisticcore.common.util.RenderUtils;
-import mezz.jei.api.constants.VanillaTypes;
 import mezz.jei.api.forge.ForgeTypes;
 import mezz.jei.api.gui.builder.IRecipeLayoutBuilder;
-import mezz.jei.api.gui.drawable.IDrawable;
 import mezz.jei.api.gui.handlers.IGuiContainerHandler;
 import mezz.jei.api.gui.ingredient.IRecipeSlotsView;
 import mezz.jei.api.helpers.IGuiHelper;
-import mezz.jei.api.ingredients.IIngredientType;
-import mezz.jei.api.ingredients.ITypedIngredient;
 import mezz.jei.api.recipe.IFocusGroup;
 import mezz.jei.api.recipe.RecipeIngredientRole;
-import mezz.jei.api.recipe.RecipeType;
-import mezz.jei.api.recipe.category.IRecipeCategory;
 import mezz.jei.api.runtime.IClickableIngredient;
 import net.minecraft.client.gui.GuiGraphics;
-import net.minecraft.client.renderer.Rect2i;
-import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.ItemStack;
 import net.minecraftforge.fluids.FluidStack;
 import org.jetbrains.annotations.NotNull;
-import org.jetbrains.annotations.Nullable;
 
 import java.util.Optional;
 
-@SuppressWarnings("removal")
-public class FluidCoolerRecipeCategory implements IRecipeCategory<FluidCoolerRecipe> {
-    public static final ResourceLocation UID = new ResourceLocation(NuclearisticCore.MOD_ID, "fluid_cooling");
-    public static final RecipeType<FluidCoolerRecipe> TYPE = new RecipeType<>(UID, FluidCoolerRecipe.class);
-    private static final ResourceLocation TEXTURE = new ResourceLocation(NuclearisticCore.MOD_ID, "textures/gui/fluid_cooler_gui.png");
-
-    private final IDrawable background;
-    private final IDrawable icon;
-
+public class FluidCoolerRecipeCategory extends UniversalRecipeCategory<FluidCoolingRecipe> {
     public FluidCoolerRecipeCategory(IGuiHelper helper, ItemStack icon) {
-        this.background = helper.createDrawable(TEXTURE, 50, 15, 76, 58);
-        this.icon = helper.createDrawableIngredient(VanillaTypes.ITEM_STACK, icon);
+        super(helper, icon, FluidCoolingRecipe.class, "fluid_cooling", "textures/gui/fluid_cooler_gui.png", 50, 15, 76, 58);
     }
 
     @Override
-    public RecipeType<FluidCoolerRecipe> getRecipeType() {
-        return TYPE;
-    }
-
-    @Override
-    public @Nullable IDrawable getBackground() {
-        return background;
-    }
-
-    @Override
-    public Component getTitle() {
-        return Component.translatable("jei.nuclearisticcore.fluid_cooling");
-    }
-
-    @Override
-    public IDrawable getIcon() {
-        return this.icon;
-    }
-
-    @Override
-    public void draw(FluidCoolerRecipe recipe, IRecipeSlotsView recipeSlotsView, @NotNull GuiGraphics graphics, double mouseX, double mouseY) {
+    public void draw(FluidCoolingRecipe recipe, IRecipeSlotsView recipeSlotsView, @NotNull GuiGraphics graphics, double mouseX, double mouseY) {
         RenderUtils.drawTankDivisions(graphics, 3, 6);
         RenderUtils.drawTankDivisions(graphics, 57, 6);
     }
 
     @Override
-    public void setRecipe(IRecipeLayoutBuilder builder, FluidCoolerRecipe recipe, IFocusGroup focuses) {
+    public void setRecipe(IRecipeLayoutBuilder builder, FluidCoolingRecipe recipe, IFocusGroup focuses) {
 
         builder.addSlot(RecipeIngredientRole.INPUT, 3, 3)
                 .addIngredient(ForgeTypes.FLUID_STACK, recipe.inputFluid())
@@ -96,53 +56,16 @@ public class FluidCoolerRecipeCategory implements IRecipeCategory<FluidCoolerRec
 
             int guiLeft = screen.getGuiLeft();
             int guiTop = screen.getGuiTop();
-            int x = (int) (mouseX - guiLeft);
-            int y = (int) (mouseY - guiTop);
 
-
-            if (isMouseOver(x, y, 53)) {
-                FluidStack fluid = blockEntity.getTankCapability(0).map(t -> t.getFluidInTank(0)).orElse(FluidStack.EMPTY);
-                if (!fluid.isEmpty()) {
-                    Rect2i area = new Rect2i(guiLeft + 8, guiTop + 13, 16, 52);
-                    return Optional.of(createClickableIngredient(ForgeTypes.FLUID_STACK, fluid, area));
-                }
+            if (JeiUtils.isMouseOver(mouseX, mouseY, 53, 18, 68, 69)) {
+                return JeiUtils.func_111(blockEntity, be -> be.getTankCapability(0), 0, guiLeft, guiTop, 53, 18, 52);
             }
 
-
-            if (isMouseOver(x, y, 107)) {
-                FluidStack fluid = blockEntity.getTankCapability(1).map(t -> t.getFluidInTank(1)).orElse(FluidStack.EMPTY);
-                if (!fluid.isEmpty()) {
-                    Rect2i area = new Rect2i(guiLeft + 107, guiTop + 18, 16, 52);
-                    return Optional.of(createClickableIngredient(ForgeTypes.FLUID_STACK, fluid, area));
-                }
+            if (JeiUtils.isMouseOver(mouseX, mouseY, 107, 18, 122, 69)) {
+                return JeiUtils.func_111(blockEntity, be -> be.getTankCapability(1), 1, guiLeft, guiTop, 107, 18, 52);
             }
-
 
             return Optional.empty();
-        }
-
-        private boolean isMouseOver(int mouseX, int mouseY, int x) {
-            return mouseX >= x && mouseX < x + 16 && mouseY >= 18 && mouseY < 18 + 52;
-        }
-
-        private <T> IClickableIngredient<T> createClickableIngredient(IIngredientType<T> type, T value, Rect2i area) {
-            return new IClickableIngredient<T>() {
-                @Override
-                public ITypedIngredient<T> getTypedIngredient() {
-
-                    return new ITypedIngredient<T>() {
-                        @Override
-                        public IIngredientType<T> getType() { return type; }
-                        @Override
-                        public T getIngredient() { return value; }
-                    };
-                }
-
-                @Override
-                public Rect2i getArea() {
-                    return area;
-                }
-            };
         }
     }
 }

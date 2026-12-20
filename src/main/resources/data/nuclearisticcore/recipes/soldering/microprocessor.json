@@ -1,0 +1,19 @@
+{
+  "type": "nuclearisticcore:soldering",
+  "ingredients": [
+    {
+      "tag": "forge:nuggets/silver",
+      "count": 3
+    },
+    {
+      "item": "nuclearisticcore:silicon_chip",
+      "count": 2
+    },
+    {
+      "tag": "forge:plates/gold"
+    }
+  ],
+  "result": {
+    "item": "nuclearisticcore:microprocessor"
+  }
+}

@@ -1,0 +1,10 @@
+{
+  "type": "nuclearisticcore:solid_pyrolysis",
+  "inputFluid": {
+    "fluid": "minecraft:mazut",
+    "amount": 400
+  },
+  "result": {
+    "item": "nuclearisticcore:petroleum_coke"
+  }
+}

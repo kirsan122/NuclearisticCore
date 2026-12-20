@@ -1,0 +1,8 @@
+{
+  "variants": {
+    "facing=north": { "model": "nuclearisticcore:block/energy_storage" },
+    "facing=south": { "model": "nuclearisticcore:block/energy_storage", "y": 180 },
+    "facing=west":  { "model": "nuclearisticcore:block/energy_storage", "y": 270 },
+    "facing=east":  { "model": "nuclearisticcore:block/energy_storage", "y": 90 }
+  }
+}
